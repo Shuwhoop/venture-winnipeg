@@ -41,6 +41,8 @@ build. Existing React effect warnings are tracked in
 Start with [the repository guide](docs/REPOSITORY_GUIDE.md) before adding or
 moving code. Current risks and recommended cleanup order live in
 [`docs/TECHNICAL_DEBT.md`](docs/TECHNICAL_DEBT.md).
+The active product direction is defined in
+[`docs/V1_PRODUCT_BRIEF.md`](docs/V1_PRODUCT_BRIEF.md).
 
 ## Optional local stack
 
