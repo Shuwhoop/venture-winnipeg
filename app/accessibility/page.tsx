@@ -104,7 +104,7 @@ export default function AccessibilityPage() {
       </section>
 
       <section className={styles.contentCard}>
-        <h2>Venture's current commitments</h2>
+        <h2>Venture’s current commitments</h2>
         <ul>
           <li>Support keyboard navigation for core browsing, saving, and outing-building flows, including arrow-key controls for carousels and result views.</li>
           <li>Use meaningful headings, labels, link text, route announcements, and accessible names for controls.</li>

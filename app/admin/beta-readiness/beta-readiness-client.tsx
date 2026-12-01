@@ -592,7 +592,7 @@ export function BetaReadinessClient({
           </p>
           <h2>A useful first runway</h2>
           <p>
-            These are deliberately smaller than Venture's long-term inventory targets. They are enough for a controlled Winnipeg beta, not proof of citywide completeness.
+            These are deliberately smaller than Venture’s long-term inventory targets. They are enough for a controlled Winnipeg beta, not proof of citywide completeness.
           </p>
         </div>
         <div className={styles.targetGrid}>

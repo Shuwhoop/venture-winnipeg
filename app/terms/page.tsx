@@ -112,7 +112,7 @@ export default function TermsPage() {
           <li>Attempt to bypass security, rate limits, authentication, or administrative controls.</li>
           <li>Scrape, copy, or republish Venture data at scale without written permission.</li>
           <li>Use automated tools that harm performance or interfere with other users.</li>
-          <li>Upload malware, fraudulent claims, spam, or content that violates another person's rights.</li>
+          <li>Upload malware, fraudulent claims, spam, or content that violates another person’s rights.</li>
           <li>Use Venture to facilitate illegal activity or create unsafe situations.</li>
         </ul>
       </section>
@@ -138,7 +138,7 @@ export default function TermsPage() {
       <section className={styles.contentCard}>
         <h2>8. Disclaimers and responsibility</h2>
         <p>
-          Venture is provided on an "as available" basis. To the fullest extent permitted by law,
+          Venture is provided on an “as available” basis. To the fullest extent permitted by law,
           Venture does not guarantee uninterrupted service or the accuracy, completeness, timeliness,
           suitability, accessibility, or availability of third-party listings and services.
         </p>
