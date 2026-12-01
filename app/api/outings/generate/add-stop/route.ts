@@ -97,13 +97,6 @@ type TimeInterval = {
   end: number;
 };
 
-type ReplacementCandidate = {
-  listing: Listing;
-  score: number;
-  estimatedCostCad: number | null;
-  matchedInterests: string[];
-};
-
 const interestKeywords:
   Record<string, string[]> = {
     Food: [
@@ -1047,30 +1040,6 @@ function getEventIntervals(
   ];
 }
 
-function isAvailableForSlot(
-  listing: Listing,
-  dateKey: string,
-  start: number,
-  end: number
-): boolean {
-  const intervals =
-    listing.type === "event"
-      ? getEventIntervals(
-          listing,
-          dateKey
-        )
-      : getPlaceIntervals(
-          listing,
-          dateKey
-        );
-
-  return intervals.some(
-    (interval) =>
-      start >= interval.start &&
-      end <= interval.end
-  );
-}
-
 function getListingText(
   listing: Listing
 ): string {
@@ -1607,21 +1576,6 @@ function fitsTransportation(
 
   return distance <= 30;
 }
-
-function createReason(
-  candidate: ReplacementCandidate,
-  targetListing: Listing
-): string {
-  if (
-    candidate.listing.type ===
-    targetListing.type
-  ) {
-    return "Keeps the same kind of stop and fits the route.";
-  }
-
-  return "Fits the open time and travel window.";
-}
-
 
 type AddStopKind =
   | "food"

@@ -296,12 +296,6 @@ export type AnalyticsLab = {
 const PAGE_SIZE = 1000;
 const MAX_ROWS = 50000;
 const MIN_RELIABLE_SESSIONS = 20;
-const TRUSTED = new Set([
-  "official_source",
-  "verified_venture",
-  "verified_business"
-]);
-
 function percent(
   part: number,
   total: number
@@ -329,17 +323,6 @@ function asString(
   return typeof value === "string"
     ? value
     : fallback;
-}
-
-function asNumber(
-  value: unknown
-): number | null {
-  return (
-    typeof value === "number" &&
-    Number.isFinite(value)
-  )
-    ? value
-    : null;
 }
 
 function getVisitorKey(

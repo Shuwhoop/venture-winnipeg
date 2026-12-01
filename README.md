@@ -1,127 +1,75 @@
-# Venture Production Starter v0.1
+# Venture by Boogie Bangers
 
-Venture is a mobile-first Winnipeg discovery product for trustworthy events, restaurants, and complete outings.
+Venture is a mobile-first Winnipeg discovery product for trustworthy places,
+events, and complete outings. The application is in private beta.
 
-This repository is the first production-oriented scaffold. It is not yet a public-launch application.
+## Quick start
 
-## Included
-
-- Next.js App Router and TypeScript
-- Mobile-first Venture UI baseline
-- PWA manifest and service worker shell
-- Home, Explore, Tonight, Saved, Profile, and listing-detail routes
-- MapLibre component with safe missing-configuration behaviour
-- Supabase client and server-only admin helpers
-- Newsletter consent endpoint scaffold
-- PostgreSQL/PostGIS schema with verification, sources, reports, saves, business claims, newsletter consent, and audit history
-- Architecture, build plan, and decision log
-
-## Local setup
-
-1. Copy `.env.example` to `.env.local`.
-2. Create a Supabase project.
-3. Apply `supabase/migrations/001_initial_schema.sql`.
-4. Add the public Supabase URL and anonymous key.
-5. Add the service-role key only to server-side environment settings.
-6. Choose a licensed MapLibre-compatible map style provider and add the style URL.
-7. Run:
+Requirements: Node.js 24, npm, and a Supabase project.
 
 ```bash
-npm install
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. Keep secrets in `.env.local`; never commit them.
 
-## Production cautions
+## Quality checks
 
-- Sample listings are fictionalized prototype data, not a production feed.
-- Do not turn on Google place content until the exact implementation has been reviewed against current Google terms.
-- Places UI Kit is optional and should remain behind a feature flag while it is pre-GA.
-- Do not use public OpenStreetMap tile servers as a production tile backend.
-- Newsletter signup should use double opt-in and a real unsubscribe workflow before collecting subscribers.
-- High-risk business edits must pass review rather than publishing directly.
-- Obtain qualified Canadian legal advice before public launch.
+```bash
+npm run check
+```
 
-## Docker development setup
+The command runs linting, TypeScript, the automated tests, and a production
+build. Existing React effect warnings are tracked in
+[`docs/TECHNICAL_DEBT.md`](docs/TECHNICAL_DEBT.md).
 
-Venture supports a containerised development environment using
-Docker Compose and a local Supabase instance.
+## Repository map
 
-### Prerequisites
+| Path | Purpose |
+| --- | --- |
+| `app/` | Next.js routes, route-local components, and route styles |
+| `components/` | Shared UI used by more than one route |
+| `lib/` | Domain logic, data access, integrations, and shared types |
+| `supabase/` | Database configuration and ordered migrations |
+| `tests/` | Automated tests |
+| `scripts/` | Reusable data and setup utilities |
+| `docs/` | Current architecture, guides, decisions, and archived feature notes |
+| `data-science/` | Separate analysis workspace and notebooks |
 
-- Git
-- Node.js 24
-- Docker Desktop (running)
+Start with [the repository guide](docs/REPOSITORY_GUIDE.md) before adding or
+moving code. Current risks and recommended cleanup order live in
+[`docs/TECHNICAL_DEBT.md`](docs/TECHNICAL_DEBT.md).
 
-### Start Supabase
+## Optional local stack
 
-From the repository root:
+The Docker setup runs Venture with local Supabase services:
 
-```sh
+```bash
 npx supabase start
-```
-
-This starts the local Supabase services and applies the database migrations
-on initial setup.
-
-### Configure environment variables
-
-Copy `.env.example` to `.env.local` and populate the Supabase keys
-provided by the Supabase CLI.
-
-```env
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SECRET_KEY=
-```
-
-Never commit `.env.local` or production credentials.
-
-### Start Venture
-
-```sh
 cd docker
-docker compose up -d
-```
-
-Rebuild the application after making code changes:
-
-```sh
 docker compose up --build -d
 ```
 
-### Local development services
+Useful local endpoints:
 
-| Service               | URL                                       |
-| --------------------- | ----------------------------------------- |
-| Venture               | http://localhost:3000                     |
-| Supabase API          | http://127.0.0.1:54321                    |
-| Supabase Studio       | http://127.0.0.1:54323                    |
-| Mailpit               | http://127.0.0.1:54324                    |
-| Supabase health check | http://localhost:3000/api/health/supabase |
+| Service | URL |
+| --- | --- |
+| Venture | http://localhost:3000 |
+| Supabase Studio | http://127.0.0.1:54323 |
+| Mailpit | http://127.0.0.1:54324 |
+| Supabase health | http://localhost:3000/api/health/supabase |
 
-### Testing email authentication
+Stop the stack with `docker compose down`, then `npx supabase stop`.
 
-1. Open Venture using http://localhost:3000.
-2. Request an email sign-in link.
-3. Open Mailpit to retrieve the email.
-4. Follow the sign-in link in the same browser session.
+## Production cautions
 
-Always use localhost:3000 when accessing Venture to maintain a
-consistent application origin.
-
-### Stopping the environment
-
-From the docker directory:
-
-```sh
-docker compose down
-```
-
-From the repository root:
-
-```sh
-npx supabase stop
-```
+- Keep service-role credentials server-only.
+- Use licensed map tiles; do not use public OpenStreetMap tile servers as a
+  production backend.
+- Keep high-risk business edits behind review.
+- Verify newsletter consent, unsubscribe, sender-domain, and postal-address
+  configuration before inviting public subscribers.
+- Review any third-party place-data implementation against the provider's
+  current terms before enabling it.

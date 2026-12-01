@@ -340,11 +340,6 @@ export default async function ExplorePage({
         requestedTake
       );
 
-  const loadedResultCount = Math.min(
-    nearbyPool.length,
-    requestedTake
-  );
-
   const hasMore =
     combinedListings.length >
       requestedTake ||

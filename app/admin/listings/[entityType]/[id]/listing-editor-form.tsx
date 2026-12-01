@@ -352,6 +352,12 @@ export default function ListingEditorForm({
     setSaving
   ] = useState(false);
   const [
+    saveAction,
+    setSaveAction
+  ] = useState<"publish" | "return" | "stay">(
+    "return"
+  );
+  const [
     message,
     setMessage
   ] = useState("");
@@ -382,6 +388,13 @@ export default function ListingEditorForm({
     useRef<"publish" | "return" | "stay">(
       "return"
     );
+
+  function selectSaveAction(
+    action: "publish" | "return" | "stay"
+  ) {
+    saveActionRef.current = action;
+    setSaveAction(action);
+  }
 
   const defaultQuickHours =
     record.entityType === "place"
@@ -2086,13 +2099,12 @@ export default function ListingEditorForm({
             className={styles.publishAction}
             disabled={saving}
             onClick={() => {
-              saveActionRef.current =
-                "publish";
+              selectSaveAction("publish");
               formRef.current?.requestSubmit();
             }}
           >
             {saving &&
-            saveActionRef.current === "publish"
+            saveAction === "publish"
               ? "Publishing..."
               : "Publish and return"}
           </button>
@@ -2101,12 +2113,11 @@ export default function ListingEditorForm({
             className={styles.secondarySave}
             disabled={saving}
             onClick={() => {
-              saveActionRef.current =
-                "return";
+              selectSaveAction("return");
             }}
           >
             {saving &&
-            saveActionRef.current === "return"
+            saveAction === "return"
               ? "Saving..."
               : "Save and return"}
           </button>
@@ -2115,12 +2126,11 @@ export default function ListingEditorForm({
             className={styles.secondarySave}
             disabled={saving}
             onClick={() => {
-              saveActionRef.current =
-                "stay";
+              selectSaveAction("stay");
             }}
           >
             {saving &&
-            saveActionRef.current === "stay"
+            saveAction === "stay"
               ? "Saving..."
               : "Save and keep editing"}
           </button>

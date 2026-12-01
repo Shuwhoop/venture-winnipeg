@@ -77,7 +77,7 @@ export default function PrivacyPage() {
         <p>
           Saved listings, saved outings, profile preferences, and unfinished outing drafts may
           be stored locally in your browser. Clearing browser storage can remove this information.
-          When you deliberately create a shareable outing, the route may be stored on Venture's
+          When you deliberately create a shareable outing, the route may be stored on Venture’s
           systems so the share link can work.
         </p>
       </section>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Links to businesses, organizers, ticketing services, Google Maps, reservation services,
-          and other external websites are governed by those services' privacy practices. Venture
+          and other external websites are governed by those services’ privacy practices. Venture
           does not control what happens after you leave the app.
         </p>
       </section>

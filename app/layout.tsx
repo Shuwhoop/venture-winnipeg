@@ -7,12 +7,12 @@ import Link from "next/link";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
-import "./venture-theme.css";
-import "./venture-city-pulse-theme.css";
-import "./venture-city-pulse-theme-v1-1.css";
-import "./venture-dakota-polish.css";
-import "./venture-v1-tighten.css";
-import "./venture-ux.css";
+import "./styles/venture-theme.css";
+import "./styles/venture-city-pulse-theme.css";
+import "./styles/venture-city-pulse-theme-v1-1.css";
+import "./styles/venture-dakota-polish.css";
+import "./styles/venture-v1-tighten.css";
+import "./styles/venture-ux.css";
 
 import {
   AdminRouteChrome,
