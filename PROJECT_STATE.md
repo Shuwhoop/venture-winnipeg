@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-03 — Claude session 1, part 6 (place audit)
+
+**Branch `chore/place-audit`:** read-only `npm run audit:places` (scripts/audit-places.mjs + lib/admin/place-audit.ts, 8 tests, 41 total).
+- Reads published places with the service key from `.env.local` (select only) and writes `reports/place-audit-YYYY-MM-DD.csv` (git-ignored) with a blank `your_decision` column.
+- Suggests: Unpublish (permanently closed; more than 2.5 km from Portage & Main), Merge duplicate (same name + address/location, or one name containing the other within 150 m; keeps the reviewed or shorter-named copy), Fix details (generic/scraped name, no street address, no map location), Review (no neighbourhood, temporarily closed, no hours, published without review).
+- Nothing is changed by the script. Applying decisions is a separate, later step.
+- Dev note: the service worker fix needs one manual "Unregister + Clear site data" on machines that already cached old code.
+
 ## 2026-12-03 — Claude session 1, part 5 (dev service worker fix)
 
 - Prince confirmed on Windows: lint 40 warnings / 0 errors, typecheck, 33/33 tests, build pass with the Add to Venture page; added a test place by form, opened it in the editor, saved.
@@ -64,9 +72,9 @@ Short running log so each session can pick up without rereading old conversation
 3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
 
 ## Next three actions
-1. **Prince:** import the events CSV (Events tab), review the drafts, publish them. Apply the admin patch, run `npm run check`, look at /admin locally with `npx next dev`.
-2. **Data cleanup:** Claude generates a list of duplicates, junk and out-of-area published places; Prince confirms; confirmed rows get unpublished (not deleted).
-3. **Code:** fix the webpack CSS issue so `npm run dev` works, then continue the results-page split (sharing panel next).
+1. **Prince:** run `npm run audit:places`, fill in `your_decision` (keep / unpublish / merge / fix) in the CSV, send it back. Hide the test place at `/listings/prince-panashe-malimbiza` if it isn't real.
+2. **Claude:** turn the reviewed CSV into a safe apply step (unpublish only, with a dry run and an undo list).
+3. **Deploy:** merge `refactor/results-helpers`, then `refactor/simplify-admin`, into `main`; check the live admin, Add to Venture, and that event times show correctly.
 
 ## Open founder decisions
 - Premium price $5.99/month: currency (CAD assumed) and exact paywall not confirmed.
