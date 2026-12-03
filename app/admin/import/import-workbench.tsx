@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import {
-  useMemo,
-  useState
+  useId,
+  useState,
+  type DragEvent
 } from "react";
 
 import type {
   InventoryImportCommitResult,
-  InventoryImportEntityType,
-  InventoryImportPreview
+  InventoryImportPreview,
+  InventoryImportRowStatus
 } from "@/lib/admin/inventory-import-types";
 import {
-  INVENTORY_IMPORT_TARGET_AREAS
-} from "@/lib/admin/inventory-import-types";
+  detectCsvEntityType,
+  type ListingEntityType
+} from "@/lib/admin/listing-form";
 
-import styles from "./page.module.css";
+import { commitImport, previewImport } from "./import-client";
+import styles from "./add-listing.module.css";
 
 const MAX_CLIENT_BYTES = 750_000;
 
@@ -32,412 +35,268 @@ const FILE_AREA_HINTS = [
   ["corydon", "Corydon"]
 ] as const;
 
-function inferTargetAreaFromFilename(filename: string): string | null {
+// Problem rows first, so the ones needing attention are at the top.
+const STATUS_ORDER: Record<InventoryImportRowStatus, number> = {
+  error: 0,
+  duplicate: 1,
+  warning: 2,
+  ready: 3
+};
+
+const STATUS_LABEL: Record<InventoryImportRowStatus, string> = {
+  error: "Can't save",
+  duplicate: "Already in Venture",
+  warning: "Saves, check later",
+  ready: "Ready"
+};
+
+function inferTargetArea(filename: string): string | null {
   const normalized = filename.toLowerCase();
   return FILE_AREA_HINTS.find(([key]) => normalized.includes(key))?.[1] ?? null;
 }
 
-function statusLabel(status: string): string {
-  if (status === "ready") return "Ready";
-  if (status === "warning") return "Review";
-  if (status === "duplicate") return "Duplicate";
-  return "Error";
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-export default function InventoryImportWorkbench() {
-  const [entityType, setEntityType] =
-    useState<InventoryImportEntityType>("place");
+type Props = {
+  defaultType: ListingEntityType;
+};
+
+export default function InventoryImportWorkbench({ defaultType }: Props) {
+  const inputId = useId();
+  const [entityType, setEntityType] = useState<ListingEntityType>(defaultType);
   const [filename, setFilename] = useState("");
   const [csvText, setCsvText] = useState("");
-  const [targetArea, setTargetArea] = useState("Multiple priority areas");
-  const [importSource, setImportSource] = useState("targeted_csv");
-  const [preview, setPreview] =
-    useState<InventoryImportPreview | null>(null);
-  const [commitResult, setCommitResult] =
-    useState<InventoryImportCommitResult | null>(null);
-  const [busyAction, setBusyAction] =
-    useState<"preview" | "commit" | null>(null);
-  const [message, setMessage] = useState("");
+  const [preview, setPreview] = useState<InventoryImportPreview | null>(null);
+  const [result, setResult] = useState<InventoryImportCommitResult | null>(null);
+  const [busy, setBusy] = useState<"preview" | "commit" | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [showReady, setShowReady] = useState(false);
 
-  const canPreview = Boolean(csvText && filename && !busyAction);
-  const canCommit = Boolean(
-    preview &&
-      preview.importableRows > 0 &&
-      !busyAction &&
-      !commitResult
-  );
-
-  const templateHref = useMemo(
-    () =>
-      entityType === "place"
-        ? "/templates/venture-place-import.csv"
-        : "/templates/venture-event-import.csv",
-    [entityType]
-  );
-
-  function resetResults() {
+  function reset() {
     setPreview(null);
-    setCommitResult(null);
-    setMessage("");
+    setResult(null);
+    setNotice("");
+    setError("");
+    setShowReady(false);
   }
 
   async function handleFile(file: File | undefined) {
-    resetResults();
+    reset();
 
-    if (!file) {
-      setFilename("");
-      setCsvText("");
-      return;
-    }
+    if (!file) return;
 
     if (!file.name.toLowerCase().endsWith(".csv")) {
-      setMessage("Choose a file ending in .csv.");
-      setFilename("");
-      setCsvText("");
+      setError("Choose a file ending in .csv. In Excel or Google Sheets, use File → Download → CSV.");
       return;
     }
 
     if (file.size > MAX_CLIENT_BYTES) {
-      setMessage("Keep each CSV below 750 KB.");
-      setFilename("");
-      setCsvText("");
+      setError("That file is over 750 KB. Split it into smaller files of up to 250 rows.");
       return;
     }
 
+    let content: string;
+
     try {
-      const content = await file.text();
-      setFilename(file.name);
-      setCsvText(content);
-      setTargetArea(
-        inferTargetAreaFromFilename(file.name) ?? "Multiple priority areas"
-      );
-      setImportSource(
-        file.name.toLowerCase().includes("overture")
-          ? "overture_maps"
-          : entityType === "event"
-            ? "official_event_sources"
-            : "targeted_csv"
-      );
-      setMessage(`${file.name} is ready for a dry-run preview.`);
+      content = await file.text();
     } catch {
-      setMessage("The browser could not read that CSV file.");
+      setError("Your browser couldn't read that file. Try saving it again as CSV.");
+      return;
     }
+
+    const detected = detectCsvEntityType(content);
+    const type = detected ?? entityType;
+
+    if (detected && detected !== entityType) {
+      setNotice(`This file has ${detected} columns, so it will be added as ${detected}s.`);
+    }
+
+    setEntityType(type);
+    setFilename(file.name);
+    setCsvText(content);
+    await runPreview(type, file.name, content);
   }
 
-  async function previewCsv() {
-    if (!canPreview) return;
-
-    setBusyAction("preview");
-    setCommitResult(null);
-    setMessage("Checking every row against Venture's current inventory...");
+  async function runPreview(type: ListingEntityType, name: string, content: string) {
+    setBusy("preview");
 
     try {
-      const response = await fetch("/api/admin/import/preview", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          entityType,
-          filename,
-          csvText
-        })
-      });
-
-      const result = (await response.json()) as
-        | InventoryImportPreview
-        | { error?: string };
-
-      if (!response.ok || !("rows" in result)) {
-        throw new Error(
-          "error" in result && result.error
-            ? result.error
-            : "Venture could not preview this CSV."
-        );
-      }
-
-      setPreview(result);
-      setMessage(
-        result.importableRows > 0
-          ? `${result.importableRows} rows can be imported as drafts.`
-          : "No rows are currently safe to import."
-      );
-    } catch (error) {
-      setPreview(null);
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Venture could not preview this CSV."
-      );
+      setPreview(await previewImport({ entityType: type, filename: name, csvText: content }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Venture couldn't check this file.");
     } finally {
-      setBusyAction(null);
+      setBusy(null);
     }
   }
 
-  async function commitCsv() {
-    if (!canCommit || !preview) return;
+  async function save() {
+    if (!preview || preview.importableRows === 0) return;
 
-    const confirmed = window.confirm(
-      `Import ${preview.importableRows} ${entityType === "place" ? "place" : "event"} rows as drafts? Duplicates and invalid rows will be skipped.`
-    );
-
-    if (!confirmed) return;
-
-    setBusyAction("commit");
-    setMessage("Importing draft records and attaching their source links...");
+    setBusy("commit");
+    setError("");
 
     try {
-      const response = await fetch("/api/admin/import/commit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+      setResult(
+        await commitImport({
           entityType,
           filename,
           csvText,
-          targetArea,
-          importSource
+          targetArea: inferTargetArea(filename),
+          importSource: entityType === "event" ? "official_event_sources" : "targeted_csv"
         })
-      });
-
-      const result = (await response.json()) as
-        | InventoryImportCommitResult
-        | { error?: string };
-
-      if (!response.ok || !("batchId" in result)) {
-        throw new Error(
-          "error" in result && result.error
-            ? result.error
-            : "Venture could not complete this import."
-        );
-      }
-
-      setCommitResult(result);
-      setMessage(result.message);
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Venture could not complete this import."
       );
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Venture couldn't save this file.");
     } finally {
-      setBusyAction(null);
+      setBusy(null);
     }
   }
 
-  return (
-    <>
-      <section className={styles.instructions}>
-        <div>
-          <p className={styles.eyebrow}>SAFE BULK WORKFLOW</p>
-          <h2>Import drafts, never instant publications</h2>
-          <p>
-            Venture previews every row, checks for duplicates, and requires a
-            source URL. Successful rows enter the repair queue as unverified
-            drafts.
-          </p>
-        </div>
+  function onDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    setDragging(false);
+    void handleFile(event.dataTransfer.files?.[0]);
+  }
 
-        <ol>
-          <li>Download the matching template.</li>
-          <li>Fill it with legally sourced Winnipeg information.</li>
-          <li>Preview errors and duplicates.</li>
-          <li>Import valid rows as drafts.</li>
-          <li>Verify each record before publishing.</li>
-        </ol>
-      </section>
+  if (result) {
+    const imported = result.rows.filter((row) => row.status === "imported");
 
-      <section className={styles.workbench}>
-        <div className={styles.typePicker}>
-          <button
-            type="button"
-            className={entityType === "place" ? styles.activeType : ""}
-            onClick={() => {
-              setEntityType("place");
-              resetResults();
-            }}
-          >
-            Places
-          </button>
-          <button
-            type="button"
-            className={entityType === "event" ? styles.activeType : ""}
-            onClick={() => {
-              setEntityType("event");
-              resetResults();
-            }}
-          >
-            Events
-          </button>
-        </div>
+    return (
+      <section className={styles.saved} aria-live="polite">
+        <p className={styles.savedLabel}>Saved as drafts</p>
+        <h3>{plural(result.importedRows, entityType)} added</h3>
+        <p>
+          {result.skippedRows + result.failedRows > 0
+            ? `${plural(result.skippedRows + result.failedRows, "row")} skipped. `
+            : ""}
+          Nothing is public yet. Open each one, check it, then publish.
+        </p>
 
-        <div className={styles.importMetadata}>
-          <label>
-            Target area
-            <select
-              value={targetArea}
-              onChange={(event) => setTargetArea(event.target.value)}
-            >
-              {INVENTORY_IMPORT_TARGET_AREAS.map((area) => (
-                <option value={area} key={area}>
-                  {area}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Import source
-            <select
-              value={importSource}
-              onChange={(event) => setImportSource(event.target.value)}
-            >
-              <option value="overture_maps">Overture Maps</option>
-              <option value="official_event_sources">Official event sources</option>
-              <option value="targeted_csv">Targeted research CSV</option>
-              <option value="partner_feed">Partner feed</option>
-            </select>
-          </label>
-        </div>
-
-        <div className={styles.templateActions}>
-          <a className={styles.templateLink} href={templateHref} download>
-            Download {entityType} CSV template
-          </a>
-          {entityType === "place" ? (
-            <a
-              className={styles.secondaryTemplateLink}
-              href="/templates/venture-targeted-place-import.csv"
-              download
-            >
-              Priority-area place template
-            </a>
-          ) : (
-            <a
-              className={styles.secondaryTemplateLink}
-              href="/templates/venture-targeted-event-import.csv"
-              download
-            >
-              Priority-area event template
-            </a>
-          )}
-        </div>
-
-        <label className={styles.filePicker}>
-          <span>Choose {entityType} CSV</span>
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={(event) => {
-              void handleFile(event.target.files?.[0]);
-            }}
-          />
-          <strong>{filename || "No file selected"}</strong>
-          <small>Maximum 250 data rows and 750 KB per import.</small>
-        </label>
-
-        <div className={styles.primaryActions}>
-          <button
-            type="button"
-            onClick={() => {
-              void previewCsv();
-            }}
-            disabled={!canPreview}
-          >
-            {busyAction === "preview" ? "Previewing..." : "Preview import"}
-          </button>
-
-          <button
-            type="button"
-            className={styles.commitButton}
-            onClick={() => {
-              void commitCsv();
-            }}
-            disabled={!canCommit}
-          >
-            {busyAction === "commit" ? "Importing..." : "Import safe rows"}
-          </button>
-        </div>
-
-        {message ? (
-          <p className={styles.statusMessage} role="status">
-            {message}
-          </p>
+        {imported.length > 0 ? (
+          <ul className={styles.rows}>
+            {imported.map((row) => (
+              <li className={styles.row} key={row.rowNumber}>
+                <header>
+                  <strong>{row.displayName}</strong>
+                  {row.entityId ? (
+                    <Link href={`/admin/listings/${row.entityType}/${row.entityId}`}>Open and publish</Link>
+                  ) : null}
+                </header>
+              </li>
+            ))}
+          </ul>
         ) : null}
+
+        <div className={styles.savedActions}>
+          <button type="button" className={styles.secondaryButton} onClick={() => { reset(); setFilename(""); setCsvText(""); }}>
+            Upload another file
+          </button>
+        </div>
       </section>
+    );
+  }
+
+  const sortedRows = preview
+    ? [...preview.rows].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
+    : [];
+  const problemRows = sortedRows.filter((row) => row.status !== "ready");
+  const readyRows = sortedRows.filter((row) => row.status === "ready");
+  const visibleRows = showReady ? sortedRows : problemRows;
+
+  return (
+    <div className={styles.form}>
+      <div className={styles.templateLinks}>
+        <span>Start from a template:</span>
+        <a href="/templates/venture-event-import.csv" download>Events CSV</a>
+        <a href="/templates/venture-place-import.csv" download>Places CSV</a>
+      </div>
+
+      <label
+        className={styles.dropZone}
+        htmlFor={inputId}
+        data-dragging={dragging ? "true" : undefined}
+        onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+      >
+        <input
+          id={inputId}
+          type="file"
+          accept=".csv,text/csv"
+          onChange={(event) => void handleFile(event.target.files?.[0])}
+        />
+        <strong>{filename || "Drop a CSV here or click to choose"}</strong>
+        <span className={styles.hint}>
+          {busy === "preview" ? "Checking every row…" : "Up to 250 rows. Nothing is saved until you confirm."}
+        </span>
+      </label>
+
+      {notice ? <p className={styles.notice}>{notice}</p> : null}
+      {error ? <p className={styles.formErrors} role="alert">{error}</p> : null}
 
       {preview ? (
-        <section className={styles.previewSection}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.eyebrow}>DRY-RUN RESULT</p>
-              <h2>{preview.totalRows} CSV rows checked</h2>
-            </div>
-            <Link href="/admin/import/history">View import history</Link>
+        <section className={styles.form} aria-live="polite">
+          <div className={styles.summary}>
+            <span className={styles.good}>{preview.readyRows + preview.warningRows} can be saved</span>
+            {preview.duplicateRows > 0 ? <span>{preview.duplicateRows} already in Venture</span> : null}
+            {preview.errorRows > 0 ? <span className={styles.bad}>{preview.errorRows} need fixing</span> : null}
           </div>
 
-          <div className={styles.previewMetrics}>
-            <article>
-              <span>Ready</span>
-              <strong>{preview.readyRows}</strong>
-            </article>
-            <article>
-              <span>Review</span>
-              <strong>{preview.warningRows}</strong>
-            </article>
-            <article>
-              <span>Duplicates</span>
-              <strong>{preview.duplicateRows}</strong>
-            </article>
-            <article>
-              <span>Errors</span>
-              <strong>{preview.errorRows}</strong>
-            </article>
-          </div>
+          {visibleRows.length > 0 ? (
+            <ul className={styles.rows}>
+              {visibleRows.map((row) => (
+                <li className={styles.row} key={row.rowNumber}>
+                  <header>
+                    <span>
+                      <strong>{row.displayName}</strong>{" "}
+                      <span className={styles.hint}>row {row.rowNumber}</span>
+                    </span>
+                    <span className={`${styles.badge} ${styles[row.status]}`}>{STATUS_LABEL[row.status]}</span>
+                  </header>
+                  {row.messages.length > 0 ? (
+                    <ul>
+                      {row.messages.map((message) => (
+                        <li key={message}>{message.replace(/^ERROR:\s*/, "")}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-          <div className={styles.rowList}>
-            {preview.rows.map((row) => (
-              <article className={styles.previewRow} key={row.rowNumber}>
-                <header>
-                  <div>
-                    <span>Row {row.rowNumber}</span>
-                    <strong>{row.displayName}</strong>
-                    <small>{row.slug || "No slug"}</small>
-                  </div>
-                  <b className={styles[row.status]}>{statusLabel(row.status)}</b>
-                </header>
+          {readyRows.length > 0 ? (
+            <button type="button" className={styles.secondaryButton} onClick={() => setShowReady((value) => !value)}>
+              {showReady ? "Hide ready rows" : `Show ${plural(readyRows.length, "ready row")}`}
+            </button>
+          ) : null}
 
-                {row.messages.length > 0 ? (
-                  <ul>
-                    {row.messages.map((currentMessage) => (
-                      <li key={currentMessage}>{currentMessage}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No blocking issues were found.</p>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
+          {preview.errorRows > 0 ? (
+            <p className={styles.hint}>
+              Rows that need fixing are skipped. Fix them in your spreadsheet and upload the file again; rows already saved will show as already in Venture.
+            </p>
+          ) : null}
 
-      {commitResult ? (
-        <section className={styles.commitResult}>
-          <p className={styles.eyebrow}>IMPORT COMPLETE</p>
-          <h2>{commitResult.message}</h2>
-          <p>
-            Batch {commitResult.batchId.slice(0, 8)} imported {commitResult.importedRows},
-            skipped {commitResult.skippedRows}, and failed {commitResult.failedRows}.
-            {commitResult.targetArea ? ` Target: ${commitResult.targetArea}.` : ""}
-          </p>
-          <div className={styles.resultActions}>
-            <Link href="/admin/data-health">Open repair queue</Link>
-            <Link href="/admin/import/history">View import history</Link>
+          <div className={styles.submitRow}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => void save()}
+              disabled={busy !== null || preview.importableRows === 0}
+            >
+              {busy === "commit"
+                ? "Saving…"
+                : preview.importableRows > 0
+                  ? `Save ${plural(preview.importableRows, entityType)} as drafts`
+                  : "Nothing to save yet"}
+            </button>
           </div>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }

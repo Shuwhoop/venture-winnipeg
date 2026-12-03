@@ -2,6 +2,17 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-03 — Claude session 1, part 4 (Add to Venture page)
+
+**Branch `refactor/simplify-admin` (second commit):** `/admin/import` rebuilt as "Add to Venture".
+- Two switches: Event/Place and "Fill in a form"/"Upload a CSV". Defaults to Event + form.
+- Form: single column, labels above fields, errors next to the field. Places accept a pasted Google Maps link (pin coordinates are read from it) and optional same-every-day hours with closed days. Events get a venue autocomplete from existing places, date + start/end time (end before start = after midnight), price type, and "Add another date" for repeat performances.
+- The form builds a one-row CSV and uses the **existing** preview/commit APIs, so validation, duplicate checks, draft-only saving and import history are unchanged. No database or API changes.
+- CSV upload: drag and drop, auto-detects places vs events from the header row, previews immediately, lists problem rows first, saves valid rows as drafts, links each saved row to its editor.
+- Removed from the page (not from the codebase): coverage banner, workflow explainer, target-area/import-source dropdowns (still inferred automatically), and the duplicate imported-listings browser (`getImportedInventory` still exists).
+- Event times are written with a fixed `-05:00` offset (Manitoba Standard Time), so stale device timezone data can't shift them.
+- New `lib/admin/listing-form.ts` helpers with 8 tests (33 total).
+
 ## 2026-12-03 — Claude session 1, part 3 (events + admin)
 
 **Events:** built a CSV of 10 real Downtown/Exchange performances (Dec 4–15) from official venue pages; prices left "unknown" because official pages don't list them. Import with the **Events** tab (not Places).

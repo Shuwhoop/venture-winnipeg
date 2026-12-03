@@ -40,7 +40,7 @@ const EVERYDAY_SECTIONS: readonly {
     title: "Add and fix what people see",
     cards: [
       ["/admin/data-health", "▤", "Listings", "Search every place and event, then edit, publish, or hide it."],
-      ["/admin/import", "⇧", "Add events and places", "Upload a CSV. Rows arrive as drafts until you publish them."]
+      ["/admin/import", "⇧", "Add events and places", "Fill in a form or upload a CSV. Everything is saved as a draft."]
     ]
   },
   {
