@@ -2,7 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
-## 2026-12-03 — Claude session 1 (onboarding, no code changes)
+## 2026-12-03 — Claude session 1, part 2 (results page helpers)
+
+**Baseline confirmed on Prince's machine (Windows, Node 24.22+):** lint 40 warnings / 0 errors, typecheck pass, 19/19 tests, build pass.
+
+**Environment gotcha:** Manitoba moved to permanent UTC-5 (Manitoba Standard Time) in Nov 2026. Node 24.18 ships older timezone data and fails the "event timestamps … Winnipeg-relative minutes" test by 60 minutes. Use Node 24.22 or newer. Any server or device with stale tz data will show Winnipeg times an hour early — confirm production (Vercel) shows event times correctly.
+
+**Change on branch `refactor/results-helpers`:**
+- Moved 11 pure helpers from `app/build-outing/results/page.tsx` to `results-helpers.ts` and 11 SVG icon components to `results-icons.tsx`. Code moved unchanged; functions are now exported and imported back. `getStopDomId` stays in the page.
+- Removed the now-unused `StopMix` type import from the page.
+- Results page: 4,143 → 3,566 lines.
+- Added `tests/results-helpers.test.mjs` (6 tests: date format, unknown price, share text, directions URL, stop kind, mix summary).
+- Checks in Claude's sandbox: all 25 tests pass; targeted typecheck of the three files found no type errors in the moved code (full lint/typecheck/build need Prince's machine).
+
+## 2026-12-03 — Claude session 1, part 1 (onboarding, no code changes)
 
 **Branch / source**
 - Branch `handoff/claude-2026-12-03`, commit `3a0ac291540b972d257a9660c9beab5dd525c80e`, tree `9b325ed0aa400ca5019b8ecd1511b7c36f1b84f9`. Both confirmed against a fresh clone.
@@ -21,8 +34,8 @@ Short running log so each session can pick up without rereading old conversation
 3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
 
 ## Next three actions
-1. **Prince:** on your machine, check out this branch, run `npm ci` then `npm run check`, and confirm it still passes on Node 24.
-2. **Code (smallest useful task):** move the pure helpers (lines ~103–370: date/cost formatting, share text, directions URL, stop kind, recipe/mix summary) and the icon components (lines ~371–710) out of `app/build-outing/results/page.tsx` into separate files. Pure move, no behavior change, unit tests for the helpers. Then split itinerary / map / controls / sharing in later, separate PRs.
+1. **Prince:** run `npm run check` on `refactor/results-helpers` (expect 40 warnings, 25 tests, build pass), then click through a generated outing to confirm the results page looks and behaves the same.
+2. **Code:** next results-page split, one piece per PR: sharing panel, then map, then stop controls, then itinerary list.
 3. **Content:** pick 20–30 Downtown/Exchange places and 10+ upcoming events, check hours, prices and coordinates against their own sites, then run one real outing on a phone.
 
 ## Open founder decisions
