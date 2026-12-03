@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-03 — Claude session 1, part 3 (events + admin)
+
+**Events:** built a CSV of 10 real Downtown/Exchange performances (Dec 4–15) from official venue pages; prices left "unknown" because official pages don't list them. Import with the **Events** tab (not Places).
+
+**Admin simplification (branch `refactor/simplify-admin`):**
+- Admin home now shows only the everyday beta workflow: Listings (Data Health), Add events and places (Import), Submissions, Reports, Tester feedback, Newsletter studio. Four metrics: upcoming events, needs attention, open reports, submissions.
+- All other tools (analytics, experiments, pipeline, readiness, claims, inventory plan, profiles, subscribers, quick repair) moved into a collapsed "More tools" section. Nothing deleted; every route still linked from both the home page and the top menu.
+- Top menu quick links: Listings, Add events, Inbox, Newsletter.
+
+**Known issues found:**
+- `npm run dev` uses webpack and fails on `:global(...)` rules in `components/venture-support-access.module.css`. Use `npx next dev` (Turbopack, same as production build) until fixed.
+- Listing data quality: many Overture imports are **Published + Unverified**; visible duplicates (Danny's, Fools & Horses, Smoke'n Bob's, A&W, Pancake House, three cafés at 238 Lilac St); junk records ("Restaurant & Bar", Balagan Diner with no street address); many out-of-beta-area places published with "Needs assignment" neighbourhoods. Next: a reviewed unpublish list.
+
 ## 2026-12-03 — Claude session 1, part 2 (results page helpers)
 
 **Baseline confirmed on Prince's machine (Windows, Node 24.22+):** lint 40 warnings / 0 errors, typecheck pass, 19/19 tests, build pass.
@@ -34,9 +47,9 @@ Short running log so each session can pick up without rereading old conversation
 3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
 
 ## Next three actions
-1. **Prince:** run `npm run check` on `refactor/results-helpers` (expect 40 warnings, 25 tests, build pass), then click through a generated outing to confirm the results page looks and behaves the same.
-2. **Code:** next results-page split, one piece per PR: sharing panel, then map, then stop controls, then itinerary list.
-3. **Content:** pick 20–30 Downtown/Exchange places and 10+ upcoming events, check hours, prices and coordinates against their own sites, then run one real outing on a phone.
+1. **Prince:** import the events CSV (Events tab), review the drafts, publish them. Apply the admin patch, run `npm run check`, look at /admin locally with `npx next dev`.
+2. **Data cleanup:** Claude generates a list of duplicates, junk and out-of-area published places; Prince confirms; confirmed rows get unpublished (not deleted).
+3. **Code:** fix the webpack CSS issue so `npm run dev` works, then continue the results-page split (sharing panel next).
 
 ## Open founder decisions
 - Premium price $5.99/month: currency (CAD assumed) and exact paywall not confirmed.

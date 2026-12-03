@@ -9,37 +9,34 @@ import styles from "./admin-command-bar.module.css";
 
 const GROUPS = [
   {
-    title: "Listings and operations",
+    title: "Everyday",
     links: [
-      ["/admin/data-health", "Data health"],
-      ["/admin/quick-repair", "Quick repair"],
-      ["/admin/inventory-plan", "Inventory plan"],
-      ["/admin/import", "Import inventory"],
+      ["/admin/data-health", "Listings"],
+      ["/admin/import", "Add events and places"],
       ["/admin/submissions", "Submissions"],
-      ["/admin/reports", "Incorrect-info reports"],
-      ["/admin/claims", "Business claims"]
+      ["/admin/reports", "Reports"],
+      ["/admin/beta", "Tester feedback"],
+      ["/admin/newsletter/studio", "Newsletter studio"]
     ]
   },
   {
-    title: "Analytics and data science",
+    title: "More tools",
     links: [
+      ["/admin/quick-repair", "Quick repair"],
+      ["/admin/newsletter", "Subscribers"],
+      ["/admin/claims", "Business claims"],
+      ["/admin/inventory-plan", "Inventory plan"],
       ["/admin/beta-readiness", "Beta readiness"],
-      ["/admin/analytics", "Analytics overview"],
+      ["/admin/pwa-readiness", "App install readiness"],
+      ["/admin/analytics", "Analytics"],
       ["/admin/analytics/funnels", "Funnels"],
       ["/admin/analytics/retention", "Retention"],
       ["/admin/analytics/inventory", "Inventory analytics"],
       ["/admin/analytics/feedback", "Feedback analysis"],
+      ["/admin/users", "Profiles"],
       ["/admin/experiments", "Experiments"],
       ["/admin/recommendations", "Recommendations"],
-      ["/admin/data-pipeline", "Data pipeline"],
-      ["/admin/beta", "Beta inbox"]
-    ]
-  },
-  {
-    title: "Newsletter",
-    links: [
-      ["/admin/newsletter", "Subscribers"],
-      ["/admin/newsletter/studio", "Newsletter studio"]
+      ["/admin/data-pipeline", "Data pipeline"]
     ]
   },
   {
@@ -51,6 +48,13 @@ const GROUPS = [
       ["/submit", "Submit listing"]
     ]
   }
+] as const;
+
+const QUICK_LINKS = [
+  ["/admin/data-health", "Listings"],
+  ["/admin/import", "Add events"],
+  ["/admin/submissions", "Inbox"],
+  ["/admin/newsletter/studio", "Newsletter"]
 ] as const;
 
 function isActive(
@@ -109,50 +113,24 @@ export function AdminCommandBar() {
         </Link>
 
         <div className={styles.quickLinks}>
-          <Link
-            href="/admin/newsletter/studio"
-            className={
-              isActive(
-                pathname,
-                "/admin/newsletter/studio"
-              )
-                ? styles.active
-                : ""
-            }
-          >
-            Newsletter
-          </Link>
-          <Link
-            href="/admin/data-health"
-            className={
-              isActive(
-                pathname,
-                "/admin/data-health"
-              )
-                ? styles.active
-                : ""
-            }
-          >
-            Listings
-          </Link>
-          <Link
-            href="/admin/analytics"
-            className={
-              isActive(
-                pathname,
-                "/admin/analytics"
-              )
-                ? styles.active
-                : ""
-            }
-          >
-            Analytics
-          </Link>
+          {QUICK_LINKS.map(([href, label]) => (
+            <Link
+              href={href}
+              key={href}
+              className={
+                isActive(pathname, href)
+                  ? styles.active
+                  : ""
+              }
+            >
+              {label}
+            </Link>
+          ))}
         </div>
 
         <details className={styles.details}>
           <summary className={styles.menuButton}>
-            All admin tools
+            All tools
           </summary>
 
           <div className={styles.menu}>
