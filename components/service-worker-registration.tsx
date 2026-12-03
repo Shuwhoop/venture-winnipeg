@@ -12,6 +12,34 @@ export function ServiceWorkerRegistration() {
       return;
     }
 
+    // The dev server reuses the same script URLs while their contents change,
+    // so the worker's cache-first strategy would serve stale code and cause
+    // hydration mismatches. Production builds use content-hashed file names,
+    // so the worker only runs there. Remove any worker left from earlier
+    // development sessions.
+    if (process.env.NODE_ENV !== "production") {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(
+            registrations.map((registration) => registration.unregister())
+          )
+        )
+        .then(() =>
+          "caches" in window ? window.caches.keys() : []
+        )
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key.startsWith("venture-app-"))
+              .map((key) => window.caches.delete(key))
+          )
+        )
+        .catch(() => undefined);
+
+      return;
+    }
+
     let refreshing = false;
     let updateInterval: number | null = null;
 

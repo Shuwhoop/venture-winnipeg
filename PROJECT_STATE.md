@@ -2,6 +2,12 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-03 — Claude session 1, part 5 (dev service worker fix)
+
+- Prince confirmed on Windows: lint 40 warnings / 0 errors, typecheck, 33/33 tests, build pass with the Add to Venture page; added a test place by form, opened it in the editor, saved.
+- Repeated hydration mismatches in local dev were the service worker: it serves scripts cache-first, and the dev server reuses script URLs while their contents change. The worker now only registers in production builds; in development it unregisters itself and clears `venture-app-*` caches. Production is unaffected because built files are content-hashed.
+- Side effect: the PWA readiness checks show "not registered" when running locally. That's expected; check them against the live site.
+
 ## 2026-12-03 — Claude session 1, part 4 (Add to Venture page)
 
 **Branch `refactor/simplify-admin` (second commit):** `/admin/import` rebuilt as "Add to Venture".
