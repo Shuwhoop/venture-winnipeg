@@ -22,6 +22,11 @@ import {
   getPublishedPlaceListings
 } from "@/lib/data/places";
 
+import {
+  parseOutingDraft,
+  type OutingDraft
+} from "@/lib/outings/outing-draft";
+
 import type {
   BudgetPreference
 } from "@/lib/profile-preferences";
@@ -60,30 +65,6 @@ const weekdayOrder = [
   "friday",
   "saturday"
 ] as const;
-
-type OutingDraft = {
-  outingTypeId: string;
-  outingTypeTitle: string;
-  date: string;
-  startTime: string;
-  duration: string;
-  interests: string[];
-  neighbourhoods: string[];
-  budget: BudgetPreference;
-  transportation: string;
-  alcoholFree: boolean;
-  partySize: number;
-  maxTravelMinutes: number;
-  mustIncludeTerms: string[];
-  avoidTerms: string[];
-  discoveryPreference:
-    | "best"
-    | "new-only"
-    | "mix";
-  visitedListingKeys: string[];
-  visitedEventOccurrenceKeys: string[];
-  createdAt?: string;
-};
 
 type ReplaceStopRequest = {
   draft: OutingDraft;
@@ -217,17 +198,6 @@ function isStringArray(
   );
 }
 
-function isBudgetPreference(
-  value: unknown
-): value is BudgetPreference {
-  return (
-    value === "free" ||
-    value === "under-40" ||
-    value === "under-80" ||
-    value === "flexible"
-  );
-}
-
 function parseRequest(
   value: unknown
 ): ReplaceStopRequest | null {
@@ -245,157 +215,25 @@ function parseRequest(
     >;
 
   const draft =
-    body.draft as
-      | Record<string, unknown>
-      | undefined;
+    parseOutingDraft(body.draft);
 
   const plan =
     body.plan as
       | GeneratedOutingPlan
       | undefined;
 
-  const partySize =
-    typeof draft?.partySize ===
-      "number" &&
-    Number.isFinite(
-      draft.partySize
-    )
-      ? Math.min(
-          12,
-          Math.max(
-            1,
-            Math.round(
-              draft.partySize
-            )
-          )
-        )
-      : 1;
-
-  const maxTravelMinutes =
-    typeof draft?.maxTravelMinutes ===
-      "number" &&
-    Number.isFinite(
-      draft.maxTravelMinutes
-    )
-      ? Math.min(
-          90,
-          Math.max(
-            5,
-            Math.round(
-              draft.maxTravelMinutes
-            )
-          )
-        )
-      : 20;
-
-  const mustIncludeTerms =
-    draft?.mustIncludeTerms ===
-      undefined
-      ? []
-      : isStringArray(
-          draft.mustIncludeTerms
-        )
-        ? draft.mustIncludeTerms
-            .map(
-              (term) =>
-                term.trim()
-            )
-            .filter(Boolean)
-            .slice(0, 8)
-        : null;
-
-  const avoidTerms =
-    draft?.avoidTerms ===
-      undefined
-      ? []
-      : isStringArray(
-          draft.avoidTerms
-        )
-        ? draft.avoidTerms
-            .map(
-              (term) =>
-                term.trim()
-            )
-            .filter(Boolean)
-            .slice(0, 8)
-        : null;
-
-  const discoveryPreference =
-    draft?.discoveryPreference === "new-only" ||
-    draft?.discoveryPreference === "mix"
-      ? draft.discoveryPreference
-      : "best";
-
-  const visitedListingKeys =
-    draft?.visitedListingKeys === undefined
-      ? []
-      : isStringArray(draft.visitedListingKeys)
-        ? draft.visitedListingKeys
-            .map((key) => key.trim())
-            .filter(Boolean)
-            .slice(0, 1000)
-        : null;
-
-  const visitedEventOccurrenceKeys =
-    draft?.visitedEventOccurrenceKeys === undefined
-      ? []
-      : isStringArray(
-          draft.visitedEventOccurrenceKeys
-        )
-        ? draft.visitedEventOccurrenceKeys
-            .map((key) => key.trim())
-            .filter(Boolean)
-            .slice(0, 1000)
-        : null;
-
   if (
     !draft ||
-    typeof draft !== "object" ||
     !plan ||
     typeof plan !== "object" ||
     !Array.isArray(plan.stops) ||
-    typeof body.stopOrder !==
-      "number"
-  ) {
-    return null;
-  }
-
-  if (
-    typeof draft.outingTypeId !==
-      "string" ||
-    typeof draft.outingTypeTitle !==
-      "string" ||
-    typeof draft.date !== "string" ||
-    typeof draft.startTime !==
-      "string" ||
-    typeof draft.duration !==
-      "string" ||
-    !isStringArray(
-      draft.interests
-    ) ||
-    !isStringArray(
-      draft.neighbourhoods
-    ) ||
-    !isBudgetPreference(
-      draft.budget
-    ) ||
-    typeof draft.transportation !==
-      "string" ||
-    typeof draft.alcoholFree !==
-      "boolean" ||
-    mustIncludeTerms ===
-      null ||
-    avoidTerms ===
-      null ||
-    visitedListingKeys === null ||
-    visitedEventOccurrenceKeys === null
+    typeof body.stopOrder !== "number"
   ) {
     return null;
   }
 
   const excludedListingKeys =
-    body.excludedListingKeys ===
-      undefined
+    body.excludedListingKeys === undefined
       ? []
       : isStringArray(
           body.excludedListingKeys
@@ -408,56 +246,9 @@ function parseRequest(
   }
 
   return {
-    draft: {
-      outingTypeId:
-        draft.outingTypeId,
-
-      outingTypeTitle:
-        draft.outingTypeTitle,
-
-      date:
-        draft.date,
-
-      startTime:
-        draft.startTime,
-
-      duration:
-        draft.duration,
-
-      interests:
-        draft.interests,
-
-      neighbourhoods:
-        draft.neighbourhoods,
-
-      budget:
-        draft.budget,
-
-      transportation:
-        draft.transportation,
-
-      alcoholFree:
-        draft.alcoholFree,
-
-      partySize,
-      maxTravelMinutes,
-      mustIncludeTerms,
-      avoidTerms,
-      discoveryPreference,
-      visitedListingKeys,
-      visitedEventOccurrenceKeys,
-
-      createdAt:
-        typeof draft.createdAt ===
-        "string"
-          ? draft.createdAt
-          : undefined
-    },
-
+    draft,
     plan,
-    stopOrder:
-      body.stopOrder,
-
+    stopOrder: body.stopOrder,
     excludedListingKeys
   };
 }

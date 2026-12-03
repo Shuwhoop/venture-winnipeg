@@ -28,9 +28,14 @@ import {
   useExperimentAssignment
 } from "@/lib/experiments/client";
 
-import type {
-  BudgetPreference
-} from "@/lib/profile-preferences";
+import {
+  GENERATED_OUTING_KEY,
+  OUTING_DRAFT_KEY,
+  parseOutingDraft,
+  type OutingDraft,
+  type StopKind,
+  type StopMix
+} from "@/lib/outings/outing-draft";
 
 import {
   getOutingStopKey,
@@ -56,67 +61,6 @@ import {
   getVisitedListingKeys,
   VISIT_HISTORY_EVENT
 } from "@/lib/visit-history";
-
-const OUTING_DRAFT_KEY =
-  "venture:outing-draft:v1";
-
-const GENERATED_OUTING_KEY =
-  "venture:generated-outing:v1";
-
-type StopKind =
-  | "food"
-  | "event"
-  | "drinks";
-
-type StopMix = {
-  food: number;
-  events: number;
-  drinks: number;
-};
-
-type OutingDraft = {
-  planningMode:
-    | "solo"
-    | "group";
-  buildMethod?:
-    | "surprise"
-    | "mix"
-    | "anchor";
-  outingTypeId: string;
-  outingTypeTitle: string;
-  date: string;
-  startTime: string;
-  duration: string;
-  interests: string[];
-  neighbourhoods: string[];
-  budget: BudgetPreference;
-  transportation: string;
-  alcoholFree: boolean;
-  partySize?: number;
-  maxTravelMinutes?: number;
-  mustIncludeTerms?: string[];
-  avoidTerms?: string[];
-  discoveryPreference?:
-    | "best"
-    | "new-only"
-    | "mix";
-  visitedListingKeys?: string[];
-  visitedEventOccurrenceKeys?: string[];
-  stopMix?: StopMix;
-  totalStops?: number;
-  allowedKinds?: StopKind[];
-  anchorListingKey?:
-    | string
-    | null;
-  anchorListingName?:
-    | string
-    | null;
-  soloVibe?: string | null;
-  soloPace?: string | null;
-  groupVibe?: string | null;
-  groupPriority?: string | null;
-  createdAt: string;
-};
 
 type AddStopOption = {
   key: string;
@@ -966,13 +910,13 @@ export default function OutingResultsPage() {
         return;
       }
 
-      let parsedDraft: OutingDraft;
+      let parsedValue: unknown;
 
       try {
-        parsedDraft =
+        parsedValue =
           JSON.parse(
             storedDraft
-          ) as OutingDraft;
+          );
       } catch {
         setStatus("error");
 
@@ -980,6 +924,19 @@ export default function OutingResultsPage() {
           "The saved outing setup could not be read."
         );
 
+        return;
+      }
+
+      const parsedDraft =
+        parseOutingDraft(
+          parsedValue
+        );
+
+      if (!parsedDraft) {
+        setStatus("error");
+        setErrorMessage(
+          "The saved outing setup is incomplete or no longer supported."
+        );
         return;
       }
 
@@ -2497,18 +2454,30 @@ export default function OutingResultsPage() {
     return;
   }
 
-  let draft: OutingDraft;
+  let parsedValue: unknown;
 
   try {
-    draft =
+    parsedValue =
       JSON.parse(
         storedDraft
-      ) as OutingDraft;
+      );
   } catch {
     setActionMessage(
       "The outing setup could not be read."
     );
 
+    return;
+  }
+
+  const draft =
+    parseOutingDraft(
+      parsedValue
+    );
+
+  if (!draft) {
+    setActionMessage(
+      "The outing setup is incomplete or no longer supported."
+    );
     return;
   }
 

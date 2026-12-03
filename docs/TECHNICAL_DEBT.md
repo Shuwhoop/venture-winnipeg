@@ -11,13 +11,16 @@ not mixed into visual feature work.
 These files currently combine too many responsibilities:
 
 - `app/build-outing/results/page.tsx` — about 114 KB
-- `app/build-outing/page.tsx` — about 91 KB
-- `app/api/outings/generate/route.ts` — about 74 KB
+- `app/api/outings/generate/route.ts` — about 52 KB after extracting the
+  shared draft, scheduling, budget, and travel rules
 - `app/admin/listings/[entityType]/[id]/listing-editor-form.tsx` — about 50 KB
 - `components/profile/profile-pages.tsx` — about 53 KB
 
 Extract types, pure calculations, hooks, and focused UI sections first. Keep
 behaviour unchanged and verify each extraction independently.
+
+The builder route is now about 30 KB and delegates its nine screens to focused
+step components. The next public-journey extraction target is the results page.
 
 ## 2. Consolidate global styling
 
