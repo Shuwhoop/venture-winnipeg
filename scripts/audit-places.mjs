@@ -122,7 +122,8 @@ const rows = findings.map((finding) => {
   ];
 });
 
-const date = new Date().toISOString().slice(0, 10);
+// Winnipeg's date (fixed UTC-5, Manitoba Standard Time), not UTC's.
+const date = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const path = `reports/place-audit-${date}.csv`;
 
 await mkdir("reports", { recursive: true });

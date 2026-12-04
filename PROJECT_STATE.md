@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-03 — Claude session 1, part 7 (apply place decisions)
+
+- Prince ran the audit: 147 of the published places were flagged (44 out of area, 7 duplicates, 6 broken, 90 review-only — almost all missing hours).
+- **Founder decision: Corydon, South Osborne and Wellington Crescent stay published for the beta.**
+- Decisions file (`place-decisions-2026-12-03.csv`): hide 23 — 10 scattered far-away places, 6 broken records (until fixed), and 7 duplicate copies. Red Ember Common is not a duplicate of The Common (it's a vendor inside it). 529 Wellington Steakhouse: keep, but its neighbourhood should be Wellington Crescent, not Downtown.
+- `npm run apply:places`: preview by default; `--write` moves published places to draft (unpublish/fix) or archived (merge) only if they're still published; writes `reports/undo-places-*.csv` before changing anything; `--undo <file> --write` restores. Tested end to end against a fake database (preview, apply, repeat, undo). 4 new tests (45 total).
+- Audit report filenames now use Winnipeg's date.
+- Next data job: opening hours for the ~90 published places without them, starting with Downtown/Exchange.
+
 ## 2026-12-03 — Claude session 1, part 6 (place audit)
 
 **Branch `chore/place-audit`:** read-only `npm run audit:places` (scripts/audit-places.mjs + lib/admin/place-audit.ts, 8 tests, 41 total).
@@ -72,9 +81,9 @@ Short running log so each session can pick up without rereading old conversation
 3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
 
 ## Next three actions
-1. **Prince:** run `npm run audit:places`, fill in `your_decision` (keep / unpublish / merge / fix) in the CSV, send it back. Hide the test place at `/listings/prince-panashe-malimbiza` if it isn't real.
-2. **Claude:** turn the reviewed CSV into a safe apply step (unpublish only, with a dry run and an undo list).
-3. **Deploy:** merge `refactor/results-helpers`, then `refactor/simplify-admin`, into `main`; check the live admin, Add to Venture, and that event times show correctly.
+1. **Prince:** preview then apply the 23 hides with `npm run apply:places`; fix 529 Wellington's neighbourhood; hide the test place `/listings/prince-panashe-malimbiza` if it isn't real.
+2. **Deploy:** merge `refactor/results-helpers`, `refactor/simplify-admin`, then `chore/place-audit` into `main`; check the live admin, Add to Venture, and event times.
+3. **Data:** add opening hours for Downtown/Exchange places that lack them, so the planner can check they're open.
 
 ## Open founder decisions
 - Premium price $5.99/month: currency (CAD assumed) and exact paywall not confirmed.
