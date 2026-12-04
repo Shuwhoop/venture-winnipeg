@@ -89,3 +89,10 @@ Short running log so each session can pick up without rereading old conversation
 - Premium price $5.99/month: currency (CAD assumed) and exact paywall not confirmed.
 - Sponsorship pricing and terms.
 - Final brand palette.
+
+## Part 8: Opening hours (Dec 3, 2026)
+
+- Automatic lookup was dropped: online hours conflict (Peasant Cookery has three versions across sites). Hours now come from a human-checked sheet.
+- `lib/admin/hours-sheet.ts` reads day cells like `11:30-22:00`, `11am-2am`, `11:30-14:00, 17:00-21:00`, `closed`. Tests in `tests/hours-sheet.test.mjs`.
+- `npm run apply:hours -- <sheet.csv> [--write]` fills hours only where `weekly_hours` is empty, needs a source_link and all 7 days, and saves `reports/undo-hours-<ts>.csv`. Undo: `--undo <file> --write` (clears only if hours are still what it wrote).
+- Sheet: `hours-sheet-2026-12-03.csv` (118 places; 2 filled from official sites: Salisbury House Lombard, The Lounge at Fairmont).
