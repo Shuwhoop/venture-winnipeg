@@ -17,28 +17,9 @@ import type {
   GeneratedOutingPlan
 } from "@/lib/saved-outings";
 
-type PlanningMode =
-  | "solo"
-  | "group";
-
-type OutingDraft = {
-  planningMode: PlanningMode;
-  outingTypeId: string;
-  outingTypeTitle: string;
-  date: string;
-  startTime: string;
-  duration: string;
-  interests: string[];
-  neighbourhoods: string[];
-  budget:
-    | "free"
-    | "under-40"
-    | "under-80"
-    | "flexible";
-  transportation: string;
-  alcoholFree: boolean;
-  createdAt?: string;
-};
+import {
+  parseOutingDraft
+} from "@/lib/outings/outing-draft";
 
 function isRecord(
   value: unknown
@@ -60,110 +41,6 @@ function isStringArray(
         typeof item === "string"
     )
   );
-}
-
-function parseDraft(
-  value: unknown
-): OutingDraft | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-
-  const planningMode =
-    value.planningMode;
-
-  const budget =
-    value.budget;
-
-  if (
-    (
-      planningMode !== "solo" &&
-      planningMode !== "group"
-    ) ||
-    typeof value.outingTypeId !==
-      "string" ||
-    typeof value.outingTypeTitle !==
-      "string" ||
-    typeof value.date !== "string" ||
-    typeof value.startTime !==
-      "string" ||
-    typeof value.duration !==
-      "string" ||
-    !isStringArray(
-      value.interests
-    ) ||
-    !isStringArray(
-      value.neighbourhoods
-    ) ||
-    (
-      budget !== "free" &&
-      budget !== "under-40" &&
-      budget !== "under-80" &&
-      budget !== "flexible"
-    ) ||
-    typeof value.transportation !==
-      "string" ||
-    typeof value.alcoholFree !==
-      "boolean"
-  ) {
-    return null;
-  }
-
-  if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(
-      value.date
-    ) ||
-    !/^\d{2}:\d{2}$/.test(
-      value.startTime
-    )
-  ) {
-    return null;
-  }
-
-  return {
-    planningMode,
-
-    outingTypeId:
-      value.outingTypeId,
-
-    outingTypeTitle:
-      value.outingTypeTitle,
-
-    date:
-      value.date,
-
-    startTime:
-      value.startTime,
-
-    duration:
-      value.duration,
-
-    interests:
-      value.interests.slice(
-        0,
-        30
-      ),
-
-    neighbourhoods:
-      value.neighbourhoods.slice(
-        0,
-        20
-      ),
-
-    budget,
-
-    transportation:
-      value.transportation,
-
-    alcoholFree:
-      value.alcoholFree,
-
-    createdAt:
-      typeof value.createdAt ===
-      "string"
-        ? value.createdAt
-        : undefined
-  };
 }
 
 function isGeneratedPlan(
@@ -326,7 +203,7 @@ async function handleGeneratedSharePost(
   }
 
   const draft =
-    parseDraft(body.draft);
+    parseOutingDraft(body.draft);
 
   const plan =
     isGeneratedPlan(body.plan)

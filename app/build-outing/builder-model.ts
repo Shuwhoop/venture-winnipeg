@@ -2,8 +2,31 @@ import type {
   BudgetPreference
 } from "@/lib/profile-preferences";
 
-export const OUTING_DRAFT_KEY =
-  "venture:outing-draft:v1";
+import type {
+  BuildMethod,
+  DiscoveryPreference,
+  GroupPriority,
+  GroupVibe,
+  OutingDraft,
+  PlanningMode,
+  SoloPace,
+  SoloVibe,
+  StopKind,
+  StopMix
+} from "@/lib/outings/outing-draft";
+
+export type {
+  BuildMethod,
+  DiscoveryPreference,
+  GroupPriority,
+  GroupVibe,
+  OutingDraft,
+  PlanningMode,
+  SoloPace,
+  SoloVibe,
+  StopKind,
+  StopMix
+};
 
 export const TOTAL_STEPS = 9;
 export const BUILDER_SESSION_KEY = "venture:builder-session:v1";
@@ -65,54 +88,6 @@ export const STEP_VISUALS = [
   }
 ] as const;
 
-export type PlanningMode =
-  | "solo"
-  | "group";
-
-export type BuildMethod =
-  | "surprise"
-  | "mix"
-  | "anchor";
-
-export type StopKind =
-  | "food"
-  | "event"
-  | "drinks";
-
-export type DiscoveryPreference =
-  | "best"
-  | "new-only"
-  | "mix";
-
-export type StopMix = {
-  food: number;
-  events: number;
-  drinks: number;
-};
-
-export type SoloVibe =
-  | "slow-reset"
-  | "curious-explorer"
-  | "treat-myself"
-  | "social-solo";
-
-export type SoloPace =
-  | "relaxed"
-  | "balanced"
-  | "packed";
-
-export type GroupVibe =
-  | "friends-night"
-  | "date-night"
-  | "celebration"
-  | "family-plan"
-  | "nightlife";
-
-export type GroupPriority =
-  | "everyone-happy"
-  | "budget-friendly"
-  | "minimal-travel";
-
 export type AnchorOption = {
   key: string;
   id: string;
@@ -128,40 +103,6 @@ export type AnchorOption = {
   timeOrHours: string;
   price: string;
   startAt?: string;
-};
-
-export type OutingDraft = {
-  planningMode: PlanningMode;
-  buildMethod: BuildMethod;
-  outingTypeId: string;
-  outingTypeTitle: string;
-  date: string;
-  startTime: string;
-  duration: string;
-  interests: string[];
-  neighbourhoods: string[];
-  budget: BudgetPreference;
-  transportation: string;
-  alcoholFree: boolean;
-  partySize: number;
-  maxTravelMinutes: number;
-  mustIncludeTerms: string[];
-  avoidTerms: string[];
-  discoveryPreference: DiscoveryPreference;
-  visitedListingKeys: string[];
-  visitedEventOccurrenceKeys: string[];
-  stopMix: StopMix;
-  totalStops: number;
-  allowedKinds: StopKind[];
-  anchorListingKey: string | null;
-  anchorListingName: string | null;
-  soloVibe: SoloVibe | null;
-  soloPace: SoloPace | null;
-  groupVibe: GroupVibe | null;
-  groupPriority:
-    | GroupPriority
-    | null;
-  createdAt: string;
 };
 
 export const buildMethods = [

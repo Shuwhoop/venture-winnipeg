@@ -1,0 +1,98 @@
+# Project state — Venture
+
+Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
+
+## 2026-12-03 — Claude session 1, part 7 (apply place decisions)
+
+- Prince ran the audit: 147 of the published places were flagged (44 out of area, 7 duplicates, 6 broken, 90 review-only — almost all missing hours).
+- **Founder decision: Corydon, South Osborne and Wellington Crescent stay published for the beta.**
+- Decisions file (`place-decisions-2026-12-03.csv`): hide 23 — 10 scattered far-away places, 6 broken records (until fixed), and 7 duplicate copies. Red Ember Common is not a duplicate of The Common (it's a vendor inside it). 529 Wellington Steakhouse: keep, but its neighbourhood should be Wellington Crescent, not Downtown.
+- `npm run apply:places`: preview by default; `--write` moves published places to draft (unpublish/fix) or archived (merge) only if they're still published; writes `reports/undo-places-*.csv` before changing anything; `--undo <file> --write` restores. Tested end to end against a fake database (preview, apply, repeat, undo). 4 new tests (45 total).
+- Audit report filenames now use Winnipeg's date.
+- Next data job: opening hours for the ~90 published places without them, starting with Downtown/Exchange.
+
+## 2026-12-03 — Claude session 1, part 6 (place audit)
+
+**Branch `chore/place-audit`:** read-only `npm run audit:places` (scripts/audit-places.mjs + lib/admin/place-audit.ts, 8 tests, 41 total).
+- Reads published places with the service key from `.env.local` (select only) and writes `reports/place-audit-YYYY-MM-DD.csv` (git-ignored) with a blank `your_decision` column.
+- Suggests: Unpublish (permanently closed; more than 2.5 km from Portage & Main), Merge duplicate (same name + address/location, or one name containing the other within 150 m; keeps the reviewed or shorter-named copy), Fix details (generic/scraped name, no street address, no map location), Review (no neighbourhood, temporarily closed, no hours, published without review).
+- Nothing is changed by the script. Applying decisions is a separate, later step.
+- Dev note: the service worker fix needs one manual "Unregister + Clear site data" on machines that already cached old code.
+
+## 2026-12-03 — Claude session 1, part 5 (dev service worker fix)
+
+- Prince confirmed on Windows: lint 40 warnings / 0 errors, typecheck, 33/33 tests, build pass with the Add to Venture page; added a test place by form, opened it in the editor, saved.
+- Repeated hydration mismatches in local dev were the service worker: it serves scripts cache-first, and the dev server reuses script URLs while their contents change. The worker now only registers in production builds; in development it unregisters itself and clears `venture-app-*` caches. Production is unaffected because built files are content-hashed.
+- Side effect: the PWA readiness checks show "not registered" when running locally. That's expected; check them against the live site.
+
+## 2026-12-03 — Claude session 1, part 4 (Add to Venture page)
+
+**Branch `refactor/simplify-admin` (second commit):** `/admin/import` rebuilt as "Add to Venture".
+- Two switches: Event/Place and "Fill in a form"/"Upload a CSV". Defaults to Event + form.
+- Form: single column, labels above fields, errors next to the field. Places accept a pasted Google Maps link (pin coordinates are read from it) and optional same-every-day hours with closed days. Events get a venue autocomplete from existing places, date + start/end time (end before start = after midnight), price type, and "Add another date" for repeat performances.
+- The form builds a one-row CSV and uses the **existing** preview/commit APIs, so validation, duplicate checks, draft-only saving and import history are unchanged. No database or API changes.
+- CSV upload: drag and drop, auto-detects places vs events from the header row, previews immediately, lists problem rows first, saves valid rows as drafts, links each saved row to its editor.
+- Removed from the page (not from the codebase): coverage banner, workflow explainer, target-area/import-source dropdowns (still inferred automatically), and the duplicate imported-listings browser (`getImportedInventory` still exists).
+- Event times are written with a fixed `-05:00` offset (Manitoba Standard Time), so stale device timezone data can't shift them.
+- New `lib/admin/listing-form.ts` helpers with 8 tests (33 total).
+
+## 2026-12-03 — Claude session 1, part 3 (events + admin)
+
+**Events:** built a CSV of 10 real Downtown/Exchange performances (Dec 4–15) from official venue pages; prices left "unknown" because official pages don't list them. Import with the **Events** tab (not Places).
+
+**Admin simplification (branch `refactor/simplify-admin`):**
+- Admin home now shows only the everyday beta workflow: Listings (Data Health), Add events and places (Import), Submissions, Reports, Tester feedback, Newsletter studio. Four metrics: upcoming events, needs attention, open reports, submissions.
+- All other tools (analytics, experiments, pipeline, readiness, claims, inventory plan, profiles, subscribers, quick repair) moved into a collapsed "More tools" section. Nothing deleted; every route still linked from both the home page and the top menu.
+- Top menu quick links: Listings, Add events, Inbox, Newsletter.
+
+**Known issues found:**
+- `npm run dev` uses webpack and fails on `:global(...)` rules in `components/venture-support-access.module.css`. Use `npx next dev` (Turbopack, same as production build) until fixed.
+- Listing data quality: many Overture imports are **Published + Unverified**; visible duplicates (Danny's, Fools & Horses, Smoke'n Bob's, A&W, Pancake House, three cafés at 238 Lilac St); junk records ("Restaurant & Bar", Balagan Diner with no street address); many out-of-beta-area places published with "Needs assignment" neighbourhoods. Next: a reviewed unpublish list.
+
+## 2026-12-03 — Claude session 1, part 2 (results page helpers)
+
+**Baseline confirmed on Prince's machine (Windows, Node 24.22+):** lint 40 warnings / 0 errors, typecheck pass, 19/19 tests, build pass.
+
+**Environment gotcha:** Manitoba moved to permanent UTC-5 (Manitoba Standard Time) in Nov 2026. Node 24.18 ships older timezone data and fails the "event timestamps … Winnipeg-relative minutes" test by 60 minutes. Use Node 24.22 or newer. Any server or device with stale tz data will show Winnipeg times an hour early — confirm production (Vercel) shows event times correctly.
+
+**Change on branch `refactor/results-helpers`:**
+- Moved 11 pure helpers from `app/build-outing/results/page.tsx` to `results-helpers.ts` and 11 SVG icon components to `results-icons.tsx`. Code moved unchanged; functions are now exported and imported back. `getStopDomId` stays in the page.
+- Removed the now-unused `StopMix` type import from the page.
+- Results page: 4,143 → 3,566 lines.
+- Added `tests/results-helpers.test.mjs` (6 tests: date format, unknown price, share text, directions URL, stop kind, mix summary).
+- Checks in Claude's sandbox: all 25 tests pass; targeted typecheck of the three files found no type errors in the moved code (full lint/typecheck/build need Prince's machine).
+
+## 2026-12-03 — Claude session 1, part 1 (onboarding, no code changes)
+
+**Branch / source**
+- Branch `handoff/claude-2026-12-03`, commit `3a0ac291540b972d257a9660c9beab5dd525c80e`, tree `9b325ed0aa400ca5019b8ecd1511b7c36f1b84f9`. Both confirmed against a fresh clone.
+- Production is still `main` at `ef2e38e`. The handoff refactor is not deployed.
+
+**Checks actually run this session**
+- Commit and tree hashes: match.
+- Source inspection: 19 tests across 3 test files; `lib/outings/outing-draft.ts`, `scheduling.ts`, `constraints.ts` present; results page is 4,143 lines / ~114 KB; 27 migration files in the repo.
+- **Not run:** `npm run check`. The sandbox blocks package installs (`npm ci` failed before installing) and has Node 22, not the project's Node 24. The last passing run is the one in `Verification_Report.md` (Dec 3: lint 40 warnings / 0 errors, typecheck pass, 19 tests pass, build pass). Rerun on Prince's machine before the next code change.
+
+**No changes made to:** application code, `main`, production, database, email, billing.
+
+## Biggest risks (carried forward)
+1. **Content.** 156 published places but only 1 event. Published ≠ recently checked. The beta lives or dies on real, current Downtown/Exchange data.
+2. **Database drift and permissions.** 27 repo migrations vs 20 live entries; `public.spatial_ref_sys` grants write access to `anon`/`authenticated`. Back up and reproduce in staging before touching either.
+3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
+
+## Next three actions
+1. **Prince:** preview then apply the 23 hides with `npm run apply:places`; fix 529 Wellington's neighbourhood; hide the test place `/listings/prince-panashe-malimbiza` if it isn't real.
+2. **Deploy:** merge `refactor/results-helpers`, `refactor/simplify-admin`, then `chore/place-audit` into `main`; check the live admin, Add to Venture, and event times.
+3. **Data:** add opening hours for Downtown/Exchange places that lack them, so the planner can check they're open.
+
+## Open founder decisions
+- Premium price $5.99/month: currency (CAD assumed) and exact paywall not confirmed.
+- Sponsorship pricing and terms.
+- Final brand palette.
+
+## Part 8: Opening hours (Dec 3, 2026)
+
+- Automatic lookup was dropped: online hours conflict (Peasant Cookery has three versions across sites). Hours now come from a human-checked sheet.
+- `lib/admin/hours-sheet.ts` reads day cells like `11:30-22:00`, `11am-2am`, `11:30-14:00, 17:00-21:00`, `closed`. Tests in `tests/hours-sheet.test.mjs`.
+- `npm run apply:hours -- <sheet.csv> [--write]` fills hours only where `weekly_hours` is empty, needs a source_link and all 7 days, and saves `reports/undo-hours-<ts>.csv`. Undo: `--undo <file> --write` (clears only if hours are still what it wrote).
+- Sheet: `hours-sheet-2026-12-03.csv` (118 places; 2 filled from official sites: Salisbury House Lombard, The Lounge at Fairmont).

@@ -7,12 +7,12 @@ This plan is intentionally narrow. Finish each phase before expanding scope.
 - [x] Remove repository clutter and establish a verified baseline.
 - [x] Define the V1 promise, scope, demo, and success signals.
 - [x] Extract builder configuration, types, and pure helpers from the route.
-- [ ] Split the remaining builder UI into focused step components.
-- [ ] Establish one shared outing-draft contract for builder, API, and results.
+- [x] Split the remaining builder UI into focused step components.
+- [x] Establish one shared outing-draft contract for builder, API, and results.
 - [ ] Split results into itinerary, map, controls, and sharing components.
-- [ ] Extract outing generation rules from the route handler into testable
+- [x] Extract outing generation rules from the route handler into testable
       domain modules.
-- [ ] Add tests for hours, event timing, budget, travel limits, and impossible
+- [x] Add tests for hours, event timing, budget, travel limits, and impossible
       requests.
 
 Exit condition: the current experience behaves the same, but the core code can

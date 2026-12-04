@@ -18,38 +18,86 @@ export const dynamic =
 export const metadata: Metadata = {
   title: "Admin Workspace | Venture",
   description:
-    "Private command centre for Venture listings, trust, analytics, and data operations."
+    "Private workspace for Venture listings, submissions, and the newsletter."
 };
 
-const SECTIONS = [
+type AdminCard = readonly [
+  href: string,
+  icon: string,
+  title: string,
+  description: string
+];
+
+// The everyday beta workflow: add content, keep it accurate, answer people,
+// send the newsletter. Everything else stays reachable under "More tools".
+const EVERYDAY_SECTIONS: readonly {
+  eyebrow: string;
+  title: string;
+  cards: readonly AdminCard[];
+}[] = [
   {
-    eyebrow: "LISTINGS & OPERATIONS",
-    title: "Keep the city database useful",
+    eyebrow: "CONTENT",
+    title: "Add and fix what people see",
     cards: [
-      ["/admin/data-health", "◎", "Data health", "Find missing, stale, or unusable listing fields."],
-      ["/admin/quick-repair", "✎", "Quick repair", "Fix common listing issues without opening every full form."],
-      ["/admin/inventory-plan", "▦", "Inventory plan", "See which categories and neighbourhoods need depth next."],
-      ["/admin/import", "⇧", "Import inventory", "Preview and import draft places or events from CSV."],
-      ["/admin/submissions", "+", "Submissions", "Review community place and event submissions."],
-      ["/admin/reports", "!", "Incorrect-info reports", "Review factual corrections from public listing pages."],
-      ["/admin/claims", "✓", "Business claims", "Verify owners and authorized business representatives."]
+      ["/admin/data-health", "▤", "Listings", "Search every place and event, then edit, publish, or hide it."],
+      ["/admin/import", "⇧", "Add events and places", "Fill in a form or upload a CSV. Everything is saved as a draft."]
     ]
   },
   {
-    eyebrow: "ANALYTICS & DATA SCIENCE",
-    title: "Understand how Venture performs",
+    eyebrow: "INBOX",
+    title: "Answer what people send in",
     cards: [
-      ["/admin/beta-readiness", "🚦", "Beta readiness", "See launch blockers, live system checks, and the human testing checklist in one place."],
-      ["/admin/pwa-readiness", "▣", "PWA readiness", "Check installation, offline support, icons, and app update handling."],
-      ["/admin/analytics", "▥", "Analytics Lab", "Product KPIs, sessions, funnels, retention, and inventory behaviour."],
-      ["/admin/users", "◉", "Profiles", "Review private account readiness and sync adoption without opening user content."],
-      ["/admin/beta", "◌", "Beta inbox", "Read tester feedback and usefulness ratings."],
-      ["/admin/experiments", "A/B", "Experiments", "Compare controlled product variants with sample warnings."],
-      ["/admin/recommendations", "↗", "Recommendations", "Evaluate outing completion, saves, shares, and diversity."],
-      ["/admin/data-pipeline", "⌁", "Data pipeline", "Check event quality, identifiers, versions, latency, and duplicates."]
+      ["/admin/submissions", "+", "Submissions", "Places and events suggested by the community."],
+      ["/admin/reports", "!", "Reports", "Corrections people flagged on listing pages."],
+      ["/admin/beta", "◌", "Tester feedback", "What beta testers said and how useful they found Venture."]
+    ]
+  },
+  {
+    eyebrow: "NEWSLETTER",
+    title: "The Thursday Venture",
+    cards: [
+      ["/admin/newsletter/studio", "✉", "Newsletter studio", "Write, preview, and test this week's issue."]
     ]
   }
-] as const;
+];
+
+const MORE_TOOLS: readonly AdminCard[] = [
+  ["/admin/quick-repair", "✎", "Quick repair", "Fix common listing fields in bulk."],
+  ["/admin/newsletter", "◎", "Subscribers", "Newsletter subscriber list and consent records."],
+  ["/admin/claims", "✓", "Business claims", "Verify owners and authorized business representatives."],
+  ["/admin/inventory-plan", "▦", "Inventory plan", "Which categories and neighbourhoods need depth next."],
+  ["/admin/beta-readiness", "🚦", "Beta readiness", "Launch blockers, system checks, and the testing checklist."],
+  ["/admin/pwa-readiness", "▣", "App install readiness", "Installation, offline support, icons, and updates."],
+  ["/admin/analytics", "▥", "Analytics", "Sessions, funnels, retention, and inventory behaviour."],
+  ["/admin/users", "◉", "Profiles", "Account readiness and sync adoption, without user content."],
+  ["/admin/experiments", "A/B", "Experiments", "Compare product variants."],
+  ["/admin/recommendations", "↗", "Recommendations", "Outing completion, saves, shares, and variety."],
+  ["/admin/data-pipeline", "⌁", "Data pipeline", "Event tracking quality and duplicates."]
+];
+
+function AdminCardLink({
+  card
+}: {
+  card: AdminCard;
+}) {
+  const [href, icon, title, description] = card;
+
+  return (
+    <Link
+      className={styles.card}
+      href={href}
+    >
+      <span className={styles.icon}>
+        {icon}
+      </span>
+      <span>
+        <strong>{title}</strong>
+        <small>{description}</small>
+      </span>
+      <b aria-hidden="true">›</b>
+    </Link>
+  );
+}
 
 export default async function AdminHomePage() {
   await requireVentureAdmin();
@@ -63,18 +111,18 @@ export default async function AdminHomePage() {
           <p className={styles.eyebrow}>
             VENTURE ADMIN WORKSPACE
           </p>
-          <h1>Run the whole platform from here.</h1>
+          <h1>What needs doing today.</h1>
           <p>
-            Move between listing repair, submissions, trust queues, inventory planning, analytics, experiments, recommendations, and pipeline quality without hunting for hidden routes.
+            Keep listings accurate, add this week&apos;s events, answer what people send in, and get the newsletter out. Everything else is under More tools.
           </p>
         </div>
 
         <div className={styles.heroActions}>
-          <Link href="/admin/quick-repair">
-            Edit listings
+          <Link href="/admin/data-health">
+            Listings
           </Link>
-          <Link href="/admin/analytics">
-            Open analytics
+          <Link href="/admin/import">
+            Add events
           </Link>
           <Link href="/">
             View public site
@@ -93,43 +141,28 @@ export default async function AdminHomePage() {
 
       <section className={styles.metrics}>
         <article className={styles.metric}>
-          <span>Total listings</span>
-          <strong>{overview.totalListings}</strong>
-          <small>Places and events in Venture</small>
-        </article>
-        <article className={styles.metric}>
-          <span>Pitch ready</span>
-          <strong>{overview.pitchReady}</strong>
-          <small>Trusted, current, and usable</small>
+          <span>Upcoming events</span>
+          <strong>{overview.futureEvents}</strong>
+          <small>Published and still ahead</small>
         </article>
         <article className={styles.metric}>
           <span>Needs attention</span>
           <strong>{overview.needsAttention}</strong>
-          <small>Listing repairs across all statuses</small>
-        </article>
-        <article className={styles.metric}>
-          <span>Future events</span>
-          <strong>{overview.futureEvents}</strong>
-          <small>Published and upcoming</small>
+          <small>Listings with missing or stale details</small>
         </article>
         <article className={styles.metric}>
           <span>Open reports</span>
           <strong>{overview.openReports}</strong>
-          <small>Public corrections waiting for review</small>
-        </article>
-        <article className={styles.metric}>
-          <span>Pending claims</span>
-          <strong>{overview.pendingClaims}</strong>
-          <small>Businesses awaiting verification</small>
+          <small>Corrections waiting for review</small>
         </article>
         <article className={styles.metric}>
           <span>Submissions</span>
           <strong>{overview.pendingSubmissions}</strong>
-          <small>Community drafts waiting for review</small>
+          <small>Suggestions waiting for review</small>
         </article>
       </section>
 
-      {SECTIONS.map((section) => (
+      {EVERYDAY_SECTIONS.map((section) => (
         <section
           className={styles.section}
           key={section.title}
@@ -140,27 +173,31 @@ export default async function AdminHomePage() {
           </header>
 
           <div className={styles.cards}>
-            {section.cards.map(
-              ([href, icon, title, description]) => (
-                <Link
-                  className={styles.card}
-                  href={href}
-                  key={href}
-                >
-                  <span className={styles.icon}>
-                    {icon}
-                  </span>
-                  <span>
-                    <strong>{title}</strong>
-                    <small>{description}</small>
-                  </span>
-                  <b aria-hidden="true">›</b>
-                </Link>
-              )
-            )}
+            {section.cards.map((card) => (
+              <AdminCardLink
+                card={card}
+                key={card[0]}
+              />
+            ))}
           </div>
         </section>
       ))}
+
+      <details className={styles.moreTools}>
+        <summary>
+          More tools
+          <small>Analytics, experiments, readiness checks, claims and planning</small>
+        </summary>
+
+        <div className={styles.cards}>
+          {MORE_TOOLS.map((card) => (
+            <AdminCardLink
+              card={card}
+              key={card[0]}
+            />
+          ))}
+        </div>
+      </details>
     </main>
   );
 }

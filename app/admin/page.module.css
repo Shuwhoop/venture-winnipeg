@@ -198,3 +198,29 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.moreTools {
+  display: grid;
+  gap: 12px;
+  border-top: 1.5px solid #ddd2e4;
+  padding-top: 16px;
+}
+
+.moreTools summary {
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+  color: #071a33;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.moreTools summary small {
+  color: #756a79;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.moreTools[open] summary {
+  margin-bottom: 12px;
+}
