@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { useEffect } from "react";
 import styles from "./explore-interaction-polish.module.css";
+import "./explore-interaction-polish.css";
 
 const CARD = "data-venture-explore-detail-card";
 const DETAIL = "data-venture-detail-link";

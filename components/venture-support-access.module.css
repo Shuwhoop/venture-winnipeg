@@ -81,108 +81,6 @@
   line-height: 1;
 }
 
-/* =========================================================
-   QUICK ACTIONS
-   These existing actions now read as one compact stack
-   instead of five separate islands.
-   ========================================================= */
-
-:global(
-  [data-venture-quick-actions-heading="true"]
-) {
-  margin-bottom: 8px !important;
-}
-
-:global(
-  [data-venture-quick-action="true"]
-) {
-  margin-top: 0 !important;
-  margin-bottom: 6px !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-:global(
-  [data-venture-quick-action="true"]
-  [data-venture-quick-action-card="true"]
-),
-:global(
-  [data-venture-quick-action-card="true"]
-) {
-  width: 100% !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  box-sizing: border-box !important;
-  box-shadow:
-    0 2px 8px
-    rgba(7, 26, 51, 0.045) !important;
-}
-
-/*
- * Tight, consistent rhythm. Account sync can stay taller,
- * but it belongs to the same visual family as the links.
- */
-:global(
-  [data-venture-quick-action-position="first"]
-) {
-  margin-top: 0 !important;
-}
-
-:global(
-  [data-venture-quick-action-position="last"]
-) {
-  margin-bottom: 0 !important;
-}
-
-/*
- * Neutralize oversized section spacing that previously made
- * every Quick Action feel like its own separate feature.
- */
-:global(
-  [data-venture-quick-action="true"]
-  > section
-),
-:global(
-  [data-venture-quick-action="true"]
-  > article
-),
-:global(
-  [data-venture-quick-action="true"]
-  > a
-),
-:global(
-  [data-venture-quick-action="true"]
-  > button
-) {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-}
-
-/*
- * Make the thin actions feel like rows in the same group.
- */
-:global(
-  [data-venture-quick-action-card="true"]
-) {
-  border-radius: 14px !important;
-}
-
-/* Preserve the Account Sync internals but pull in excess air. */
-:global(
-  [data-venture-quick-action="true"]
-  p:first-child
-),
-:global(
-  [data-venture-quick-action="true"]
-  h2:first-child
-),
-:global(
-  [data-venture-quick-action="true"]
-  h3:first-child
-) {
-  margin-top: 0 !important;
-}
-
 @media (max-width: 390px) {
   .supportRow {
     grid-template-columns:
@@ -194,11 +92,5 @@
   .supportIcon {
     width: 36px;
     height: 36px;
-  }
-
-  :global(
-    [data-venture-quick-action="true"]
-  ) {
-    margin-bottom: 5px !important;
   }
 }
