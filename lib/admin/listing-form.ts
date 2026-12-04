@@ -229,6 +229,16 @@ export function slugifyTitle(value: string): string {
     .slice(0, 100);
 }
 
+/**
+ * Slug for one event date. Includes the start time so a matinee and an
+ * evening show on the same day get different slugs.
+ * "Nutcracker", "2026-12-19", "18:30" -> "nutcracker-2026-12-19-1830"
+ */
+export function buildEventSlug(title: string, date: string, startTime: string): string {
+  const time = startTime.replace(/[^0-9]/g, "");
+  return [slugifyTitle(title), date, time].filter(Boolean).join("-");
+}
+
 const FIELD_HINTS: readonly [field: string, pattern: RegExp][] = [
   ["name", /\bname is required|place with this (slug|name)/i],
   ["title", /\btitle is required|event with this (slug|title)/i],

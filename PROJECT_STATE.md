@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-04 — Claude session 2 (events + repeat-date fix)
+
+**Events file (not in git):** `venture-events-2026-12-18-to-30.csv`, 16 events checked against official pages: Royal Winnipeg Ballet *Nutcracker* (12 shows, Dec 18–27, Centennial Concert Hall, from $45; each show has its own buy.rwb.org link), Jets home games Dec 19, 20, 28 (Canada Life Centre, from the NHL schedule feed), Trooper Dec 30 (Burton Cummings Theatre). All 16 rows passed the importer's checks with these three venues present. If a venue isn't a Venture place yet, add it first. *Anne of Green Gables* (Royal MTC, to Dec 20) left out: show times only load in the ticket site.
+
+**Branch `fix/repeat-event-dates`:** "Add another date" saved only the first date, because every date shared one source URL and the importer skipped the rest as duplicates.
+- Events now count as a duplicate source only when the source URL **and** start time match (`lib/admin/event-source-key.ts`), checked against existing events in `listing_sources` and earlier CSV rows. Places keep the old source-URL rule. Title + start time and slug checks unchanged.
+- Form event slugs now include the start time (`buildEventSlug`): `nutcracker-2026-12-19-1830`, so a matinee and evening show on the same day don't clash.
+- Still true: a CSV upload without a `slug` column gives repeat dates the same slug (from the title). Fill in `slug` for repeat dates in CSVs.
+- 4 new tests (52 on this branch). Lint 40 warnings / 0 errors, typecheck, build pass in the cloud sandbox.
+- **To check on Prince's machine:** add an event by form, "Add another date" twice (one the same day), confirm all three save.
+
+**Cloud setup:** personal environment `venture-winnipeg` allows the official venue sites (rwb.org, royalmtc.ca, wso.ca, centennialconcerthall.com, burtoncummingstheatre.ca, exchangedistrict.org, nhl.com, api-web.nhle.com) for event research.
+
 ## 2026-12-03 — Claude session 1, part 7 (apply place decisions)
 
 - Prince ran the audit: 147 of the published places were flagged (44 out of area, 7 duplicates, 6 broken, 90 review-only — almost all missing hours).
