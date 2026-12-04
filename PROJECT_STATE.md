@@ -96,3 +96,9 @@ Short running log so each session can pick up without rereading old conversation
 - `lib/admin/hours-sheet.ts` reads day cells like `11:30-22:00`, `11am-2am`, `11:30-14:00, 17:00-21:00`, `closed`. Tests in `tests/hours-sheet.test.mjs`.
 - `npm run apply:hours -- <sheet.csv> [--write]` fills hours only where `weekly_hours` is empty, needs a source_link and all 7 days, and saves `reports/undo-hours-<ts>.csv`. Undo: `--undo <file> --write` (clears only if hours are still what it wrote).
 - Sheet: `hours-sheet-2026-12-03.csv` (118 places; 2 filled from official sites: Salisbury House Lombard, The Lounge at Fairmont).
+
+## Part 9: Dev CSS error (Dec 3, 2026)
+
+- Cause: webpack (`npm run dev`) requires every selector in a `.module.css` file to contain a local class. The Quick Actions rules in `components/venture-support-access.module.css` were all bare `:global(...)`, so it failed with "Selector is not pure". Turbopack (`next build`) doesn't enforce this, which is why build and `npx next dev` worked.
+- Those rules are live: `venture-support-access.tsx` sets the `data-venture-quick-action*` attributes at runtime. So they were moved, not deleted, into `components/venture-support-access-quick-actions.css` (plain global CSS, imported from the same component so cascade order is unchanged). All 19 rules compared before/after: identical apart from the `:global` wrapper.
+- Not run in the sandbox: `npm run dev` / `npm run check` (no `node_modules`, installs blocked). Needs Prince's machine: `npm run dev` starts without the CSS error, and the profile menu's Quick Actions look the same as production.

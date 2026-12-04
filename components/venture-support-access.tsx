@@ -13,6 +13,7 @@ import {
 } from "next/navigation";
 
 import styles from "./venture-support-access.module.css";
+import "./venture-support-access-quick-actions.css";
 
 const QUICK_ACTION_LABELS = [
   "edit profile details",
