@@ -2,6 +2,17 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 9 (Today page rebuild)
+
+**Branch `claude/festive-noether-26tt77`** (not committed yet). Prince: "Today needs a great improvement"; remove the sun.
+- Sun removed. Greeting now has a live line under it: "3 things on today and 5 places open now." (real counts; falls back to "Here's what's good in Winnipeg.").
+- **New "This week" day picker** replaces "Coming up": 7 day buttons (Today, Tmrw, Wed…) with red dots for how busy each day is. Tapping a day shows that day's events (up to 5, then "N more"): photo, time, name, venue · price, green "Free" tag, save heart. Events happening right now say "On now · until 9:00 p.m."; multi-day ones say "Runs until Dec 20". Empty day: "Nothing listed on Wed yet" + a button to jump to the next busy day. Opens on today, or the first day with something on.
+- Fixes a bug in the old list: an event that started days ago (e.g. a festival) showed first with its old start date.
+- Venture Pick: always a place now, cleaner card (name over photo, "Open now" badge, "✓ Checked by Venture", "Plan around it →"). Open now / Worth checking out: places only, same photo-card style as Saved. Listings with no photo get a warm tile with the category letter instead of a blank box.
+- Code: new pure helper `lib/today-schedule.ts` (Winnipeg day keys, fixed -05:00) + `tests/today-schedule.test.mjs` (5 tests). New clean `components/today-page.module.css` replaces the 1,300-line `today-discovery.module.css`. Old global rules in `app/styles/venture-ux.css`, `venture-dakota-polish.css`, `venture-v1-tighten.css` that targeted `.venture-today` / `today-discovery-module` no longer match anything; safe to delete later.
+- Checks: lint 38 warnings / 0 errors, typecheck, 62/62 tests, build pass. Phone screenshots from a temporary sample-data page (deleted).
+- **To check:** Today on the preview with real events; tap days, hearts, "Plan around it".
+
 ## 2026-12-07 — Claude session 3, part 8 (better Explore page)
 
 **Branch `claude/eloquent-dirac-4k6v9o`** (PR #29, Saved look, is merged). Based on web research on search/browse pages: show applied filters as removable chips with a result count and "Clear all"; keep search + filters together; a clear List/Map switch; easy-to-scan one-column cards.

@@ -1,0 +1,807 @@
+/* Today page (Dec 2026 rebuild). One clean stylesheet; same look as the
+   Saved and Explore pages: cream background, navy ink, red accents,
+   white cards with a thin warm border. */
+
+.page {
+  --ink: #0b2b50;
+  --red: #c94335;
+  --muted: #6c6265;
+  --line: #ece4dd;
+  --soft: #fff0e2;
+  --green: #0d7a4a;
+
+  display: grid;
+  gap: 26px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 16px 132px;
+  color: var(--ink);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  gap: 14px;
+}
+
+.dateLine {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.greeting h1 {
+  margin: 0;
+  font-size: clamp(2rem, 8.4vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.summary {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.search {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px;
+  border: 1px solid #e4dcd6;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(11, 43, 80, 0.06);
+}
+
+.search:focus-within {
+  border-color: var(--ink);
+}
+
+.searchIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--soft);
+}
+
+.searchIcon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.search input {
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.search input::placeholder {
+  color: #8a7d7f;
+}
+
+.search button {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--red);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chips a,
+.chips button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #e4dcd6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chips a:hover,
+.chips button:hover:not(:disabled) {
+  background: #fff8f1;
+}
+
+.chips button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.chipIcon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chipIcon[data-kind="open"] {
+  stroke: var(--green);
+}
+
+.locationMessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.locationMessageError {
+  border-color: #f1c7bf;
+  background: #fff3ef;
+}
+
+.locationMessage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--red);
+  font-weight: 850;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sectionHeading i {
+  flex: 1;
+  height: 1px;
+  background: #e4dcd6;
+}
+
+.sectionHeading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 2px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cardLink {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Save heart: one style for every card on the page. */
+.saveSlot {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+}
+
+.saveSlot :global(.save-button) {
+  position: static !important;
+  display: grid;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 2px 8px rgba(11, 43, 80, 0.16);
+  font-size: 17px;
+}
+
+.saveSlot :global(.save-button svg) {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- This week ---------- */
+
+.dayPicker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dayButton {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 9px 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.dayButton small {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dayButton strong {
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.1;
+}
+
+.dayButton:hover {
+  background: #fff8f1;
+}
+
+.dayButton[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.dayButton[aria-pressed="true"] small {
+  color: #ffd6b3;
+}
+
+.dayDots {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.dayDots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.dayButton[aria-pressed="true"] .dayDots i {
+  background: #ffb199;
+}
+
+.eventList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.eventRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 52px 10px 10px;
+}
+
+.eventRow + .eventRow {
+  border-top: 1px solid #f1ebe5;
+}
+
+.eventRow:hover {
+  background: #fff8f1;
+}
+
+.eventRow .saveSlot {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.eventRow .saveSlot :global(.save-button) {
+  background: var(--soft) !important;
+  box-shadow: none;
+}
+
+.eventThumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center;
+}
+
+.eventText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eventTime,
+.eventTimeLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.eventTimeLive {
+  color: var(--green);
+}
+
+.eventTimeLive i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(13, 122, 74, 0.16);
+}
+
+.eventText strong {
+  overflow: hidden;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.eventText small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.freeTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e5f4ec;
+  color: var(--green);
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+
+.moreLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dayEmpty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 16px;
+  border: 1px dashed #d9cfc6;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.dayEmpty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.dayEmpty a,
+.dayEmpty button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e4dcd6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* No photo yet: a warm tile with the category's first letter. */
+.noPhoto {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 80% 15%, rgba(244, 162, 97, 0.35), transparent 55%),
+    linear-gradient(145deg, #fff0e2, #ffe2c9);
+  color: var(--red);
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.photoImage.noPhoto span,
+.featuredImage.noPhoto {
+  font-size: 2.6rem;
+}
+
+/* ---------- Venture pick ---------- */
+
+.featuredCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(11, 43, 80, 0.08);
+}
+
+.featuredImage {
+  position: relative;
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+}
+
+.featuredShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(6, 23, 47, 0.78));
+  pointer-events: none;
+}
+
+.featuredStatus {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.featuredStatus i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.featuredImage .saveSlot {
+  top: 10px;
+  right: 10px;
+}
+
+.featuredCopy {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  display: grid;
+  gap: 4px;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.featuredCopy h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 6.4vw, 2rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.featuredCopy p {
+  margin: 0;
+  color: #ffe9d6;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.featuredFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+}
+
+.trust {
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.planAround {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.planAround:hover {
+  background: #ffe2c9;
+}
+
+/* ---------- Rails ---------- */
+
+.rail {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 2px 16px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.photoCard {
+  position: relative;
+  flex: 0 0 172px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  scroll-snap-align: start;
+}
+
+.photoCard:hover {
+  box-shadow: 0 8px 20px rgba(11, 43, 80, 0.1);
+}
+
+.photoImage {
+  position: relative;
+  height: 118px;
+  background-size: cover;
+  background-position: center;
+}
+
+.photoCopy {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 12px;
+}
+
+.photoCopy span {
+  color: var(--red);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.photoCopy h3 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.photoCopy p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.emptyState {
+  padding: 16px;
+  border: 1px dashed #d9cfc6;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.emptyState a {
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: underline;
+}
+
+/* ---------- Builder banner ---------- */
+
+.builderBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 18px 18px 20px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(244, 162, 97, 0.24), transparent 34%),
+    linear-gradient(135deg, #071a33, #0b2b50 60%, #1b4b78);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.builderBanner div {
+  display: grid;
+  gap: 3px;
+}
+
+.builderBanner span {
+  color: #ffd6b3;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.builderBanner strong {
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.builderBanner small {
+  color: #c9d8e8;
+  font-size: 0.85rem;
+}
+
+.builderBanner > b {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--red);
+  font-size: 1.2rem;
+}
+
+@media (max-width: 360px) {
+  .page {
+    padding-inline: 12px;
+  }
+
+  .chips,
+  .rail {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+
+  .dayPicker {
+    gap: 4px;
+  }
+
+  .dayButton small {
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayButton {
+    transition: none;
+  }
+}
