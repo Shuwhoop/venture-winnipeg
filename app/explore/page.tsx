@@ -432,33 +432,73 @@ export default async function ExplorePage({
           ? "bar"
           : "place";
 
-  const interpretedLabels = [
-    activeFilter === "events"
-      ? "Events"
-      : activeFilter === "food"
-        ? "Food & drink"
-        : activeFilter === "activities"
-          ? "Activities"
-          : activeFilter === "nightlife"
-            ? "Nightlife"
-            : activeFilter === "attractions"
-              ? "Attractions"
-              : activeFilter === "open"
-                ? "Open now"
-                : activeFilter === "verified"
-                  ? "Verified"
-                  : null,
-    readableWhen(activeWhen),
-    readablePrice(activePrice),
-    activeOccasion === "date"
-      ? "Date ideas"
+
+  const current = {
+    filter: activeFilter,
+    search: q,
+    when: activeWhen,
+    price: activePrice,
+    occasion: activeOccasion,
+    area: activeArea,
+    newToMe,
+    nearbyRequested
+  };
+
+  // Each chip removes just its own filter (research: show applied filters
+  // as one-tap removable chips, plus "Clear all").
+  const activeChips = [
+    q.trim()
+      ? {
+          label: `“${q.trim()}”`,
+          href: buildExploreHref({ ...current, search: "" })
+        }
       : null,
-    activeArea || null,
-    nearbyRequested ? "Nearest first" : null,
-    newToMe ? "New to me" : null
+    activeFilter !== "all"
+      ? {
+          label:
+            filters.find((filter) => filter.value === activeFilter)?.label ??
+            activeFilter,
+          href: buildExploreHref({ ...current, filter: "all" })
+        }
+      : null,
+    readableWhen(activeWhen)
+      ? {
+          label: readableWhen(activeWhen) as string,
+          href: buildExploreHref({ ...current, when: "any" })
+        }
+      : null,
+    readablePrice(activePrice)
+      ? {
+          label: readablePrice(activePrice) as string,
+          href: buildExploreHref({ ...current, price: "any" })
+        }
+      : null,
+    activeOccasion === "date"
+      ? {
+          label: "Date ideas",
+          href: buildExploreHref({ ...current, occasion: "any" })
+        }
+      : null,
+    activeArea
+      ? {
+          label: activeArea,
+          href: buildExploreHref({ ...current, area: "" })
+        }
+      : null,
+    nearbyRequested
+      ? {
+          label: "Near me",
+          href: buildExploreHref({ ...current, nearbyRequested: false })
+        }
+      : null,
+    newToMe
+      ? {
+          label: "New to me",
+          href: buildExploreHref({ ...current, newToMe: false })
+        }
+      : null
   ].filter(
-    (value): value is string =>
-      Boolean(value)
+    (chip): chip is { label: string; href: string } => Boolean(chip)
   );
 
   return (
@@ -483,39 +523,27 @@ export default async function ExplorePage({
           iconClassName={styles.searchIcon}
         />
 
-        {q.trim() ||
-        interpretedLabels.length > 0 ? (
+        {activeChips.length > 0 ? (
           <div
-            className={styles.interpretation}
+            className={styles.activeChips}
+            aria-label="Active filters"
           >
-            <div>
-              <span>
-                {intent.interpreted
-                  ? "VENTURE UNDERSTOOD"
-                  : "ACTIVE SEARCH"}
-              </span>
-
-              <p>
-                {intent.cleanedQuery
-                  ? `Searching for “${intent.cleanedQuery}”`
-                  : "Showing the city through your selected filters."}
-              </p>
-            </div>
-
-            {interpretedLabels.length > 0 ? (
-              <div
-                className={styles.intentChips}
+            {activeChips.map((chip) => (
+              <Link
+                key={chip.label}
+                href={chip.href}
+                aria-label={`Remove ${chip.label}`}
               >
-                {interpretedLabels.map(
-                  (label) => (
-                    <b key={label}>{label}</b>
-                  )
-                )}
-              </div>
-            ) : null}
+                {chip.label}
+                <span aria-hidden="true">×</span>
+              </Link>
+            ))}
 
-            <Link href="/explore">
-              Clear
+            <Link
+              className={styles.clearAll}
+              href="/explore"
+            >
+              Clear all
             </Link>
           </div>
         ) : null}
@@ -593,7 +621,9 @@ export default async function ExplorePage({
               <span>Date ideas</span>
             </Link>
 
-            {filters.map((filter) => (
+            {filters
+              .filter((filter) => filter.value !== "all")
+              .map((filter) => (
               <Link
                 className={`${styles.filterChip} ${
                   activeFilter === filter.value
@@ -601,7 +631,10 @@ export default async function ExplorePage({
                     : ""
                 }`}
                 href={buildExploreHref({
-                  filter: filter.value,
+                  filter:
+                    activeFilter === filter.value
+                      ? "all"
+                      : filter.value,
                   search: q,
                   when: activeWhen,
                   price: activePrice,
