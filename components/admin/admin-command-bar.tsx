@@ -24,17 +24,10 @@ const GROUPS = [
   {
     title: "Other tools",
     links: [
-      ["/admin/quick-repair", "Quick repair"],
       ["/admin/newsletter", "Subscribers"],
       ["/admin/claims", "Business claims"],
-      ["/admin/inventory-plan", "Inventory plan"],
-      ["/admin/beta-readiness", "Beta readiness"],
-      ["/admin/pwa-readiness", "App install readiness"],
       ["/admin/analytics", "Analytics"],
-      ["/admin/users", "Profiles"],
       ["/admin/experiments", "Experiments"],
-      ["/admin/recommendations", "Recommendations"],
-      ["/admin/data-pipeline", "Data pipeline"],
       ["/", "View public site"]
     ]
   }
