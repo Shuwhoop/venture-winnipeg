@@ -7,12 +7,14 @@ import {
 
 import styles from "./admin-command-bar.module.css";
 
+// Top-of-page admin menu. Quick links cover the everyday jobs; every other
+// tool is listed once under "Menu".
 const GROUPS = [
   {
     title: "Everyday",
     links: [
-      ["/admin/data-health", "Listings"],
       ["/admin/import", "Add events and places"],
+      ["/admin/data-health", "Listings"],
       ["/admin/submissions", "Submissions"],
       ["/admin/reports", "Reports"],
       ["/admin/beta", "Tester feedback"],
@@ -20,7 +22,7 @@ const GROUPS = [
     ]
   },
   {
-    title: "More tools",
+    title: "Other tools",
     links: [
       ["/admin/quick-repair", "Quick repair"],
       ["/admin/newsletter", "Subscribers"],
@@ -29,31 +31,20 @@ const GROUPS = [
       ["/admin/beta-readiness", "Beta readiness"],
       ["/admin/pwa-readiness", "App install readiness"],
       ["/admin/analytics", "Analytics"],
-      ["/admin/analytics/funnels", "Funnels"],
-      ["/admin/analytics/retention", "Retention"],
-      ["/admin/analytics/inventory", "Inventory analytics"],
-      ["/admin/analytics/feedback", "Feedback analysis"],
       ["/admin/users", "Profiles"],
       ["/admin/experiments", "Experiments"],
       ["/admin/recommendations", "Recommendations"],
-      ["/admin/data-pipeline", "Data pipeline"]
-    ]
-  },
-  {
-    title: "Public Venture",
-    links: [
-      ["/", "View homepage"],
-      ["/explore", "Explore"],
-      ["/newsletter", "Newsletter page"],
-      ["/submit", "Submit listing"]
+      ["/admin/data-pipeline", "Data pipeline"],
+      ["/", "View public site"]
     ]
   }
 ] as const;
 
 const QUICK_LINKS = [
+  ["/admin/import", "Add"],
   ["/admin/data-health", "Listings"],
-  ["/admin/import", "Add events"],
-  ["/admin/submissions", "Inbox"],
+  ["/admin/submissions", "Submissions"],
+  ["/admin/reports", "Reports"],
   ["/admin/newsletter/studio", "Newsletter"]
 ] as const;
 
@@ -82,6 +73,10 @@ function currentLabel(
     }
   }
 
+  if (pathname.startsWith("/admin/analytics/")) {
+    return "Analytics";
+  }
+
   if (
     pathname.startsWith(
       "/admin/listings/"
@@ -90,7 +85,7 @@ function currentLabel(
     return "Listing editor";
   }
 
-  return "Admin workspace";
+  return "Home";
 }
 
 export function AdminCommandBar() {
@@ -130,7 +125,7 @@ export function AdminCommandBar() {
 
         <details className={styles.details}>
           <summary className={styles.menuButton}>
-            All tools
+            Menu
           </summary>
 
           <div className={styles.menu}>
