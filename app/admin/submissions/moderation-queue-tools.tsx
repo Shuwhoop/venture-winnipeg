@@ -15,18 +15,11 @@ type QueueKind =
   | "event";
 
 
-type QueueSource =
-  | "all"
-  | "public"
-  | "import";
-
-
 type QueueStatus =
   | "all"
   | "pending"
   | "in_review"
-  | "needs_changes"
-  | "draft";
+  | "needs_changes";
 
 
 type ModerationCard =
@@ -34,7 +27,6 @@ type ModerationCard =
     dataset: DOMStringMap & {
       kind?: string;
       search?: string;
-      source?: string;
       status?: string;
     };
   };
@@ -50,9 +42,6 @@ export default function ModerationQueueTools({
 
   const [kind, setKind] =
     useState<QueueKind>("all");
-
-  const [source, setSource] =
-    useState<QueueSource>("all");
 
   const [status, setStatus] =
     useState<QueueStatus>("all");
@@ -92,10 +81,6 @@ export default function ModerationQueueTools({
         kind === "all" ||
         card.dataset.kind === kind;
 
-      const matchesSource =
-        source === "all" ||
-        card.dataset.source === source;
-
       const matchesStatus =
         status === "all" ||
         card.dataset.status === status;
@@ -103,7 +88,6 @@ export default function ModerationQueueTools({
       const visible =
         matchesQuery &&
         matchesKind &&
-        matchesSource &&
         matchesStatus;
 
       card.hidden = !visible;
@@ -119,14 +103,12 @@ export default function ModerationQueueTools({
   }, [
     kind,
     normalizedQuery,
-    source,
     status
   ]);
 
   function clearFilters() {
     setQuery("");
     setKind("all");
-    setSource("all");
     setStatus("all");
   }
 
@@ -174,7 +156,7 @@ export default function ModerationQueueTools({
           </strong>
 
           <p>
-            Find a restaurant, event,
+            Find a place, event,
             address, neighbourhood,
             category, or submitter.
           </p>
@@ -246,11 +228,11 @@ export default function ModerationQueueTools({
             value={kind}
           >
             <option value="all">
-              Restaurants and events
+              Places and events
             </option>
 
             <option value="restaurant">
-              Restaurants only
+              Places only
             </option>
 
             <option value="event">
@@ -259,33 +241,6 @@ export default function ModerationQueueTools({
           </select>
         </label>
 
-        <label>
-          <span>
-            Source
-          </span>
-
-          <select
-            onChange={
-              (event) =>
-                setSource(
-                  event.target.value as QueueSource
-                )
-            }
-            value={source}
-          >
-            <option value="all">
-              Every source
-            </option>
-
-            <option value="public">
-              Public submissions
-            </option>
-
-            <option value="import">
-              Imported inventory
-            </option>
-          </select>
-        </label>
 
         <label>
           <span>
@@ -317,9 +272,6 @@ export default function ModerationQueueTools({
               Needs changes
             </option>
 
-            <option value="draft">
-              Draft imports
-            </option>
           </select>
         </label>
       </div>

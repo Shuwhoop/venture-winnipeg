@@ -49,6 +49,7 @@
 }
 
 .headerActions a,
+.headerActions button,
 .sectionHeading a {
   display: inline-flex;
   min-height: 42px;
@@ -59,8 +60,10 @@
   padding: 9px 13px;
   background: white;
   color: #332a47;
+  font: inherit;
   font-weight: 760;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .form {

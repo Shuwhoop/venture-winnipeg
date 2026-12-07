@@ -52,7 +52,7 @@ export type DataHealthEntityType = "place" | "event";
 export type DataHealthFilter = {
   entityType?: "all" | DataHealthEntityType;
   issue?: "all" | DataHealthIssueCode;
-  status?: "all" | "published" | "draft" | "closed" | "expired";
+  status?: "all" | "published" | "draft" | "closed" | "expired" | "hidden";
   search?: string;
   limit?: number;
 };
@@ -650,7 +650,8 @@ function normalizeFilter(filter: DataHealthFilter): Required<DataHealthFilter> {
     "published",
     "draft",
     "closed",
-    "expired"
+    "expired",
+    "hidden"
   ]);
 
   const status = validStatuses.has(filter.status ?? "all")
@@ -681,6 +682,8 @@ function matchesStatusFilter(
       return record.status === "published";
     case "draft":
       return record.status === "draft";
+    case "hidden":
+      return record.status === "archived";
     case "closed":
       return record.issues.some((current) => current.code === "closed-place");
     case "expired":
@@ -691,7 +694,8 @@ function matchesStatusFilter(
           current.code === "expired-freshness"
       );
     default:
-      return true;
+      // "All" leaves out hidden (archived) listings; use the Hidden filter.
+      return record.status !== "archived";
   }
 }
 

@@ -291,6 +291,17 @@
   background: white;
 }
 
+.rowActions button {
+  min-height: 36px;
+  border: 1px solid #ddd7e7;
+  border-radius: 10px;
+  padding: 7px 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .rowActions a:first-child {
   border-color: #dc2f3b;
   background: #dc2f3b;

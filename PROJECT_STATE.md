@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 3 (smaller Submissions page)
+
+**Branch `claude/eloquent-dirac-4k6v9o`** (local name `refactor/shrink-submissions`) (chore/remove-unused-admin-tools is merged as PR #25).
+- Submissions now shows only what the public sends in: Places and Events. The "Overture restaurants" and "Event drafts" sections are gone: they repeated Listings. A line at the top links to Listings filtered to Draft. Removed the jump nav, the "Review before publishing" notice and the Source / "Draft imports" filters; search shows only when something is waiting.
+- Deleted the dead `/admin/restaurants` redirect and its actions file (only the removed section used them). Unused CSS for the removed parts trimmed. Page file: 2,125 → ~1,390 lines.
+- Note: Overture places marked `needs_review` that are already **published** no longer have a dedicated queue; they show in Listings with everything else.
+- **Hide / Restore listings (same branch, second commit):** every Listings row and the listing editor have a **Hide** button (asks to confirm). Hide sets status to `archived`: off the public site, nothing deleted, an `audit_log` entry is written. Listings "All statuses" now leaves hidden ones out; the new **Hidden** filter shows them with a **Restore** button (back to `draft`, publish from the editor). "View" only shows for published rows. Code: `app/admin/listings/actions.ts`, `app/admin/listings/hide-listing-button.tsx`.
+- Watch out: hiding a place does not hide its upcoming events; hide those too.
+- **No database changes** (no migration; Hide only changes a listing's status when you click it).
+- Checks in the cloud sandbox (Node 22, dummy env): lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Not viewed in a browser (needs login + database).
+- **To check on Prince's machine / preview:** in Listings, Hide a test listing, check it is gone from the public site, find it under Hidden, Restore it; open `/admin/submissions`; open a submission, save and publish still work; the Listings (Draft) link opens draft listings.
+
 ## 2026-12-07 — Claude session 3, part 2 (remove unused admin tools)
 
 **Branch `chore/remove-unused-admin-tools`** (refactor/simple-admin-home is merged as PR #24). Goal: an admin Prince can maintain without AI.
@@ -11,7 +23,7 @@ Short running log so each session can pick up without rereading old conversation
 - Admin menu "Other tools" is now: Subscribers, Business claims, Analytics, View public site.
 - Checks in the cloud sandbox: lint 38 warnings / 0 errors (2 fewer, from deleted files), typecheck, 57/57 tests, build pass.
 - **To check on Prince's machine / preview:** build an outing and open results (save + share still work); open Listings and click the missing-neighbourhood count; open Analytics.
-- Still to do (suggested): delete the dead `/admin/restaurants` redirect; shrink the Submissions page (its "imported restaurants/events" sections repeat Listings + Add).
+- Still to do: both done in part 3.
 
 ## 2026-12-07 — Claude session 3 (simpler admin home + menu)
 
