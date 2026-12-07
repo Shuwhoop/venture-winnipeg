@@ -77,7 +77,6 @@ import {
 
 import {
   SaveRouteIcon,
-  ShareRouteIcon,
   RefreshRouteIcon,
   SnapshotIcon,
   AddStopIcon,
@@ -88,6 +87,12 @@ import {
   CompleteRouteIcon,
   ReorderRouteIcon
 } from "./results-icons";
+import {
+  shareOuting
+} from "./share-outing";
+import {
+  ShareOutingButton
+} from "./share-outing-button";
 
 type AddStopOption = {
   key: string;
@@ -1860,153 +1865,41 @@ export default function OutingResultsPage() {
   }
 
   async function handleShareOuting() {
-  if (!plan || sharing) {
-    return;
-  }
-
-  const storedDraft =
-    window.localStorage.getItem(
-      OUTING_DRAFT_KEY
-    );
-
-  if (!storedDraft) {
-    setActionMessage(
-      "The outing setup could not be found."
-    );
-
-    return;
-  }
-
-  let parsedValue: unknown;
-
-  try {
-    parsedValue =
-      JSON.parse(
-        storedDraft
-      );
-  } catch {
-    setActionMessage(
-      "The outing setup could not be read."
-    );
-
-    return;
-  }
-
-  const draft =
-    parseOutingDraft(
-      parsedValue
-    );
-
-  if (!draft) {
-    setActionMessage(
-      "The outing setup is incomplete or no longer supported."
-    );
-    return;
-  }
-
-  setSharing(true);
-  setActionMessage(
-    "Creating your share link..."
-  );
-
-  try {
-    const response =
-      await fetch(
-        "/api/outings/share",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-
-          body:
-            JSON.stringify({
-              draft,
-              plan
-            })
-        }
-      );
-
-    const responseText =
-      await response.text();
-
-    let result: {
-      shareUrl?: string;
-      shareCode?: string;
-      error?: string;
-    };
+    if (!plan || sharing) {
+      return;
+    }
 
     try {
-      result =
-        JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        `Share request failed with status ${response.status}.`
-      );
+      const message =
+        await shareOuting(plan, {
+          storedDraft:
+            window.localStorage.getItem(
+              OUTING_DRAFT_KEY
+            ),
+          parseDraft: parseOutingDraft,
+          shareText: buildShareText(plan),
+          fetchShareLink: (input, init) =>
+            fetch(input, init),
+          nativeShare:
+            typeof navigator.share ===
+            "function"
+              ? (data) => navigator.share(data)
+              : undefined,
+          copyText: (text) =>
+            navigator.clipboard.writeText(text),
+          onStart: () => {
+            setSharing(true);
+            setActionMessage(
+              "Creating your share link..."
+            );
+          }
+        });
+
+      setActionMessage(message);
+    } finally {
+      setSharing(false);
     }
-
-    if (
-      !response.ok ||
-      !result.shareUrl
-    ) {
-      throw new Error(
-        result.error ||
-        "The share link could not be created."
-      );
-    }
-
-    const shareText =
-      buildShareText(plan);
-
-    if (
-      typeof navigator.share ===
-      "function"
-    ) {
-      await navigator.share({
-        title:
-          plan.title,
-
-        text:
-          shareText,
-
-        url:
-          result.shareUrl
-      });
-
-      setActionMessage(
-        "Outing shared."
-      );
-
-      return;
-    }
-
-    await navigator.clipboard.writeText(
-      `${shareText}\n\n${result.shareUrl}`
-    );
-
-    setActionMessage(
-      "Share link copied to your clipboard."
-    );
-  } catch (error) {
-    if (
-      error instanceof DOMException &&
-      error.name === "AbortError"
-    ) {
-      setActionMessage("");
-      return;
-    }
-
-    setActionMessage(
-      error instanceof Error
-        ? error.message
-        : "The outing could not be shared."
-    );
-  } finally {
-    setSharing(false);
   }
-}
   return (
     <main
       className={`outing-results-page outing-results-v3 ${styles.refreshRoot}`}
@@ -2300,26 +2193,12 @@ export default function OutingResultsPage() {
               </span>
             </button>
 
-            <button
-              type="button"
-              className={styles.shareAction}
-              disabled={sharing}
-              onClick={() => {
+            <ShareOutingButton
+              sharing={sharing}
+              onShare={() => {
                 void handleShareOuting();
               }}
-            >
-              <span
-                className={`${styles.actionIcon} ${styles.shareIcon}`}
-                aria-hidden="true"
-              >
-                <ShareRouteIcon />
-              </span>
-
-              <span className={styles.actionCopy}>
-                <strong>{sharing ? "Creating link..." : "Share"}</strong>
-                <small>{sharing ? "Getting the route ready" : "Send the full route"}</small>
-              </span>
-            </button>
+            />
 
             <button
               type="button"

@@ -103,3 +103,14 @@ Short running log so each session can pick up without rereading old conversation
 - Those rules are live: `venture-support-access.tsx` sets the `data-venture-quick-action*` attributes at runtime. So they were moved, not deleted, into `components/venture-support-access-quick-actions.css` (plain global CSS, imported from the same component so cascade order is unchanged). All 19 rules compared before/after: identical apart from the `:global` wrapper.
 - Not run in the sandbox: `npm run dev` / `npm run check` (no `node_modules`, installs blocked). Needs Prince's machine: `npm run dev` starts without the CSS error, and the profile menu's Quick Actions look the same as production.
 - Second file with the same problem found by Prince's `npm run dev`: `components/explore-interaction-polish.module.css` (58 bare `:global` rules; only `.behaviorMarker` is local). Same fix: rules moved to `components/explore-interaction-polish.css`, imported from the component. Checked all other `.module.css` files: they mix `:global` with local classes, which webpack accepts.
+
+## Part 10: Share button split out (Dec 4, 2026)
+
+- Confirmed the dev CSS fix (PR #20) is on `main`: `npm run dev` (webpack) compiles home, Explore and results with no CSS error.
+- **Branch `refactor/share-outing`:** the Share button and its ~145-line handler moved out of `app/build-outing/results/page.tsx`. There was no separate sharing "panel", just this button.
+  - `share-outing.ts`: `shareOuting(plan, deps)` checks the saved draft, asks `/api/outings/share` for a link, then opens the share sheet or copies text + link, and returns the message to show. Browser pieces (localStorage value, fetch, share, clipboard) are passed in so it can be tested.
+  - `share-outing-button.tsx`: the button, unchanged markup and styles.
+  - `sharing` state stays in the page (it is also reset when the outing reloads). Messages and order of steps unchanged.
+  - Results page: 3,566 → 3,446 lines. 5 new tests in `tests/share-outing.test.mjs` (53 total).
+- Checks in Claude's cloud sandbox (Node 22, dummy env, no database): lint 40 warnings / 0 errors, typecheck, 53/53 tests, build pass.
+- **Needs Prince's machine / a preview:** tap Share on a real results page — phone (share sheet) and desktop (copies link).
