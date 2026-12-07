@@ -17,30 +17,40 @@ import { trackBetaEvent } from "@/lib/beta/client";
 import {
   NEARBY_LOCATION_STORAGE_KEY
 } from "@/lib/explore-map-utils";
+import {
+  buildWeekSchedule,
+  describeEventTimeOnDay,
+  type ScheduleDay
+} from "@/lib/today-schedule";
 import type { Listing } from "@/lib/types";
 
-import styles from "./today-discovery.module.css";
+import styles from "./today-page.module.css";
 
 import { HomeSubmitLast } from "@/components/home-submit-last";
+
 type TodayDiscoveryProps = {
   events: Listing[];
   places: Listing[];
 };
 
-type ListingWithImage = Listing & {
-  imageUrl?: string | null;
-};
-
 type HomeListingSource =
   | "venture-pick"
   | "happening-now"
-  | "coming-up"
+  | "this-week"
   | "worth-checking-out";
 
 type LocationState =
   | "idle"
   | "locating"
   | "error";
+
+type Daypart = {
+  greeting: string;
+  dateLabel: string;
+};
+
+// How many events to show for the picked day before "See all".
+const DAY_LIST_LIMIT = 5;
 
 const VERIFICATION_SCORE: Record<
   Listing["verification"],
@@ -53,7 +63,13 @@ const VERIFICATION_SCORE: Record<
   unverified: 0
 };
 
-function getDaypart() {
+const TRUSTED = new Set<Listing["verification"]>([
+  "official_source",
+  "verified_venture",
+  "verified_business"
+]);
+
+function getDaypart(): Daypart {
   const now = new Date();
   const hour = Number(
     new Intl.DateTimeFormat("en-CA", {
@@ -70,24 +86,15 @@ function getDaypart() {
     day: "numeric"
   }).format(now);
 
-  if (hour < 12) {
-    return {
-      greeting: "Good morning",
-      dateLabel
-    };
+  if (hour >= 5 && hour < 12) {
+    return { greeting: "Good morning", dateLabel };
   }
 
-  if (hour < 17) {
-    return {
-      greeting: "Good afternoon",
-      dateLabel
-    };
+  if (hour >= 12 && hour < 17) {
+    return { greeting: "Good afternoon", dateLabel };
   }
 
-  return {
-    greeting: "Good evening",
-    dateLabel
-  };
+  return { greeting: "Good evening", dateLabel };
 }
 
 function getListingHref(listing: Listing) {
@@ -98,8 +105,12 @@ function getListingKey(listing: Listing) {
   return `${listing.type}-${listing.id}`;
 }
 
+function getAnchorHref(listing: Listing) {
+  return `/build-outing?anchor=${encodeURIComponent(`${listing.type}:${listing.id}`)}`;
+}
+
 function getImageStyle(listing: Listing): CSSProperties | undefined {
-  const imageUrl = (listing as ListingWithImage).imageUrl?.trim();
+  const imageUrl = listing.imageUrl?.trim();
 
   if (!imageUrl) {
     return undefined;
@@ -129,25 +140,6 @@ function isPlaceholder(value?: string | null) {
   ].includes(normalized);
 }
 
-function getPlaceLine(listing: Listing) {
-  return [
-    listing.neighbourhood,
-    !isPlaceholder(listing.timeOrHours)
-      ? listing.timeOrHours
-      : null
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-function getSmallCardLine(listing: Listing) {
-  if (!isPlaceholder(listing.timeOrHours)) {
-    return listing.timeOrHours;
-  }
-
-  return listing.neighbourhood;
-}
-
 function isHappeningNow(listing: Listing) {
   if (listing.type === "restaurant") {
     return listing.isOpenNow === true;
@@ -159,7 +151,7 @@ function isHappeningNow(listing: Listing) {
 }
 
 function hasPhoto(listing: Listing) {
-  return Boolean((listing as ListingWithImage).imageUrl?.trim());
+  return Boolean(listing.imageUrl?.trim());
 }
 
 function hasCoordinates(listing: Listing) {
@@ -270,255 +262,55 @@ function handleHorizontalRailKeyDown(
 
   event.preventDefault();
 
-  const direction =
-    event.key === "ArrowRight"
-      ? 1
-      : -1;
-
-  const reducedMotion =
-    window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
   event.currentTarget.scrollBy({
     left:
       direction *
-      Math.max(
-        220,
-        event.currentTarget.clientWidth * 0.82
-      ),
-    behavior:
-      reducedMotion
-        ? "auto"
-        : "smooth"
+      Math.max(220, event.currentTarget.clientWidth * 0.82),
+    behavior: reducedMotion ? "auto" : "smooth"
   });
 }
 
 function SectionHeading({
   title,
   href,
+  linkLabel = "See all",
   source
 }: {
   title: string;
-  href: string;
-  source: string;
+  href?: string;
+  linkLabel?: string;
+  source?: string;
 }) {
   return (
     <header className={styles.sectionHeading}>
       <h2>{title}</h2>
       <i aria-hidden="true" />
-      <Link
-        href={href}
-        onClick={() => trackQuickFilter(source)}
-      >
-        See all
-      </Link>
-    </header>
-  );
-}
-
-function FeaturedCard({
-  listing
-}: {
-  listing: Listing;
-}) {
-  const status = listing.isOpenNow === true
-    ? "OPEN NOW"
-    : listing.statusLabel || "FEATURED";
-
-  return (
-    <section className={styles.featuredSection}>
-      <header className={styles.pickHeading}>
-        <span>VENTURE PICK</span>
-        <i aria-hidden="true" />
-        <p>A place to start exploring</p>
-      </header>
-
-      <article className={styles.featuredCard}>
+      {href ? (
         <Link
-          className={styles.cardLink}
-          href={getListingHref(listing)}
-          aria-label={`View ${listing.name}`}
-          onClick={() =>
-            trackListingOpen(listing, "venture-pick")
-          }
-        />
-
-        <div
-          className={`listing-image ${listing.imageClass} ${styles.featuredImage}`}
-          style={getImageStyle(listing)}
+          href={href}
+          onClick={() => (source ? trackQuickFilter(source) : undefined)}
         >
-          <div className={styles.featuredShade} />
-
-          <div className={styles.featuredTopline}>
-            <div>
-              <span>{status}</span>
-              <small>{listing.category}</small>
-            </div>
-
-            <SaveButton
-              listing={listing}
-            />
-          </div>
-
-          <div className={styles.featuredCopy}>
-            <h2>{listing.name}</h2>
-            <p>{getPlaceLine(listing)}</p>
-
-            {!isPlaceholder(listing.price) ? (
-              <span className={styles.priceBadge}>
-                {listing.price}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </article>
-    </section>
-  );
-}
-
-function MiniCard({
-  listing
-}: {
-  listing: Listing;
-}) {
-  return (
-    <article className={styles.miniCard}>
-      <Link
-        className={styles.cardLink}
-        href={getListingHref(listing)}
-        aria-label={`View ${listing.name}`}
-        onClick={() =>
-          trackListingOpen(listing, "happening-now")
-        }
-      />
-
-      <div
-        className={`listing-image ${listing.imageClass} ${styles.miniImage}`}
-        style={getImageStyle(listing)}
-      >
-        <div className={styles.miniShade} />
-
-        <SaveButton
-          listing={listing}
-        />
-
-        <div className={styles.miniCopy}>
-          <span>{listing.category}</span>
-          <h3>{listing.name}</h3>
-          <p>{getSmallCardLine(listing)}</p>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function WorthCard({
-  listing
-}: {
-  listing: Listing;
-}) {
-  return (
-    <article className={styles.trendCard}>
-      <Link
-        className={styles.cardLink}
-        href={getListingHref(listing)}
-        aria-label={`View ${listing.name}`}
-        onClick={() =>
-          trackListingOpen(listing, "worth-checking-out")
-        }
-      />
-
-      <div
-        className={`listing-image ${listing.imageClass} ${styles.trendImage}`}
-        style={getImageStyle(listing)}
-      >
-        <SaveButton
-          listing={listing}
-        />
-      </div>
-
-      <div className={styles.trendCopy}>
-        <span>{listing.category}</span>
-        <h3>{listing.name}</h3>
-        <p>{listing.neighbourhood}</p>
-      </div>
-    </article>
-  );
-}
-
-const WINNIPEG_TIME_ZONE = "America/Winnipeg";
-
-function getUpcomingEvents(events: Listing[], now: number) {
-  return events
-    .filter((listing) => {
-      const start = Date.parse(listing.startAt ?? "");
-      const end = Date.parse(listing.endAt ?? "");
-      if (!Number.isFinite(start)) {
-        return false;
-      }
-      return (Number.isFinite(end) ? end : start) >= now;
-    })
-    .sort(
-      (first, second) =>
-        Date.parse(first.startAt ?? "") -
-        Date.parse(second.startAt ?? "")
-    );
-}
-
-function ComingUpRow({ listing }: { listing: Listing }) {
-  const start = new Date(listing.startAt ?? "");
-  const month = new Intl.DateTimeFormat("en-CA", {
-    timeZone: WINNIPEG_TIME_ZONE,
-    month: "short"
-  }).format(start);
-  const dayOfMonth = new Intl.DateTimeFormat("en-CA", {
-    timeZone: WINNIPEG_TIME_ZONE,
-    day: "numeric"
-  }).format(start);
-  const when = new Intl.DateTimeFormat("en-CA", {
-    timeZone: WINNIPEG_TIME_ZONE,
-    weekday: "short",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(start);
-  const details = [
-    listing.venueName || listing.neighbourhood,
-    when,
-    !isPlaceholder(listing.price) ? listing.price : null
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <li>
-      <Link
-        className={styles.comingUpRow}
-        href={getListingHref(listing)}
-        onClick={() => trackListingOpen(listing, "coming-up")}
-      >
-        <span className={styles.dateBadge} aria-hidden="true">
-          <small>{month}</small>
-          <strong>{dayOfMonth}</strong>
-        </span>
-        <span className={styles.comingUpText}>
-          <strong>{listing.name}</strong>
-          <small>{details}</small>
-        </span>
-      </Link>
-    </li>
+          {linkLabel}
+        </Link>
+      ) : null}
+    </header>
   );
 }
 
 function FilterIcon({
   type
 }: {
-  type: "open" | "location" | "price" | "heart";
+  type: "open" | "location";
 }) {
   if (type === "open") {
     return (
       <svg
-        className={styles.quickFilterIcon}
+        className={styles.chipIcon}
         data-kind="open"
         viewBox="0 0 20 20"
         aria-hidden="true"
@@ -529,42 +321,237 @@ function FilterIcon({
     );
   }
 
-  if (type === "location") {
-    return (
-      <svg
-        className={styles.quickFilterIcon}
-        viewBox="0 0 20 20"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="10" r="4.2" />
-        <circle cx="10" cy="10" r="1.15" />
-        <path d="M10 2.7v2M10 15.3v2M2.7 10h2M15.3 10h2" />
-      </svg>
-    );
-  }
-
-  if (type === "price") {
-    return (
-      <svg
-        className={styles.quickFilterIcon}
-        viewBox="0 0 20 20"
-        aria-hidden="true"
-      >
-        <path d="M3.4 4.3h5.1l8.1 8.1-4.2 4.2-8.1-8.1V4.3Z" />
-        <circle cx="6.9" cy="7" r="1" />
-      </svg>
-    );
-  }
-
   return (
     <svg
-      className={styles.quickFilterIcon}
+      className={styles.chipIcon}
       viewBox="0 0 20 20"
       aria-hidden="true"
     >
-      <path d="M10 16.2 4.2 10.8A3.7 3.7 0 0 1 9.5 5.6l.5.6.5-.6a3.7 3.7 0 0 1 5.3 5.2L10 16.2Z" />
+      <circle cx="10" cy="10" r="4.2" />
+      <circle cx="10" cy="10" r="1.15" />
+      <path d="M10 2.7v2M10 15.3v2M2.7 10h2M15.3 10h2" />
     </svg>
   );
+}
+
+function DayPicker({
+  days,
+  selectedKey,
+  onSelect
+}: {
+  days: ScheduleDay[];
+  selectedKey: string;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div
+      className={styles.dayPicker}
+      role="group"
+      aria-label="Pick a day this week"
+    >
+      {days.map((day) => {
+        const count = day.events.length;
+        const selected = day.key === selectedKey;
+
+        return (
+          <button
+            key={day.key}
+            type="button"
+            className={styles.dayButton}
+            aria-pressed={selected}
+            aria-label={`${day.label === day.weekday ? day.weekday : day.label} ${day.dayOfMonth}: ${
+              count === 0 ? "nothing listed" : `${count} ${count === 1 ? "event" : "events"}`
+            }`}
+            onClick={() => {
+              onSelect(day.key);
+              trackQuickFilter(`day-${day.label.toLowerCase()}`);
+            }}
+          >
+            <small>{day.label === "Tomorrow" ? "Tmrw" : day.label}</small>
+            <strong>{day.dayOfMonth}</strong>
+            <span className={styles.dayDots} aria-hidden="true">
+              {Array.from({ length: Math.min(count, 3) }).map((_, index) => (
+                <i key={index} />
+              ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function DayEventRow({
+  listing,
+  dayKey,
+  now
+}: {
+  listing: Listing;
+  dayKey: string;
+  now: number;
+}) {
+  const when = describeEventTimeOnDay(listing, dayKey, now);
+  const isLive = when.startsWith("On now") || when.startsWith("Started");
+  const free =
+    listing.minimumPriceCad === 0 ||
+    listing.price.trim().toLowerCase() === "free";
+  const details = [
+    listing.venueName || listing.neighbourhood,
+    !free && !isPlaceholder(listing.price) ? listing.price : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <li className={styles.eventRow}>
+      <Link
+        className={styles.cardLink}
+        href={getListingHref(listing)}
+        aria-label={`View ${listing.name}`}
+        onClick={() => trackListingOpen(listing, "this-week")}
+      />
+      {hasPhoto(listing) ? (
+        <div
+          className={styles.eventThumb}
+          style={getImageStyle(listing)}
+          aria-hidden="true"
+        />
+      ) : (
+        <div className={`${styles.eventThumb} ${styles.noPhoto}`} aria-hidden="true">
+          {listing.category.trim().charAt(0).toUpperCase() || "•"}
+        </div>
+      )}
+      <div className={styles.eventText}>
+        <span className={isLive ? styles.eventTimeLive : styles.eventTime}>
+          {isLive ? <i aria-hidden="true" /> : null}
+          {when}
+        </span>
+        <strong>{listing.name}</strong>
+        <small>
+          {details}
+          {free ? (
+            <b className={styles.freeTag}>Free</b>
+          ) : null}
+        </small>
+      </div>
+      <div className={styles.saveSlot}>
+        <SaveButton listing={listing} />
+      </div>
+    </li>
+  );
+}
+
+function FeaturedCard({
+  listing
+}: {
+  listing: Listing;
+}) {
+  const status =
+    listing.type !== "event" && listing.isOpenNow === true
+      ? "Open now"
+      : null;
+  const facts = [
+    listing.category,
+    listing.neighbourhood,
+    !isPlaceholder(listing.price) ? listing.price : null
+  ].filter(Boolean);
+
+  return (
+    <section className={styles.section}>
+      <SectionHeading title="Venture pick" />
+
+      <article className={styles.featuredCard}>
+        <Link
+          className={styles.cardLink}
+          href={getListingHref(listing)}
+          aria-label={`View ${listing.name}`}
+          onClick={() => trackListingOpen(listing, "venture-pick")}
+        />
+
+        <div
+          className={`${styles.featuredImage} ${hasPhoto(listing) ? "" : styles.noPhoto}`}
+          style={getImageStyle(listing)}
+        >
+          <div className={styles.featuredShade} />
+          {status ? (
+            <span className={styles.featuredStatus}>
+              <i aria-hidden="true" />
+              {status}
+            </span>
+          ) : null}
+          <div className={styles.saveSlot}>
+            <SaveButton listing={listing} />
+          </div>
+          <div className={styles.featuredCopy}>
+            <h3>{listing.name}</h3>
+            <p>{facts.join(" · ")}</p>
+          </div>
+        </div>
+
+        <div className={styles.featuredFooter}>
+          {TRUSTED.has(listing.verification) ? (
+            <small className={styles.trust}>✓ Checked by Venture</small>
+          ) : (
+            <small />
+          )}
+          <Link
+            className={styles.planAround}
+            href={getAnchorHref(listing)}
+          >
+            Plan around it →
+          </Link>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+function PhotoCard({
+  listing,
+  source,
+  line
+}: {
+  listing: Listing;
+  source: HomeListingSource;
+  line: string;
+}) {
+  return (
+    <article className={styles.photoCard}>
+      <Link
+        className={styles.cardLink}
+        href={getListingHref(listing)}
+        aria-label={`View ${listing.name}`}
+        onClick={() => trackListingOpen(listing, source)}
+      />
+      <div
+        className={`${styles.photoImage} ${hasPhoto(listing) ? "" : styles.noPhoto}`}
+        style={getImageStyle(listing)}
+      >
+        {hasPhoto(listing) ? null : (
+          <span aria-hidden="true">
+            {listing.category.trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+        <div className={styles.saveSlot}>
+          <SaveButton listing={listing} />
+        </div>
+      </div>
+      <div className={styles.photoCopy}>
+        <span>{listing.type === "event" ? "Event" : listing.category}</span>
+        <h3>{listing.name}</h3>
+        <p>{line}</p>
+      </div>
+    </article>
+  );
+}
+
+function getOpenLine(listing: Listing) {
+  return [
+    listing.neighbourhood,
+    !isPlaceholder(listing.timeOrHours) ? listing.timeOrHours : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function TodayDiscovery({
@@ -572,7 +559,7 @@ export function TodayDiscovery({
   places
 }: TodayDiscoveryProps) {
   const router = useRouter();
-  const [daypart, setDaypart] = useState<ReturnType<typeof getDaypart> | null>(null);
+  const [daypart, setDaypart] = useState<Daypart | null>(null);
   const [displayName, setDisplayName] = useState("");
   useEffect(() => {
     const refresh = () => {
@@ -593,78 +580,75 @@ export function TodayDiscovery({
   const [locationMessage, setLocationMessage] =
     useState("");
 
+  const [now] = useState(() => Date.now());
+
+  const week = useMemo(
+    () => buildWeekSchedule(events, now),
+    [events, now]
+  );
+
+  // Start on today if anything is on, otherwise the first day that has something.
+  const defaultDayKey = useMemo(
+    () => (week.find((day) => day.events.length > 0) ?? week[0])?.key ?? "",
+    [week]
+  );
+  const [pickedDayKey, setPickedDayKey] = useState<string | null>(null);
+  const selectedDay =
+    week.find((day) => day.key === (pickedDayKey ?? defaultDayKey)) ?? week[0];
+  const nextBusyDay = selectedDay
+    ? week.find(
+        (day) => day.key > selectedDay.key && day.events.length > 0
+      )
+    : undefined;
+
   const allListings = useMemo(
     () => [...places, ...events],
     [events, places]
   );
 
-  const featured = useMemo(() => {
-    const ranked = rankListings(allListings);
+  const openNowCount = useMemo(
+    () => places.filter((listing) => listing.isOpenNow === true).length,
+    [places]
+  );
+  const todayCount = week[0]?.events.length ?? 0;
 
-    return (
-      ranked.find(hasPhoto) ??
-      ranked[0]
-    );
-  }, [allListings]);
+  // The pick is a place (events already have their own section).
+  const featured = useMemo(() => {
+    const ranked = rankListings(places.length > 0 ? places : allListings);
+
+    return ranked.find(hasPhoto) ?? ranked[0];
+  }, [allListings, places]);
 
   const happeningNow = useMemo(() => {
     return rankListings(
-      allListings.filter(
+      places.filter(
         (listing) =>
           isHappeningNow(listing) &&
           (!featured ||
-            getListingKey(listing) !==
-              getListingKey(featured))
+            getListingKey(listing) !== getListingKey(featured))
       )
-    ).slice(0, 6);
-  }, [allListings, featured]);
-
-  const [now] = useState(() => Date.now());
-
-  const comingUp = useMemo(() => {
-    return getUpcomingEvents(events, now)
-      .filter(
-        (listing) =>
-          !featured ||
-          getListingKey(listing) !== getListingKey(featured)
-      )
-      .slice(0, 4);
-  }, [events, featured, now]);
+    ).slice(0, 8);
+  }, [places, featured]);
 
   const worthCheckingOut = useMemo(() => {
     const usedKeys = new Set([
-      ...(featured
-        ? [getListingKey(featured)]
-        : []),
+      ...(featured ? [getListingKey(featured)] : []),
       ...happeningNow.map(getListingKey),
-      ...comingUp.map(getListingKey)
+      ...week.flatMap((day) => day.events.map(getListingKey))
     ]);
 
-    const remainingListings =
-      allListings.filter(
-        (listing) =>
-          !usedKeys.has(
-            getListingKey(listing)
-          )
-      );
+    const remainingListings = places.filter(
+      (listing) => !usedKeys.has(getListingKey(listing))
+    );
 
-    const trustedListings =
-      remainingListings.filter(
-        (listing) =>
-          listing.verification ===
-            "official_source" ||
-          listing.verification ===
-            "verified_venture" ||
-          listing.verification ===
-            "verified_business"
-      );
+    const trustedListings = remainingListings.filter((listing) =>
+      TRUSTED.has(listing.verification)
+    );
 
     return rankListings(
-      trustedListings.length >= 3
-        ? trustedListings
-        : remainingListings
+      trustedListings.length >= 3 ? trustedListings : remainingListings
     ).slice(0, 8);
-  }, [allListings, comingUp, featured, happeningNow]);
+  }, [places, featured, happeningNow, week]);
 
   function handleSearchSubmit(
     event: FormEvent<HTMLFormElement>
@@ -733,8 +717,7 @@ export function TodayDiscovery({
       (error) => {
         setLocationState("error");
 
-        const denied =
-          error.code === error.PERMISSION_DENIED;
+        const denied = error.code === error.PERMISSION_DENIED;
 
         setLocationMessage(
           denied
@@ -761,26 +744,39 @@ export function TodayDiscovery({
     );
   }
 
+  const summaryParts = [
+    todayCount > 0
+      ? `${todayCount} ${todayCount === 1 ? "thing" : "things"} on today`
+      : null,
+    openNowCount > 0
+      ? `${openNowCount} ${openNowCount === 1 ? "place" : "places"} open now`
+      : null
+  ].filter(Boolean);
+
+  const selectedEvents = selectedDay?.events ?? [];
+  const dayName =
+    selectedDay?.label === "Today" || selectedDay?.label === "Tomorrow"
+      ? selectedDay.label.toLowerCase()
+      : `on ${selectedDay?.weekday ?? ""}`;
+
   return (
-    <main className={`venture-today ${styles.page}`}>
+    <main className={styles.page}>
       <HomeSubmitLast />
       <section className={styles.hero}>
-
         <p className={styles.dateLine}>
           WINNIPEG{daypart ? ` · ${daypart.dateLabel}` : ""}
         </p>
 
-        <div className="home-greeting">
-          <h1>{daypart?.greeting ?? "Discover Winnipeg"}{displayName ? `, ${displayName}` : ""}</h1>
-          <span className="home-sun" aria-hidden="true">
-            <svg viewBox="0 0 72 72" fill="none">
-              <path d="M36 3v7M36 62v7M3 36h7M62 36h7M13 13l5 5M54 54l5 5M13 59l5-5M54 18l5-5" />
-              <circle className="sun-face" cx="36" cy="36" r="19" />
-              <circle className="sun-eye" cx="30" cy="34" r="1.8" />
-              <circle className="sun-eye" cx="42" cy="34" r="1.8" />
-              <path className="sun-smile" d="M29 41q7 8 14 0" />
-            </svg>
-          </span>
+        <div className={styles.greeting}>
+          <h1>
+            {daypart?.greeting ?? "Discover Winnipeg"}
+            {displayName ? `, ${displayName}` : ""}
+          </h1>
+          <p className={styles.summary}>
+            {summaryParts.length > 0
+              ? `${summaryParts.join(" and ")}.`
+              : "Here's what's good in Winnipeg."}
+          </p>
         </div>
 
         <form
@@ -805,14 +801,11 @@ export function TodayDiscovery({
             autoComplete="off"
           />
 
-          <button type="submit">
-            Go
-            <span aria-hidden="true">→</span>
-          </button>
+          <button type="submit">Go</button>
         </form>
 
         <nav
-          className={styles.quickFilters}
+          className={styles.chips}
           aria-label="Quick discovery filters"
         >
           <Link
@@ -858,9 +851,7 @@ export function TodayDiscovery({
         {locationMessage ? (
           <div
             className={`${styles.locationMessage} ${
-              locationState === "error"
-                ? styles.locationMessageError
-                : ""
+              locationState === "error" ? styles.locationMessageError : ""
             }`}
             role="status"
             aria-live="polite"
@@ -873,29 +864,63 @@ export function TodayDiscovery({
         ) : null}
       </section>
 
-      {comingUp.length > 0 ? (
-        <section className={styles.railSection}>
+      {selectedDay ? (
+        <section className={styles.section}>
           <SectionHeading
-            title="Coming up"
+            title="This week"
             href="/explore?filter=events"
-            source="coming-up-see-all"
+            linkLabel="All events"
+            source="this-week-see-all"
           />
-          <ul className={styles.comingUpList}>
-            {comingUp.map((listing) => (
-              <ComingUpRow
-                key={getListingKey(listing)}
-                listing={listing}
-              />
-            ))}
-          </ul>
+
+          <DayPicker
+            days={week}
+            selectedKey={selectedDay.key}
+            onSelect={setPickedDayKey}
+          />
+
+          {selectedEvents.length > 0 ? (
+            <>
+              <ul className={styles.eventList} aria-live="polite">
+                {selectedEvents.slice(0, DAY_LIST_LIMIT).map((listing) => (
+                  <DayEventRow
+                    key={getListingKey(listing)}
+                    listing={listing}
+                    dayKey={selectedDay.key}
+                    now={now}
+                  />
+                ))}
+              </ul>
+              {selectedEvents.length > DAY_LIST_LIMIT ? (
+                <Link
+                  className={styles.moreLink}
+                  href="/explore?filter=events"
+                >
+                  {selectedEvents.length - DAY_LIST_LIMIT} more {dayName} →
+                </Link>
+              ) : null}
+            </>
+          ) : (
+            <div className={styles.dayEmpty} aria-live="polite">
+              <p>Nothing listed {dayName} yet.</p>
+              {nextBusyDay ? (
+                <button
+                  type="button"
+                  onClick={() => setPickedDayKey(nextBusyDay.key)}
+                >
+                  See {nextBusyDay.label === "Tomorrow" ? "tomorrow" : nextBusyDay.weekday} →
+                </button>
+              ) : (
+                <Link href="/explore?filter=events">Browse all events →</Link>
+              )}
+            </div>
+          )}
         </section>
       ) : null}
 
-      {featured ? (
-        <FeaturedCard listing={featured} />
-      ) : null}
+      {featured ? <FeaturedCard listing={featured} /> : null}
 
-      <section className={styles.railSection}>
+      <section className={styles.section}>
         <SectionHeading
           title="Open now"
           href="/explore?when=open"
@@ -904,54 +929,55 @@ export function TodayDiscovery({
 
         {happeningNow.length > 0 ? (
           <div
-            className={styles.miniRail}
+            className={styles.rail}
             role="region"
-            aria-label="Happening now listings. Use left and right arrow keys to scroll."
+            aria-label="Places open now. Use left and right arrow keys to scroll."
             tabIndex={0}
             onKeyDown={handleHorizontalRailKeyDown}
           >
             {happeningNow.map((listing) => (
-              <MiniCard
-                key={`${listing.type}-${listing.id}`}
+              <PhotoCard
+                key={getListingKey(listing)}
                 listing={listing}
+                source="happening-now"
+                line={getOpenLine(listing)}
               />
             ))}
           </div>
         ) : (
           <div className={styles.emptyState}>
-            Browse more places and upcoming plans across Winnipeg. <Link href="/explore">Find something for later →</Link>
+            Nothing we know of is open right now.{" "}
+            <Link href="/explore">Find something for later →</Link>
           </div>
         )}
       </section>
 
-      <section className={styles.railSection}>
-        <SectionHeading
-          title="Worth checking out"
-          href="/explore?filter=verified"
-          source="worth-checking-out-see-all"
-        />
+      {worthCheckingOut.length > 0 ? (
+        <section className={styles.section}>
+          <SectionHeading
+            title="Worth checking out"
+            href="/explore?filter=verified"
+            source="worth-checking-out-see-all"
+          />
 
-        {worthCheckingOut.length > 0 ? (
           <div
-            className={styles.trendRail}
+            className={styles.rail}
             role="region"
-            aria-label="Worth checking out listings. Use left and right arrow keys to scroll."
+            aria-label="Places worth checking out. Use left and right arrow keys to scroll."
             tabIndex={0}
             onKeyDown={handleHorizontalRailKeyDown}
           >
             {worthCheckingOut.map((listing) => (
-              <WorthCard
-                key={`${listing.type}-${listing.id}`}
+              <PhotoCard
+                key={getListingKey(listing)}
                 listing={listing}
+                source="worth-checking-out"
+                line={listing.neighbourhood}
               />
             ))}
           </div>
-        ) : (
-          <div className={styles.emptyState}>
-            More places are on the way. <Link href="/explore">Explore Winnipeg →</Link>
-          </div>
-        )}
-      </section>
+        </section>
+      ) : null}
 
       <Link
         className={styles.builderBanner}
@@ -967,8 +993,9 @@ export function TodayDiscovery({
         }}
       >
         <div>
-          <span>NOT SURE WHERE TO START?</span>
+          <span>Not sure where to start?</span>
           <strong>Build me an outing</strong>
+          <small>A few taps and you&apos;ll have a plan.</small>
         </div>
         <b aria-hidden="true">→</b>
       </Link>
