@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 8 (better Explore page)
+
+**Branch `claude/eloquent-dirac-4k6v9o`** (PR #29, Saved look, is merged). Based on web research on search/browse pages: show applied filters as removable chips with a result count and "Clear all"; keep search + filters together; a clear List/Map switch; easy-to-scan one-column cards.
+- Search box like Today's: one row, red "Go" button (the big red "Search" bar under it is gone).
+- Active filters show as dark chips with × (each removes only itself) plus "Clear all". Replaces the "VENTURE UNDERSTOOD / ACTIVE SEARCH" box.
+- Quick filter row: no fake "All" chip; tapping an active category turns it off.
+- Results header: "7 results" with a small List | Map pill switch on the same line.
+- **Opens on List now** (was map-first); "Near me" still opens the map. Easy to flip back in `components/explore-experience.tsx` (`useState<ExploreView>`).
+- New list cards (`components/explore-result-row.tsx`), same family as Saved/Today: photo, red category, name, open-now/area or event time, venue · price, "✓ Checked", a small "Map" button and the save heart. Tapping the card opens the listing (before, tapping a list card jumped to the map).
+- Empty-state buttons no longer squashed.
+- `components/personalized-explore-results.tsx` is no longer used anywhere (its personalization was already switched off inside Explore). Left in place; can be deleted later.
+- Not changed: map view cards (still old heavy style; next step), search/filter logic, data.
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Phone screenshots using a local fake data server with sample places/events (map tiles can't load in the sandbox).
+
 ## 2026-12-07 — Claude session 3, part 7 (Saved page in the app theme)
 
 PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are live). **Branch `claude/eloquent-dirac-4k6v9o` restarted from main.**

@@ -181,7 +181,7 @@ export function ExploreSearchForm({
         id="explore-search"
         name="q"
         defaultValue={defaultQuery}
-        placeholder="Try “free events tonight”"
+        placeholder="Search food, events, or places"
         autoComplete="off"
         list="venture-explore-suggestions"
       />
@@ -252,7 +252,7 @@ export function ExploreSearchForm({
       ) : null}
 
       <button type="submit">
-        Search
+        Go
       </button>
     </form>
   );

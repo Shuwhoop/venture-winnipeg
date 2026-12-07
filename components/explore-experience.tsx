@@ -24,8 +24,8 @@ import {
 } from "@/components/explore-missing-listing-request";
 
 import {
-  PersonalizedExploreResults
-} from "@/components/personalized-explore-results";
+  ExploreResultRow
+} from "@/components/explore-result-row";
 
 import {
   trackBetaEvent
@@ -172,9 +172,11 @@ export function ExploreExperience({
     useRef("");
 
   const [view, setView] =
-    useState<ExploreView>("map");
+    useState<ExploreView>(
+      nearbyRequested ? "map" : "list"
+    );
 
-  // VENTURE EXPLORE MAP-FIRST V1.0
+  // List first (easier to scan on a phone); "Near me" still opens the map.
 
   const [sort, setSort] =
     useState<ExploreSort>(
@@ -1061,8 +1063,8 @@ export function ExploreExperience({
           <strong>
             {visibleListings.length}{" "}
             {visibleListings.length === 1
-              ? "place to explore"
-              : "places to explore"}
+              ? "result"
+              : "results"}
           </strong>
 
           {activeBounds ? (
@@ -1333,18 +1335,15 @@ export function ExploreExperience({
           aria-labelledby="explore-list-tab"
           tabIndex={0}
         >
-          <PersonalizedExploreResults
-            listings={visibleListings}
-            eyebrow={eyebrow}
-            selectedListingKey={
-              selectedListingKey
-            }
-            onSelectListing={
-              showListingOnMap
-            }
-            showHeading={false}
-            className={styles.listResults}
-          />
+          <div className={styles.resultList}>
+            {visibleListings.map((listing) => (
+              <ExploreResultRow
+                key={getListingKey(listing)}
+                listing={listing}
+                onShowOnMap={showListingOnMap}
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <section className={styles.emptyState}>
