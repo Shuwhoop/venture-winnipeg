@@ -10,13 +10,27 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 - Keep ownership, security, reliable real-world data and finishing the beta central.
 - Update `PROJECT_STATE.md` at the end of each piece of work.
 
+## Keep usage low
+- Short replies: what changed, what passed, what Prince must do. No long recaps.
+- One task per session. Don't start the next task unless asked; suggest it in one line.
+- Read only the files the task needs; search before opening large files.
+- If Prince says "skip the check", run only the tests for the changed code and
+  say the full `npm run check` is his to run.
+- Don't use subagents or web research unless the task needs them; batch event
+  research (one request covers a date range).
+
 ## Workflow
 - Branch off `main` for each task (`fix/...`, `feat/...`, `refactor/...`, `chore/...`).
 - Run `npm run check` (lint, typecheck, tests, build) before saying work is done.
   The 40 existing lint warnings are known; don't add new ones.
-- Dev server: `npx next dev` (`npm run dev` hits a known webpack CSS ":global not pure" error).
-- Commit only when Prince asks; he pushes and merges. Merging to `main` deploys to production.
+- Dev server: `npm run dev` (webpack CSS error fixed in PR #20) or `npx next dev`.
+- Commit and push a branch only when Prince asks. Never push to `main`; Prince
+  merges. Merging to `main` deploys to production.
 - Windows + PowerShell. Node 24.22+ (older 24.x has stale Manitoba time zone data).
+- Cloud sessions: use the `venture-winnipeg` environment (allows official venue
+  sites for event research). No `.env.local` there: for build/dev use dummy values
+  (`NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9`, keys starting `sb_publishable_` /
+  `sb_secret_`), never real keys.
 
 ## Safety: production data
 - `.env.local` points local dev and scripts AT THE PRODUCTION DATABASE.
@@ -39,6 +53,6 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
   scraped. Online hours often conflict, so don't guess hours.
 
 ## Next up
-1. Fix the `npm run dev` webpack CSS error.
-2. Split the sharing panel out of `app/build-outing/results/page.tsx`.
-3. Prince is filling in the hours sheet; help load batches when asked.
+1. Prince: test and merge `refactor/share-outing` and `fix/repeat-event-dates`.
+2. Prince: import the Dec 18–30 events CSV; run `npm run apply:places` (preview, then `--write`).
+3. Prince is filling in the hours sheet; check and help load batches when asked.
