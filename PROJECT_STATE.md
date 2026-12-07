@@ -212,3 +212,10 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   - Results page: 3,566 → 3,446 lines. 5 new tests in `tests/share-outing.test.mjs` (53 total).
 - Checks in Claude's cloud sandbox (Node 22, dummy env, no database): lint 40 warnings / 0 errors, typecheck, 53/53 tests, build pass.
 - **Needs Prince's machine / a preview:** tap Share on a real results page — phone (share sheet) and desktop (copies link).
+
+## 2026-12-07 — Saved: always show search and tabs
+- Prince preferred the full Saved layout. `app/saved/page.tsx` now shows the
+  search box and all four tabs (All / Places / Events / Outings) whenever
+  anything is saved (was: only with more than 4 saves of 2+ kinds). An empty
+  tab shows the existing "No saved matches" message.
+- Branch `feat/saved-always-show-controls`. `npm run check` passes (38 warnings, 57/57 tests, build).
