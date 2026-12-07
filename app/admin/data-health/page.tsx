@@ -8,6 +8,7 @@ import {
   type DataHealthIssueCode
 } from "@/lib/admin/data-health";
 import { requireVentureAdmin } from "@/lib/auth/admin";
+import HideListingButton from "../listings/hide-listing-button";
 
 import styles from "./page.module.css";
 
@@ -83,7 +84,8 @@ export default async function DataHealthPage({
     rawStatus === "published" ||
     rawStatus === "draft" ||
     rawStatus === "closed" ||
-    rawStatus === "expired"
+    rawStatus === "expired" ||
+    rawStatus === "hidden"
       ? rawStatus
       : "all";
 
@@ -246,6 +248,7 @@ export default async function DataHealthPage({
             <option value="draft">Draft</option>
             <option value="closed">Closed places</option>
             <option value="expired">Expired or past</option>
+            <option value="hidden">Hidden</option>
           </select>
         </label>
 
@@ -367,7 +370,16 @@ export default async function DataHealthPage({
                       >
                         Repair
                       </Link>
-                      <Link href={record.publicPath}>View</Link>
+                      {record.status === "published" ? (
+                        <Link href={record.publicPath}>View</Link>
+                      ) : null}
+                      <HideListingButton
+                        entityType={record.entityType}
+                        id={record.id}
+                        name={record.name}
+                        hidden={record.status === "archived"}
+                        returnTo={returnTo}
+                      />
                     </div>
                   </td>
                 </tr>

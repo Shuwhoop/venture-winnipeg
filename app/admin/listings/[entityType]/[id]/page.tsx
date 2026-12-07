@@ -16,6 +16,7 @@ import type {
   AdminListingEntityType
 } from "@/lib/admin/listing-editor-types";
 
+import HideListingButton from "../../hide-listing-button";
 import ListingEditorForm from "./listing-editor-form";
 import styles from "./page.module.css";
 
@@ -122,6 +123,13 @@ export default async function AdminListingEditorPage({
           <Link href="/admin/analytics">
             Analytics
           </Link>
+          <HideListingButton
+            entityType={data.record.entityType}
+            id={data.record.id}
+            name={name}
+            hidden={data.record.status === "archived"}
+            returnTo={returnTo}
+          />
         </div>
       </header>
 
