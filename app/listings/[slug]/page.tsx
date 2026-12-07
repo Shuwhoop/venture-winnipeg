@@ -462,35 +462,6 @@ function eventSchedule(
   )}`;
 }
 
-function verificationLabel(
-  detail: PublicListingDetail
-): string {
-  if (
-    detail.verificationStatus ===
-    "official_source"
-  ) {
-    return "Official source";
-  }
-
-  if (
-    detail.verificationStatus ===
-    "verified_business"
-  ) {
-    return "Verified business";
-  }
-
-  if (
-    detail.verificationStatus ===
-    "verified_venture"
-  ) {
-    return "Verified by Venture";
-  }
-
-  return readable(
-    detail.verificationStatus
-  );
-}
-
 export async function generateMetadata({
   params
 }: PageProps): Promise<Metadata> {
@@ -692,10 +663,6 @@ export default async function ListingPage({
             <h1>{detail.name}</h1>
           </div>
 
-          <div className={styles.verified}>
-            <span>✓</span>
-            {verificationLabel(detail)}
-          </div>
         </div>
 
         <p className={styles.shortDescription}>
@@ -862,7 +829,7 @@ export default async function ListingPage({
         />
 
         <p className={styles.compassNote}>
-          Directions may open in Google Maps. Venture uses maps as a compass, while listing facts come from official or independently verified sources.
+          Directions open in Google Maps.
         </p>
       </section>
 
@@ -1044,35 +1011,6 @@ export default async function ListingPage({
           </div>
         </section>
       ) : null}
-
-      <section className={`${styles.trustSection} ${styles.revealSection}`}>
-        <div className={styles.sectionHeading}>
-          <span>SAFE & TRANSPARENT</span>
-          <h2>How Venture handles this listing</h2>
-        </div>
-
-        <div className={styles.trustRows}>
-          <div className={styles.trustRow}>
-            <b>✓</b>
-            <div>
-              <strong>{verificationLabel(detail)}</strong>
-              <small>
-                Checked {formatDate(detail.sourceCheckedAt)}
-              </small>
-            </div>
-          </div>
-
-          <div className={styles.trustRow}>
-            <b>↗</b>
-            <div>
-              <strong>Official or traceable source</strong>
-              <small>
-                Venture stores source information separately from organic ranking and paid promotion.
-              </small>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className={styles.communityActions}>
         {detail.entityType === "place" ? (

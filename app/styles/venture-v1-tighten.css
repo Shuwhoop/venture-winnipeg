@@ -30,15 +30,10 @@
   display: none;
 }
 
-[class*="explore-module"][class$="__mapResultCard"] {
-  scroll-snap-align: start;
-}
-
 /* Explore: surface the fast decisions and leave deeper taxonomy in Filters. */
 [class*="explore-module"][class$="__filterRail"] a[href*="filter=activities"],
 [class*="explore-module"][class$="__filterRail"] a[href*="filter=nightlife"],
-[class*="explore-module"][class$="__filterRail"] a[href*="filter=attractions"],
-[class*="explore-module"][class$="__filterRail"] a[href*="filter=verified"] {
+[class*="explore-module"][class$="__filterRail"] a[href*="filter=attractions"] {
   display: none;
 }
 
@@ -101,10 +96,6 @@
 
 [class*="explore-module"][class$="__mapResultPrimaryActions"] a {
   min-height: 40px;
-}
-
-[class*="explore-module"][class$="__mapTip"] {
-  opacity: 0.72;
 }
 
 /* Build: nine steps can stay powerful without reminding the user three times

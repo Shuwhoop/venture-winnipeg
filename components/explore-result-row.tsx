@@ -8,12 +8,6 @@ import type { Listing } from "@/lib/types";
 
 import styles from "@/app/explore/explore.module.css";
 
-const TRUSTED = new Set<Listing["verification"]>([
-  "official_source",
-  "verified_venture",
-  "verified_business"
-]);
-
 function isKnown(value?: string | null) {
   if (!value) {
     return false;
@@ -99,11 +93,6 @@ export function ExploreResultRow({
         <p>{whereOrWhen}</p>
         {secondLine ? <p>{secondLine}</p> : null}
         <div className={styles.resultFooter}>
-          {TRUSTED.has(listing.verification) ? (
-            <small className={styles.resultTrust}>✓ Checked</small>
-          ) : (
-            <small className={styles.resultUnverified}>Not yet checked</small>
-          )}
           <button
             type="button"
             className={styles.resultMapButton}

@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 11 (map cards, no more "checked" labels)
+
+PRs #33, #34 merged. **Branch `claude/festive-noether-26tt77` restarted from main** (not committed yet).
+- **Explore map cards rebuilt** (`components/explore-map-card.tsx` + new `explore-map-card.module.css`): compact card (was 258px tall, now ~150) with photo + pin number, category, name, clock/calendar line (Open now / event time), pin line (area · price), walking distance when location is on, heart, "Plan around it". Tap the card → listing. Dropped Share, "Been here" and the "Winnipeg" chip (they're on the listing page). Small animations: card press, heart pop + red when saved, selected card's number rings once, arrow nudge; all off with reduced motion.
+- Map is shorter on phones so map + cards fit on one screen above the bottom nav. Removed the "Swipe cards to move between pins" box (the half-visible next card shows that).
+- **Bug fix:** "Plan around it" on Today and Saved sent `event:123`, but the builder expects `event-123`, so the chosen place was ignored. Fixed.
+- **"Checked/Verified" removed from what users see** (Prince's call): ✓ Checked / Not yet checked on list rows and map cards, "Checked by Venture" on Today, verified badge + "How Venture handles this listing" section on listing pages, the Verified filter (Explore chips, filter sheet, Tonight), and "verified" wording in the outing builder. The `verification_status` data stays (admin, ranking).
+- List view hearts were nearly invisible; now navy (red when saved).
+- Old map-card/verified CSS removed.
+- Checks: lint 38 warnings / 0 errors, typecheck, 62/62 tests, build pass. Phone screenshots with sample data (map tiles can't load in the sandbox).
+- **To check on preview:** real map with pins + swiping cards; a listing page (badge/section gone); Explore filters.
+
 ## 2026-12-07 — Claude session 3, part 10 (old Today CSS removed)
 
 PR #32 (Today rebuild) is merged. **Branch `claude/festive-noether-26tt77` restarted from main.**

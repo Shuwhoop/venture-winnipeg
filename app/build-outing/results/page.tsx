@@ -1026,7 +1026,7 @@ export default function OutingResultsPage() {
 
       if (options.length === 0) {
         throw new Error(
-          "No other verified listing fits this exact time, budget, and travel window."
+          "No other listing fits this exact time, budget, and travel window."
         );
       }
 
@@ -1203,7 +1203,7 @@ export default function OutingResultsPage() {
         0
       ) {
         setActionMessage(
-          "No other verified listings fit the unlocked time slots."
+          "No other listings fit the unlocked time slots."
         );
 
         return;
@@ -1255,7 +1255,7 @@ export default function OutingResultsPage() {
     setAddStopOptions([]);
     setLoadingAddStopOptions(true);
     setActionMessage(
-      `Finding verified ${requestedKind} options...`
+      `Finding ${requestedKind} options...`
     );
 
     try {
@@ -1913,7 +1913,7 @@ export default function OutingResultsPage() {
               ? getBuildMethodLabel(
                   plan.buildMethod
                 )
-              : "Connecting verified Winnipeg listings into one route."}
+              : "Connecting Winnipeg listings into one route."}
           </p>
         </div>
 
@@ -2027,7 +2027,7 @@ export default function OutingResultsPage() {
                     ? `${actualStopCount} of ${requestedStopCount} requested stops fit the current window`
                     : plan.anchorListingName
                       ? `Built around ${plan.anchorListingName}`
-                      : `${actualStopCount} verified ${actualStopCount === 1 ? "stop" : "stops"} connected in itinerary order`}
+                      : `${actualStopCount} ${actualStopCount === 1 ? "stop" : "stops"} connected in itinerary order`}
                 </small>
               </div>
 
@@ -2073,7 +2073,7 @@ export default function OutingResultsPage() {
                   : planStatus ===
                       "partial"
                     ? `${actualStopCount} of ${requestedStopCount} stops found.`
-                    : "No verified stops fit yet."}
+                    : "No stops fit yet."}
               </strong>
 
               <p>
@@ -3304,7 +3304,7 @@ export default function OutingResultsPage() {
                     {[0, 1, 2].map((item) => (
                       <span key={item} />
                     ))}
-                    <p>Finding verified alternatives...</p>
+                    <p>Finding alternatives...</p>
                   </div>
                 ) : (
                   <div className={styles.addStopOptionList}>

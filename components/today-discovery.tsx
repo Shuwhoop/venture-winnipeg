@@ -106,7 +106,7 @@ function getListingKey(listing: Listing) {
 }
 
 function getAnchorHref(listing: Listing) {
-  return `/build-outing?anchor=${encodeURIComponent(`${listing.type}:${listing.id}`)}`;
+  return `/build-outing?anchor=${encodeURIComponent(`${listing.type}-${listing.id}`)}`;
 }
 
 function getImageStyle(listing: Listing): CSSProperties | undefined {
@@ -489,11 +489,6 @@ function FeaturedCard({
         </div>
 
         <div className={styles.featuredFooter}>
-          {TRUSTED.has(listing.verification) ? (
-            <small className={styles.trust}>✓ Checked by Venture</small>
-          ) : (
-            <small />
-          )}
           <Link
             className={styles.planAround}
             href={getAnchorHref(listing)}
@@ -956,7 +951,7 @@ export function TodayDiscovery({
         <section className={styles.section}>
           <SectionHeading
             title="Worth checking out"
-            href="/explore?filter=verified"
+            href="/explore"
             source="worth-checking-out-see-all"
           />
 

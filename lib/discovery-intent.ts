@@ -9,8 +9,7 @@ export type DiscoveryFilter =
   | "activities"
   | "nightlife"
   | "attractions"
-  | "open"
-  | "verified";
+  | "open";
 
 export type DiscoveryWhen =
   | "any"
@@ -300,17 +299,6 @@ export function matchesDiscoverySearch(
   );
 }
 
-export function isVerifiedListing(
-  listing: Listing
-) {
-  return (
-    listing.verification !==
-      "unverified" &&
-    listing.verification !==
-      "community_reported"
-  );
-}
-
 function isFoodPlace(
   listing: Listing
 ) {
@@ -379,9 +367,6 @@ export function matchesDiscoveryFilter(
         listing.type === "restaurant" &&
         listing.isOpenNow === true
       );
-
-    case "verified":
-      return isVerifiedListing(listing);
 
     default:
       return true;
