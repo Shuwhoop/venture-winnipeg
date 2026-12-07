@@ -23,6 +23,7 @@ import {
   isShortMapsLink,
   parseCoordinates,
   slugifyTitle,
+  buildEventSlug,
   type ListingEntityType,
   type Weekday
 } from "@/lib/admin/listing-form";
@@ -255,7 +256,7 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
     const isPriced = fields.price_type === "fixed" || fields.price_type === "range";
 
     return {
-      slug: `${slugifyTitle(fields.title)}-${fields.date}`,
+      slug: buildEventSlug(fields.title, fields.date, fields.start_time),
       title: fields.title,
       venue_name: fields.venue_name,
       start_at: startAt,

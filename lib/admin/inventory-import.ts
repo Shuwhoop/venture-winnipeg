@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { eventSourceKey } from "@/lib/admin/event-source-key";
 import type { VentureAdmin } from "@/lib/auth/admin";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type {
@@ -48,6 +49,8 @@ type ExistingInventory = {
   placeIdentityKeys: Set<string>;
   eventIdentityKeys: Set<string>;
   sourceUrls: Set<string>;
+  // Source URL + start time of existing events (see eventSourceKey).
+  eventSourceKeys: Set<string>;
   overturePlaceIds: Set<string>;
   venueBySlug: Map<string, string>;
   venueByName: Map<string, string>;
@@ -327,7 +330,7 @@ async function loadExistingInventory(): Promise<ExistingInventory> {
       .limit(5000),
     supabase
       .from("listing_sources")
-      .select("source_url")
+      .select("entity_type, entity_id, source_url")
       .limit(10000)
   ]);
 
@@ -361,9 +364,23 @@ async function loadExistingInventory(): Promise<ExistingInventory> {
     venueByName.set(normalizeText(place.name), place.id);
   }
 
+  const eventStartById = new Map<string, string>();
+
   for (const event of eventsResult.data ?? []) {
     eventSlugs.add(event.slug.toLowerCase());
     eventIdentityKeys.add(eventIdentityKey(event.title, event.start_at));
+    eventStartById.set(event.id, event.start_at);
+  }
+
+  const eventSourceKeys = new Set<string>();
+
+  for (const row of sourcesResult.data ?? []) {
+    if (row.entity_type !== "event") continue;
+    const key = eventSourceKey(
+      sourceUrlKey(row.source_url),
+      eventStartById.get(row.entity_id)
+    );
+    if (key) eventSourceKeys.add(key);
   }
 
   const sourceUrls = new Set(
@@ -378,6 +395,7 @@ async function loadExistingInventory(): Promise<ExistingInventory> {
     placeIdentityKeys,
     eventIdentityKeys,
     sourceUrls,
+    eventSourceKeys,
     overturePlaceIds,
     venueBySlug,
     venueByName
@@ -594,11 +612,12 @@ function analyzeEventRow(
     messages.push("An event with this title and start time already exists.");
   }
 
-  const sourceKey = sourceUrlKey(sourceUrl);
+  // Same page at a different time is another performance, not a duplicate.
+  const sourceKey = eventSourceKey(sourceUrlKey(sourceUrl), startAt);
 
-  if (sourceKey && (existing.sourceUrls.has(sourceKey) || seenSources.has(sourceKey))) {
+  if (sourceKey && (existing.eventSourceKeys.has(sourceKey) || seenSources.has(sourceKey))) {
     duplicate = true;
-    messages.push("This source URL is already attached to a Venture listing or another CSV row.");
+    messages.push("An event with this source URL and start time already exists in Venture or this CSV.");
   }
 
   if (slug) seenSlugs.add(slug);
