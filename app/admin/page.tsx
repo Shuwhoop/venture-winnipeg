@@ -93,7 +93,7 @@ export default async function AdminHomePage() {
       </section>
 
       <p className={styles.footnote}>
-        Other tools (analytics, claims, readiness checks and more) are under <strong>Menu</strong> at the top.
+        Other tools (subscribers, claims, analytics) are under <strong>Menu</strong> at the top.
       </p>
     </main>
   );

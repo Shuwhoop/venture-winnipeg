@@ -24,9 +24,6 @@ import styles from "./results-refresh.module.css";
 import {
   trackBetaEvent
 } from "@/lib/beta/client";
-import {
-  useExperimentAssignment
-} from "@/lib/experiments/client";
 
 import {
   GENERATED_OUTING_KEY,
@@ -312,18 +309,6 @@ export default function OutingResultsPage() {
 
   const planRef =
     useRef<GeneratedOutingPlan | null>(null);
-
-  const resultsExperiment =
-    useExperimentAssignment(
-      "outing-results-presentation-v1",
-      status === "ready" &&
-        Boolean(plan)
-    );
-
-  const showSummaryFirst =
-    resultsExperiment.enabled &&
-    resultsExperiment.variant ===
-      "summary_first";
 
   const generateOuting =
     useCallback(async () => {
@@ -822,13 +807,7 @@ export default function OutingResultsPage() {
             "unknown",
           recommendationVersion:
             plan.recommendationVersion ||
-            "legacy",
-          experimentSlug:
-            resultsExperiment
-              .experimentSlug,
-          experimentVariant:
-            resultsExperiment
-              .variant
+            "legacy"
         }
       });
 
@@ -857,13 +836,7 @@ export default function OutingResultsPage() {
           plan.stops.length,
         recommendationVersion:
           plan.recommendationVersion ||
-          "legacy",
-        experimentSlug:
-          resultsExperiment
-            .experimentSlug,
-        experimentVariant:
-          resultsExperiment
-            .variant
+          "legacy"
       }
     });
 
@@ -1903,10 +1876,6 @@ export default function OutingResultsPage() {
   return (
     <main
       className={`outing-results-page outing-results-v3 ${styles.refreshRoot}`}
-      data-experiment-variant={
-        resultsExperiment.variant ||
-        "unassigned"
-      }
       data-plan-status={
         status === "ready"
           ? planStatus
@@ -2036,44 +2005,6 @@ export default function OutingResultsPage() {
       {status === "ready" &&
       plan ? (
         <>
-          {showSummaryFirst ? (
-            <section className="outing-experiment-preview">
-              <div className="outing-experiment-preview-heading">
-                <span>
-                  YOUR OUTING AT A GLANCE
-                </span>
-                <strong>
-                  Start with the plan,
-                  then explore the map
-                </strong>
-                <small>
-                  See the order and timing before opening the full route.
-                </small>
-              </div>
-
-              <ol>
-                {plan.stops
-                  .slice(0, 4)
-                  .map((stop) => (
-                    <li
-                      key={`${stop.order}-${stop.listing.id}`}
-                    >
-                      <span>
-                        {stop.startTime}
-                      </span>
-                      <strong>
-                        {stop.listing.name}
-                      </strong>
-                      <small>
-                        {stop.listing.neighbourhood ||
-                          stop.listing.category}
-                      </small>
-                    </li>
-                  ))}
-              </ol>
-            </section>
-          ) : null}
-
           <section className="outing-map-first-stage">
             <button className="outing-map-toggle" type="button" aria-expanded={showRouteMap}
               aria-controls="outing-route-map" onClick={() => setShowRouteMap(value => !value)}>

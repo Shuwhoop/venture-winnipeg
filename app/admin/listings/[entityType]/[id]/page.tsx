@@ -119,9 +119,6 @@ export default async function AdminListingEditorPage({
           <Link href={returnTo}>
             Back to previous queue
           </Link>
-          <Link href="/admin/quick-repair">
-            Quick repair
-          </Link>
           <Link href="/admin/analytics">
             Analytics
           </Link>
