@@ -166,120 +166,9 @@
   font-weight: 900;
 }
 
-.outingGrid,
 .listingGrid {
   display: grid;
   gap: 13px;
-}
-
-.outingCard {
-  overflow: hidden;
-  border: 2px solid var(--saved-ink);
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 4px 5px 0 rgba(36, 31, 32, 0.14);
-}
-
-.outingMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 16px 13px;
-  background: #f4efff;
-}
-
-.outingMeta span,
-.listingFacts span {
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.86);
-  color: #544b4d;
-  font-size: 0.61rem;
-  font-weight: 800;
-}
-
-.listingActions {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  padding: 14px 16px 16px;
-}
-
-.primaryAction,
-.secondaryAction,
-.removeAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 42px;
-  padding: 9px 12px;
-  border: 2px solid var(--saved-ink);
-  border-radius: 12px;
-  font-size: 0.69rem;
-  font-weight: 950;
-  text-decoration: none;
-}
-
-.primaryAction {
-  background: var(--saved-red);
-  color: #ffffff;
-  box-shadow: 3px 3px 0 var(--saved-yellow);
-}
-
-.secondaryAction {
-  background: #ffffff;
-  color: var(--saved-ink);
-}
-
-.removeAction {
-  min-width: 78px;
-  background: #ffffff;
-  color: var(--saved-red);
-}
-
-.primaryAction svg,
-.secondaryAction svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.listingCard {
-  display: grid;
-  grid-template-columns: 118px minmax(0, 1fr);
-  overflow: hidden;
-  border: 2px solid var(--saved-ink);
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 4px 5px 0 rgba(36, 31, 32, 0.14);
-}
-
-.listingImage {
-  position: relative;
-  min-height: 190px;
-  background-position: center;
-  background-size: cover;
-}
-
-.status {
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  max-width: calc(100% - 18px);
-  padding: 5px 7px;
-  border: 2px solid var(--saved-ink);
-  border-radius: 999px;
-  color: #ffffff;
-  font-size: 0.52rem;
-  font-weight: 950;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .purple {
@@ -296,96 +185,6 @@
 
 .amber {
   background: #b45309;
-}
-
-.removeHeart {
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 2px solid #ffffff;
-  border-radius: 999px;
-  background: rgba(36, 31, 32, 0.83);
-  color: #ffffff;
-}
-
-.removeHeart svg {
-  width: 18px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.listingContent {
-  display: flex;
-  flex-direction: column;
-  padding: 13px;
-}
-
-.listingTitleRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: start;
-}
-
-.listingTitleRow span {
-  color: var(--saved-red);
-  font-size: 0.52rem;
-  font-weight: 950;
-  letter-spacing: 0.08em;
-}
-
-.listingTitleRow h3 {
-  margin: 3px 0 0;
-  font-size: 0.98rem;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-}
-
-.listingTitleRow > strong {
-  font-size: 0.66rem;
-}
-
-.listingContent > p {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 6px 0 0;
-  color: var(--saved-muted);
-  font-size: 0.67rem;
-  line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.listingFacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 10px;
-}
-
-.listingFacts span {
-  padding: 5px 6px;
-  background: #f3f0ec;
-  font-size: 0.55rem;
-}
-
-.listingActions {
-  grid-template-columns: minmax(0, 1fr) auto;
-  margin-top: auto;
-  padding: 12px 0 0;
-}
-
-.listingActions .primaryAction,
-.listingActions .secondaryAction {
-  min-height: 38px;
-  padding: 8px 9px;
-  font-size: 0.61rem;
 }
 
 .filteredEmpty {
@@ -472,27 +271,9 @@
   .page {
     padding-inline: 13px;
   }
-
-  .listingCard {
-    grid-template-columns: 104px minmax(0, 1fr);
-  }
-
-  .listingImage {
-    min-height: 202px;
-  }
-
-  .listingActions {
-    grid-template-columns: 1fr;
-  }
-
-  .listingActions .primaryAction,
-  .listingActions .secondaryAction {
-    width: 100%;
-  }
 }
 
 @container (min-width: 700px) {
-  .outingGrid,
   .listingGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -520,41 +301,6 @@
   font-weight: 600;
 }
 
-.page .outingCard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 8px;
-  padding: 14px 12px 14px 16px;
-  border: 1.5px solid #e4dcd6;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: none;
-}
-
-.outingLink {
-  display: grid;
-  gap: 4px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.outingLink h3 {
-  margin: 0;
-  font-size: 1.02rem;
-  line-height: 1.2;
-}
-
-.page .outingMeta {
-  display: block;
-  margin: 0;
-  padding: 0;
-  background: none;
-  color: var(--saved-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
 .outingStops {
   display: -webkit-box;
   margin: 2px 0 0;
@@ -571,13 +317,294 @@
   letter-spacing: -0.02em;
 }
 
-.page .outingCard .removeAction {
-  min-width: 0;
-  min-height: 36px;
-  padding: 6px 10px;
+/* Saved page in the app theme (Dec 2026): same headings, date badges,
+   cards and pills as the Today page. Doubled class beats older rules. */
+.page.page {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.page.page .header {
+  display: grid;
+  gap: 4px;
+}
+
+.page.page .eyebrow {
+  color: var(--saved-red);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.page.page .header h1 {
+  margin: 0;
+  font-size: 2.3rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.page.page .controls {
+  margin: 0;
+  gap: 10px;
+}
+
+.page.page .search input {
+  min-height: 50px;
+  border: 1px solid #e4dcd6;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(11, 43, 80, 0.06);
+  font-weight: 600;
+}
+
+.page.page .tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--saved-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
+  background: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.page.page .tab {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid #e4dcd6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--saved-ink);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.page.page .tabActive {
+  border-color: var(--saved-ink);
+  background: var(--saved-ink);
+  color: #ffffff;
+}
+
+.page.page .section {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.page.page .sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.page.page .sectionHeading h2 {
+  margin: 0;
+  color: var(--saved-ink);
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.page.page .sectionHeading i {
+  flex: 1;
+  height: 1px;
+  background: #e8dfd8;
+}
+
+.page.page .sectionHeading > a {
+  color: var(--saved-ink);
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* Outings: dated list, like "Coming up" on Today */
+.outingList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #ece4dd;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.outingList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+
+.outingList li + li {
+  border-top: 1px solid #f1ebe5;
+}
+
+.outingRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0 12px 14px;
+  color: var(--saved-ink);
+  text-decoration: none;
+}
+
+.dateBadge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 52px;
+  border-radius: 12px;
+  background: #fff0e2;
+  line-height: 1;
+}
+
+.dateBadge small {
+  color: var(--saved-red);
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dateBadge strong {
+  font-size: 1.25rem;
+  font-weight: 850;
+}
+
+.outingText {
+  display: grid;
+  gap: 3px;
+}
+
+.outingText strong {
+  overflow: hidden;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.outingText small {
+  color: #6c6265;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.page.page .outingStops {
+  color: var(--saved-ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowHeart,
+.heartButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #fff0f0;
+  color: var(--saved-red);
+  cursor: pointer;
+}
+
+.rowHeart svg,
+.heartButton svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Places and events: photo cards, like "Worth checking out" on Today */
+.page.page .listingGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.savedCard {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #ece4dd;
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.savedCardLink {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.savedCardImage {
+  position: relative;
+  min-height: 112px;
+  background-size: cover;
+  background-position: center;
+}
+
+.heartButton {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 43, 80, 0.18);
+}
+
+.savedCardCopy {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 12px;
+}
+
+.savedCardCopy span {
+  color: var(--saved-red);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.savedCardCopy h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
+.savedCardCopy p {
+  margin: 0;
+  color: #6c6265;
+  font-size: 0.78rem;
+}
+
+.planAround {
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+  color: var(--saved-red);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@container (min-width: 700px) {
+  .page.page .listingGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.page.page .savedCardImage {
+  height: 104px;
+  min-height: 0;
 }

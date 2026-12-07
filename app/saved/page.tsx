@@ -101,32 +101,37 @@ function EmptySearchIcon() {
   );
 }
 
-function formatPlanDate(dateValue: string) {
+function planDateBadge(dateValue: string) {
   const [year, month, day] =
     dateValue.split("-").map(Number);
 
   if (!year || !month || !day) {
-    return dateValue;
+    return { month: "", day: "", weekday: dateValue };
   }
 
-  return new Intl.DateTimeFormat(
-    "en-CA",
-    {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "America/Winnipeg"
-    }
-  ).format(
-    new Date(
-      Date.UTC(
-        year,
-        month - 1,
-        day,
-        12
-      )
-    )
-  );
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-CA", { ...options, timeZone: "UTC" }).format(date);
+
+  return {
+    month: format({ month: "short" }),
+    day: String(day),
+    weekday: format({ weekday: "short" })
+  };
+}
+
+function formatStartTime(value: string) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+
+  if (!match) {
+    return value;
+  }
+
+  const hours = Number(match[1]);
+  const suffix = hours >= 12 ? "p.m." : "a.m.";
+  const twelveHour = hours % 12 === 0 ? 12 : hours % 12;
+
+  return `${twelveHour}:${match[2]} ${suffix}`;
 }
 
 function formatCost(value: number | null) {
@@ -615,6 +620,7 @@ export default function SavedPage() {
   return (
     <main className={styles.page}>
 <header className={styles.header}>
+        <span className={styles.eyebrow}>YOUR SAVES</span>
         <h1>Saved</h1>
         <p>
           {[
@@ -680,67 +686,69 @@ export default function SavedPage() {
         <>
           {filteredOutings.length > 0 ? (
             <section className={styles.section}>
-              <div className={styles.sectionHeading}>
-                <div>
-                  <h2>Outings</h2>
-                </div>
-                <Link href="/build-outing">
-                  Build another
-                </Link>
-              </div>
+              <header className={styles.sectionHeading}>
+                <h2>Outings</h2>
+                <i aria-hidden="true" />
+                <Link href="/build-outing">Build another</Link>
+              </header>
 
-              <div className={styles.outingGrid}>
-                {filteredOutings.map((outing) => (
-                  <article
-                    className={styles.outingCard}
-                    key={outing.planId}
-                  >
-                    <Link
-                      className={styles.outingLink}
-                      href={`/saved/outings/${encodeURIComponent(
-                        outing.planId
-                      )}`}
-                    >
-                      <h3>{outing.title}</h3>
-                      <p className={styles.outingMeta}>
-                        {[
-                          formatPlanDate(outing.date),
-                          outing.requestedStartTime,
-                          formatCost(outing.estimatedTotalCad)
-                        ].join(" · ")}
-                      </p>
-                      <p className={styles.outingStops}>
-                        {outing.stops
-                          .map((stop) => stop.listing.name)
-                          .join(" → ")}
-                      </p>
-                    </Link>
-                    <button
-                      className={styles.removeAction}
-                      type="button"
-                      aria-label={`Remove ${outing.title}`}
-                      onClick={() =>
-                        handleRemoveOuting(outing)
-                      }
-                    >
-                      Remove
-                    </button>
-                  </article>
-                ))}
-              </div>
+              <ul className={styles.outingList}>
+                {filteredOutings.map((outing) => {
+                  const badge = planDateBadge(outing.date);
+                  return (
+                    <li key={outing.planId}>
+                      <Link
+                        className={styles.outingRow}
+                        href={`/saved/outings/${encodeURIComponent(
+                          outing.planId
+                        )}`}
+                      >
+                        <span className={styles.dateBadge} aria-hidden="true">
+                          <small>{badge.month}</small>
+                          <strong>{badge.day}</strong>
+                        </span>
+                        <span className={styles.outingText}>
+                          <strong>{outing.title}</strong>
+                          <small>
+                            {[
+                              badge.weekday,
+                              formatStartTime(outing.requestedStartTime),
+                              `${outing.stops.length} ${outing.stops.length === 1 ? "stop" : "stops"}`,
+                              formatCost(outing.estimatedTotalCad)
+                            ].filter(Boolean).join(" · ")}
+                          </small>
+                          <small className={styles.outingStops}>
+                            {outing.stops
+                              .map((stop) => stop.listing.name)
+                              .join(" → ")}
+                          </small>
+                        </span>
+                      </Link>
+                      <button
+                        className={styles.rowHeart}
+                        type="button"
+                        aria-label={`Remove ${outing.title} from Saved`}
+                        title="Remove from Saved"
+                        onClick={() =>
+                          handleRemoveOuting(outing)
+                        }
+                      >
+                        <HeartIcon />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           ) : null}
 
           {filteredListings.length > 0 ? (
             <section className={styles.section}>
-              <div className={styles.sectionHeading}>
-                <div>
-                  <h2>Places and events</h2>
-                </div>
-                <Link href="/explore">
-                  Explore more
-                </Link>
-              </div>
+              <header className={styles.sectionHeading}>
+                <h2>Places and events</h2>
+                <i aria-hidden="true" />
+                <Link href="/explore">Explore more</Link>
+              </header>
 
               <div className={styles.listingGrid}>
                 {filteredListings.map((listing) => (
