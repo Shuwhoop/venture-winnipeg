@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 5 (calmer Saved page)
+
+**Same branch / PR #27.**
+- `/saved`: the big "Your Winnipeg collection" box with 4 count tiles is replaced by "Saved" plus one line ("2 outings · 3 places"). Search and the All/Places/Events/Outings tabs only show once there are more than 4 saves of more than one kind, and only tabs that have something.
+- Outing cards: one plain card each (title; date · time · cost; stops as "A → B → C"; a quiet Remove). The whole card opens the outing.
+- Two-column layout now depends on the app's width, not the browser's: on a laptop the app is phone-sized, so cards stay in one column.
+- Fixed a garbled "×" on the clear-search button. Unused styles removed.
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Screenshots at phone and laptop size with two sample outings.
+- **To check:** open Saved with real saves; open an outing; remove one and Undo.
+
 ## 2026-12-07 — Claude session 3, part 4 (simpler profile)
 
 **Same branch `claude/eloquent-dirac-4k6v9o`.** Goal: a profile that makes sense and isn't overwhelming.

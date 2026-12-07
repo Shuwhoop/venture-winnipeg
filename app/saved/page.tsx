@@ -101,15 +101,6 @@ function EmptySearchIcon() {
   );
 }
 
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 12h14" />
-      <path d="m14 7 5 5-5 5" />
-    </svg>
-  );
-}
-
 function formatPlanDate(dateValue: string) {
   const [year, month, day] =
     dateValue.split("-").map(Number);
@@ -605,45 +596,36 @@ export default function SavedPage() {
     filteredListings.length > 0 ||
     filteredOutings.length > 0;
 
+  const typesSaved = [
+    counts.places > 0,
+    counts.events > 0,
+    counts.outings > 0
+  ].filter(Boolean).length;
+
+  // Search and tabs only help once there is something to sort through.
+  const showControls =
+    counts.total > 4 && typesSaved > 1;
+
+  const visibleViewOptions = viewOptions.filter(
+    (option) =>
+      option.value === "all" ||
+      counts[option.value] > 0
+  );
+
   return (
     <main className={styles.page}>
-<header className={styles.hero}>
-        <div className={styles.heroTop}>
-          <div>
-            <span className={styles.eyebrow}>
-              YOUR WINNIPEG COLLECTION
-            </span>
-            <h1>Saved</h1>
-            <p>
-              Keep the places and plans worth coming back to.
-            </p>
-          </div>
-
-          <div className={styles.heroHeart}>
-            <HeartIcon />
-          </div>
-        </div>
-
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <strong>{counts.total}</strong>
-            <span>Total</span>
-          </div>
-          <div className={styles.stat}>
-            <strong>{counts.places}</strong>
-            <span>Places</span>
-          </div>
-          <div className={styles.stat}>
-            <strong>{counts.events}</strong>
-            <span>Events</span>
-          </div>
-          <div className={styles.stat}>
-            <strong>{counts.outings}</strong>
-            <span>Outings</span>
-          </div>
-        </div>
+<header className={styles.header}>
+        <h1>Saved</h1>
+        <p>
+          {[
+            counts.outings > 0 ? `${counts.outings} ${counts.outings === 1 ? "outing" : "outings"}` : "",
+            counts.places > 0 ? `${counts.places} ${counts.places === 1 ? "place" : "places"}` : "",
+            counts.events > 0 ? `${counts.events} ${counts.events === 1 ? "event" : "events"}` : ""
+          ].filter(Boolean).join(" · ")}
+        </p>
       </header>
 
+      {showControls ? (
       <section
         className={styles.controls}
         aria-label="Filter saved items"
@@ -653,7 +635,7 @@ export default function SavedPage() {
           <input
             type="search"
             value={search}
-            placeholder="Search your saved collection"
+            placeholder="Search your saves"
             aria-label="Search saved places and outings"
             onChange={(event) =>
               setSearch(event.target.value)
@@ -667,13 +649,13 @@ export default function SavedPage() {
               aria-label="Clear saved search"
               onClick={() => setSearch("")}
             >
-              Ãƒâ€”
+              ×
             </button>
           ) : null}
         </div>
 
         <div className={styles.tabs}>
-          {viewOptions.map((option) => (
+          {visibleViewOptions.map((option) => (
             <button
               className={`${styles.tab} ${
                 view === option.value
@@ -692,6 +674,7 @@ export default function SavedPage() {
           ))}
         </div>
       </section>
+      ) : null}
 
       {hasFilteredResults ? (
         <>
@@ -699,15 +682,7 @@ export default function SavedPage() {
             <section className={styles.section}>
               <div className={styles.sectionHeading}>
                 <div>
-                  <span className={styles.eyebrow}>
-                    COMPLETE PLANS
-                  </span>
-                  <h2>
-                    {filteredOutings.length}{" "}
-                    {filteredOutings.length === 1
-                      ? "outing"
-                      : "outings"}
-                  </h2>
+                  <h2>Outings</h2>
                 </div>
                 <Link href="/build-outing">
                   Build another
@@ -720,77 +695,36 @@ export default function SavedPage() {
                     className={styles.outingCard}
                     key={outing.planId}
                   >
-                    <div className={styles.outingTop}>
-                      <div>
-                        <span className={styles.eyebrow}>
-                          SAVED OUTING
-                        </span>
-                        <h3>{outing.title}</h3>
-                      </div>
-                      <span className={styles.stopBadge}>
-                        {outing.stops.length}{" "}
-                        {outing.stops.length === 1
-                          ? "stop"
-                          : "stops"}
-                      </span>
-                    </div>
-
-                    <div className={styles.outingMeta}>
-                      <span>
-                        {formatPlanDate(outing.date)}
-                      </span>
-                      <span>
-                        {outing.requestedStartTime}
-                      </span>
-                      <span>
-                        {outing.transportation}
-                      </span>
-                      <span>
-                        {formatCost(
-                          outing.estimatedTotalCad
-                        )}
-                      </span>
-                    </div>
-
-                    <div className={styles.routePreview}>
-                      {outing.stops
-                        .slice(0, 3)
-                        .map((stop) => (
-                          <div
-                            className={styles.routeStop}
-                            key={`${stop.listing.type}-${stop.listing.id}-${stop.order}`}
-                          >
-                            <b>{stop.order}</b>
-                            <span>
-                              <small>{stop.startTime}</small>
-                              <strong>
-                                {stop.listing.name}
-                              </strong>
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-
-                    <div className={styles.cardActions}>
-                      <Link
-                        className={styles.primaryAction}
-                        href={`/saved/outings/${encodeURIComponent(
-                          outing.planId
-                        )}`}
-                      >
-                        Open outing
-                        <ArrowIcon />
-                      </Link>
-                      <button
-                        className={styles.removeAction}
-                        type="button"
-                        onClick={() =>
-                          handleRemoveOuting(outing)
-                        }
-                      >
-                        Remove
-                      </button>
-                    </div>
+                    <Link
+                      className={styles.outingLink}
+                      href={`/saved/outings/${encodeURIComponent(
+                        outing.planId
+                      )}`}
+                    >
+                      <h3>{outing.title}</h3>
+                      <p className={styles.outingMeta}>
+                        {[
+                          formatPlanDate(outing.date),
+                          outing.requestedStartTime,
+                          formatCost(outing.estimatedTotalCad)
+                        ].join(" · ")}
+                      </p>
+                      <p className={styles.outingStops}>
+                        {outing.stops
+                          .map((stop) => stop.listing.name)
+                          .join(" → ")}
+                      </p>
+                    </Link>
+                    <button
+                      className={styles.removeAction}
+                      type="button"
+                      aria-label={`Remove ${outing.title}`}
+                      onClick={() =>
+                        handleRemoveOuting(outing)
+                      }
+                    >
+                      Remove
+                    </button>
                   </article>
                 ))}
               </div>
@@ -801,15 +735,7 @@ export default function SavedPage() {
             <section className={styles.section}>
               <div className={styles.sectionHeading}>
                 <div>
-                  <span className={styles.eyebrow}>
-                    INDIVIDUAL PICKS
-                  </span>
-                  <h2>
-                    {filteredListings.length}{" "}
-                    {filteredListings.length === 1
-                      ? "listing"
-                      : "listings"}
-                  </h2>
+                  <h2>Places and events</h2>
                 </div>
                 <Link href="/explore">
                   Explore more
