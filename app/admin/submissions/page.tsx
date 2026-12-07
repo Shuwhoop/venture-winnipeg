@@ -5,12 +5,6 @@ import {
 } from "@/lib/supabase/admin";
 
 import {
-  publishRestaurant,
-  rejectRestaurant,
-  saveRestaurantDraft
-} from "../restaurants/actions";
-
-import {
   completeLinkedSubmission,
   openSubmissionInEditor,
   publishEventSubmission,
@@ -53,31 +47,6 @@ type SubmissionRow = {
   approved_entity_type: "place" | "event" | null;
   approved_entity_id: string | null;
   created_at: string;
-};
-
-
-type ImportedRestaurant = {
-  id: string;
-  name: string;
-  address_line1: string;
-  neighbourhood: string | null;
-  primary_category: string;
-  place_type: string;
-  official_website: string | null;
-  official_phone: string | null;
-  short_description: string;
-};
-
-
-type ImportedEvent = {
-  id: string;
-  title: string;
-  primary_category: string;
-  start_at: string;
-  status: string;
-  verification_status: string;
-  organizer_name: string;
-  venue_id: string | null;
 };
 
 
@@ -256,13 +225,11 @@ function formattedDate(
 
 
 export default async function ModerationPage() {
-const supabase =
+  const supabase =
     getSupabaseAdminClient();
 
   const [
     submissionsResult,
-    importsResult,
-    importedEventsResult,
     venuesResult
   ] =
     await Promise.all([
@@ -312,65 +279,6 @@ const supabase =
           `
             id,
             name,
-            address_line1,
-            neighbourhood,
-            primary_category,
-            place_type,
-            official_website,
-            official_phone,
-            short_description
-          `
-        )
-        .eq(
-          "import_source",
-          "overture_maps"
-        )
-        .eq(
-          "review_status",
-          "needs_review"
-        )
-        .order(
-          "name",
-          {
-            ascending:
-              true
-          }
-        )
-        .limit(500),
-
-      supabase
-        .from("events")
-        .select(
-          `
-            id,
-            title,
-            primary_category,
-            start_at,
-            status,
-            verification_status,
-            organizer_name,
-            venue_id
-          `
-        )
-        .eq(
-          "status",
-          "draft"
-        )
-        .order(
-          "start_at",
-          {
-            ascending:
-              true
-          }
-        )
-        .limit(500),
-
-      supabase
-        .from("places")
-        .select(
-          `
-            id,
-            name,
             address_line1
           `
         )
@@ -400,22 +308,6 @@ const supabase =
   }
 
   if (
-    importsResult.error
-  ) {
-    throw new Error(
-      `Could not load imported restaurants: ${importsResult.error.message}`
-    );
-  }
-
-  if (
-    importedEventsResult.error
-  ) {
-    throw new Error(
-      `Could not load imported events: ${importedEventsResult.error.message}`
-    );
-  }
-
-  if (
     venuesResult.error
   ) {
     throw new Error(
@@ -429,58 +321,11 @@ const supabase =
       []
     ) as SubmissionRow[];
 
-  const imports =
-    (
-      importsResult.data ??
-      []
-    ) as ImportedRestaurant[];
-
-  const importedEvents =
-    (
-      importedEventsResult.data ??
-      []
-    ) as ImportedEvent[];
-
   const venues =
     (
       venuesResult.data ??
       []
     ) as VenueOption[];
-
-  const linkedEventIds =
-    new Set(
-      submissions
-        .map(
-          (submission) =>
-            submission.linked_entity_type === "event"
-              ? submission.linked_entity_id
-              : submission.approved_entity_type === "event"
-                ? submission.approved_entity_id
-                : null
-        )
-        .filter(
-          (id): id is string =>
-            Boolean(id)
-        )
-    );
-
-  const standaloneImportedEvents =
-    importedEvents.filter(
-      (event) =>
-        !linkedEventIds.has(
-          event.id
-        )
-    );
-
-  const venueById =
-    new Map(
-      venues.map(
-        (venue) => [
-          venue.id,
-          venue
-        ]
-      )
-    );
 
   const restaurantSubmissions =
     submissions.filter(
@@ -496,669 +341,92 @@ const supabase =
         "event"
     );
 
-  return (
-    <main
-      className={
-        styles.page
-      }
-    >
-      <header
-        className={
-          styles.hero
-        }
-      >
-        <div>
-          <span>
-            SECURE ADMIN TOOL
-          </span>
+  const sections = [
+    {
+      id: "restaurant-submissions",
+      title: "Places",
+      hint: "Confirm the map pin before publishing.",
+      empty: "No place submissions are waiting.",
+      items: restaurantSubmissions
+    },
+    {
+      id: "event-submissions",
+      title: "Events",
+      hint: "Link an existing place, or give coordinates for a new venue.",
+      empty: "No event submissions are waiting.",
+      items: eventSubmissions
+    }
+  ];
 
-          <h1>
-            Venture moderation hub
-          </h1>
+  return (
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <div>
+          <h1>Submissions</h1>
 
           <p>
-            Review, correct, and publish
-            community submissions beside
-            the Overture restaurant queue.
+            Places and events sent in by
+            the public. Imported places
+            and draft events are in{" "}
+            <Link href="/admin/data-health?status=draft">
+              Listings (Draft)
+            </Link>
+            .
           </p>
         </div>
 
-        <div
-          className={
-            styles.counter
-          }
-        >
+        <div className={styles.counter}>
           <strong>
-            {
-              submissions.length +
-              imports.length +
-              standaloneImportedEvents.length
-            }
+            {submissions.length}
           </strong>
 
-          <small>
-            waiting
-          </small>
+          <small>waiting</small>
         </div>
       </header>
 
-      <ModerationQueueTools
-        totalCount={
-          submissions.length +
-          imports.length +
-          standaloneImportedEvents.length
-        }
-      />
-
-      <nav
-        className={
-          styles.nav
-        }
-      >
-        <a href="#restaurant-submissions">
-          Restaurants
-          <strong>
-            {
-              restaurantSubmissions.length
-            }
-          </strong>
-        </a>
-
-        <a href="#event-submissions">
-          Events
-          <strong>
-            {
-              eventSubmissions.length
-            }
-          </strong>
-        </a>
-
-        <a href="#imported-restaurants">
-          Place imports
-          <strong>
-            {
-              imports.length
-            }
-          </strong>
-        </a>
-
-        <a href="#imported-events">
-          Event drafts
-          <strong>
-            {
-              standaloneImportedEvents.length
-            }
-          </strong>
-        </a>
-      </nav>
-
-      <section
-        className={
-          styles.notice
-        }
-      >
-        <strong>
-          Review before publishing
-        </strong>
-
-        <p>
-          Publishing records the source,
-          creates an audit entry, and
-          keeps uncertain details marked
-          as unverified rather than
-          dressing guesses in a tiny
-          factual moustache.
-        </p>
-      </section>
-
-      <section
-        className={
-          styles.section
-        }
-        id="restaurant-submissions"
-      >
-        <header
-          className={
-            styles.sectionHeading
+      {submissions.length > 0 ? (
+        <ModerationQueueTools
+          totalCount={
+            submissions.length
           }
+        />
+      ) : null}
+
+      {sections.map((section) => (
+        <section
+          className={styles.section}
+          id={section.id}
+          key={section.id}
         >
-          <span>
-            PUBLIC SUBMISSIONS
-          </span>
+          <header className={styles.sectionHeading}>
+            <h2>
+              {section.title} (
+              {section.items.length})
+            </h2>
 
-          <h2>
-            Restaurants
-          </h2>
+            <p>{section.hint}</p>
+          </header>
 
-          <p>
-            Confirm the map coordinates
-            before publishing.
-          </p>
-        </header>
-
-        {restaurantSubmissions.length ===
-        0 ? (
-          <p
-            className={
-              styles.empty
-            }
-          >
-            No restaurant submissions
-            are waiting.
-          </p>
-        ) : (
-          <div
-            className={
-              styles.list
-            }
-          >
-            {
-              restaurantSubmissions.map(
+          {section.items.length === 0 ? (
+            <p className={styles.empty}>
+              {section.empty}
+            </p>
+          ) : (
+            <div className={styles.list}>
+              {section.items.map(
                 (submission) => (
                   <SubmissionCard
-                    key={
-                      submission.id
-                    }
-                    submission={
-                      submission
-                    }
-                    venues={
-                      venues
-                    }
-                    returnTo="/admin/submissions#restaurant-submissions"
+                    key={submission.id}
+                    submission={submission}
+                    venues={venues}
+                    returnTo={`/admin/submissions#${section.id}`}
                   />
                 )
-              )
-            }
-          </div>
-        )}
-      </section>
-
-      <section
-        className={
-          styles.section
-        }
-        id="event-submissions"
-      >
-        <header
-          className={
-            styles.sectionHeading
-          }
-        >
-          <span>
-            PUBLIC SUBMISSIONS
-          </span>
-
-          <h2>
-            Events
-          </h2>
-
-          <p>
-            Link an existing place or
-            provide coordinates for a
-            new venue.
-          </p>
-        </header>
-
-        {eventSubmissions.length ===
-        0 ? (
-          <p
-            className={
-              styles.empty
-            }
-          >
-            No event submissions are
-            waiting.
-          </p>
-        ) : (
-          <div
-            className={
-              styles.list
-            }
-          >
-            {
-              eventSubmissions.map(
-                (submission) => (
-                  <SubmissionCard
-                    key={
-                      submission.id
-                    }
-                    submission={
-                      submission
-                    }
-                    venues={
-                      venues
-                    }
-                    returnTo="/admin/submissions#event-submissions"
-                  />
-                )
-              )
-            }
-          </div>
-        )}
-      </section>
-
-      <section
-        className={
-          styles.section
-        }
-        id="imported-restaurants"
-      >
-        <header
-          className={
-            styles.sectionHeading
-          }
-        >
-          <span>
-            AUTOMATED IMPORTS
-          </span>
-
-          <h2>
-            Overture restaurants
-          </h2>
-        </header>
-
-        {imports.length ===
-        0 ? (
-          <p
-            className={
-              styles.empty
-            }
-          >
-            No imported restaurants are
-            waiting.
-          </p>
-        ) : (
-          <div
-            className={
-              styles.list
-            }
-          >
-            {
-              imports.map(
-                (restaurant) => (
-                  <details
-                    className={
-                      styles.card
-                    }
-                    data-kind="restaurant"
-                    data-moderation-card="true"
-                    data-search={`${restaurant.name} ${restaurant.address_line1} ${restaurant.neighbourhood ?? ""} ${restaurant.primary_category} ${restaurant.place_type}`.toLowerCase()}
-                    data-source="import"
-                    data-status="draft"
-                    key={
-                      restaurant.id
-                    }
-                  >
-                    <summary
-                      className={
-                        styles.cardSummary
-                      }
-                    >
-                      <div>
-                        <span>
-                          OVERTURE IMPORT
-                        </span>
-
-                        <h3>
-                          {
-                            restaurant.name
-                          }
-                        </h3>
-
-                        <p>
-                          {
-                            restaurant.address_line1
-                          }
-                        </p>
-                      </div>
-                      <span className={styles.expandHint}>
-                        Expand
-                      </span>
-                    </summary>
-
-                    <form
-                      className={
-                        styles.form
-                      }
-                    >
-                      <input
-                        name="id"
-                        type="hidden"
-                        value={
-                          restaurant.id
-                        }
-                      />
-
-                      <div className={styles.quickActionBar}>
-                        <Link
-                          className={styles.edit}
-                          href={`/admin/listings/place/${restaurant.id}?returnTo=${encodeURIComponent("/admin/submissions#imported-restaurants")}`}
-                        >
-                          Edit full listing
-                        </Link>
-
-                        <span>
-                          Best for hours, sources, menus, parking, transit, and publishing checks.
-                        </span>
-                      </div>
-
-                      <details className={styles.inlineEditor}>
-                        <summary>
-                          Show quick-edit fields
-                        </summary>
-
-                      <div
-                        className={
-                          styles.grid
-                        }
-                      >
-                        <Field
-                          label="Business name"
-                          name="name"
-                          value={
-                            restaurant.name
-                          }
-                          required
-                        />
-
-                        <Field
-                          label="Address"
-                          name="address_line1"
-                          value={
-                            restaurant.address_line1
-                          }
-                          required
-                        />
-
-                        <Field
-                          label="Neighbourhood"
-                          name="neighbourhood"
-                          value={
-                            restaurant.neighbourhood ??
-                            ""
-                          }
-                        />
-
-                        <Field
-                          label="Category"
-                          name="primary_category"
-                          value={
-                            restaurant.primary_category
-                          }
-                          required
-                        />
-
-                        <label>
-                          <span>
-                            Venture type
-                          </span>
-
-                          <select
-                            defaultValue={
-                              restaurant.place_type
-                            }
-                            name="place_type"
-                          >
-                            {
-                              placeTypeOptions.map(
-                                ([
-                                  value,
-                                  label
-                                ]) => (
-                                  <option
-                                    key={
-                                      value
-                                    }
-                                    value={
-                                      value
-                                    }
-                                  >
-                                    {
-                                      label
-                                    }
-                                  </option>
-                                )
-                              )
-                            }
-                          </select>
-                        </label>
-
-                        <Field
-                          label="Phone"
-                          name="official_phone"
-                          value={
-                            restaurant.official_phone ??
-                            ""
-                          }
-                        />
-
-                        <Field
-                          label="Website"
-                          name="official_website"
-                          type="url"
-                          value={
-                            restaurant.official_website ??
-                            ""
-                          }
-                          wide
-                        />
-
-                        <label
-                          className={
-                            styles.wide
-                          }
-                        >
-                          <span>
-                            Description
-                          </span>
-
-                          <textarea
-                            defaultValue={
-                              restaurant.short_description
-                            }
-                            name="short_description"
-                            required
-                            rows={
-                              4
-                            }
-                          />
-                        </label>
-                      </div>
-                      </details>
-
-                      <div
-                        className={
-                          styles.actions
-                        }
-                      >
-                        <button
-                          className={
-                            styles.save
-                          }
-                          formAction={
-                            saveRestaurantDraft
-                          }
-                        >
-                          Save draft
-                        </button>
-
-                        <button
-                          className={
-                            styles.approve
-                          }
-                          formAction={
-                            publishRestaurant
-                          }
-                        >
-                          Publish basic listing
-                        </button>
-
-                        <button
-                          className={
-                            styles.reject
-                          }
-                          formAction={
-                            rejectRestaurant
-                          }
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </form>
-                  </details>
-                )
-              )
-            }
-          </div>
-        )}
-      </section>
-
-      <section
-        className={
-          styles.section
-        }
-        id="imported-events"
-      >
-        <header
-          className={
-            styles.sectionHeading
-          }
-        >
-          <span>
-            INVENTORY DRAFTS
-          </span>
-
-          <h2>
-            Events
-          </h2>
-
-          <p>
-            Search and expand an event,
-            then open the full editor for
-            schedules, tickets, sources,
-            parking, and transit details.
-          </p>
-        </header>
-
-        {standaloneImportedEvents.length ===
-        0 ? (
-          <p
-            className={
-              styles.empty
-            }
-          >
-            No event drafts are waiting.
-          </p>
-        ) : (
-          <div
-            className={
-              styles.list
-            }
-          >
-            {
-              standaloneImportedEvents.map(
-                (event) => {
-                  const venue =
-                    event.venue_id
-                      ? venueById.get(
-                          event.venue_id
-                        )
-                      : null;
-
-                  return (
-                    <details
-                      className={
-                        styles.card
-                      }
-                      data-kind="event"
-                      data-moderation-card="true"
-                      data-search={`${event.title} ${event.primary_category} ${event.organizer_name} ${venue?.name ?? ""} ${venue?.address_line1 ?? ""}`.toLowerCase()}
-                      data-source="import"
-                      data-status="draft"
-                      key={
-                        event.id
-                      }
-                    >
-                      <summary
-                        className={
-                          styles.cardSummary
-                        }
-                      >
-                        <div>
-                          <span>
-                            EVENT DRAFT
-                          </span>
-
-                          <h3>
-                            {event.title}
-                          </h3>
-
-                          <p>
-                            {event.primary_category}
-                            {venue
-                              ? ` · ${venue.name}`
-                              : ""}
-                          </p>
-                        </div>
-
-                        <div className={styles.summaryMeta}>
-                          <strong>
-                            {formattedDate(
-                              event.start_at
-                            )}
-                          </strong>
-
-                          <small>
-                            {event.organizer_name}
-                          </small>
-                        </div>
-
-                        <span className={styles.expandHint}>
-                          Expand
-                        </span>
-                      </summary>
-
-                      <div className={styles.compactBody}>
-                        <div className={styles.quickFacts}>
-                          <div>
-                            <span>Category</span>
-                            <strong>{event.primary_category}</strong>
-                          </div>
-
-                          <div>
-                            <span>Venue</span>
-                            <strong>{venue?.name ?? "No venue linked"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Status</span>
-                            <strong>{event.status}</strong>
-                          </div>
-
-                          <div>
-                            <span>Verification</span>
-                            <strong>{event.verification_status}</strong>
-                          </div>
-                        </div>
-
-                        <div className={styles.actions}>
-                          <Link
-                            className={styles.edit}
-                            href={`/admin/listings/event/${event.id}?returnTo=${encodeURIComponent("/admin/submissions#imported-events")}`}
-                          >
-                            Edit full listing
-                          </Link>
-                        </div>
-                      </div>
-                    </details>
-                  );
-                }
-              )
-            }
-          </div>
-        )}
-      </section>
+              )}
+            </div>
+          )}
+        </section>
+      ))}
     </main>
   );
 }
@@ -1218,7 +486,6 @@ function SubmissionCard({
       }
       data-moderation-card="true"
       data-search={`${title} ${textValue(payload, "addressLine1")} ${textValue(payload, "venueName")} ${textValue(payload, "venueAddress")} ${textValue(payload, "organizerName")} ${textValue(payload, "neighbourhood")} ${textValue(payload, "category")} ${submission.submitter_name} ${submission.submitter_email}`.toLowerCase()}
-      data-source="public"
       data-status={
         submission.status
       }
