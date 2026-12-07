@@ -3,6 +3,10 @@
 import Link from "next/link";
 
 import {
+  LineIcon
+} from "@/components/line-icon";
+
+import {
   SaveButton
 } from "@/components/save-button";
 
@@ -113,8 +117,23 @@ export function ListingCard({
         <p>{listing.subtitle}</p>
 
         <div className="listing-meta">
-          <span>{listing.timeOrHours}</span>
-          <span>{listing.distance}</span>
+          {listing.timeOrHours ? (
+            <span>
+              <LineIcon
+                name={listing.type === "event" ? "calendar" : "clock"}
+                className="listing-meta-icon"
+              />
+              {listing.timeOrHours}
+            </span>
+          ) : (
+            <span />
+          )}
+          {listing.distance ? (
+            <span>
+              <LineIcon name="walk" className="listing-meta-icon" />
+              {listing.distance}
+            </span>
+          ) : null}
         </div>
 
         <div className="listing-footer">
