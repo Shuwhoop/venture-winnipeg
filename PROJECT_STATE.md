@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3 (simpler admin home + menu)
+
+**Branch `refactor/simple-admin-home` (not committed yet):** first of three admin clean-ups Prince asked for (home + top menu now; Listings and Add to Venture pages next).
+- Admin home: big intro block, the 4 hero buttons, section headings and the "More tools" cards are gone. Now: "Admin" title, 4 count tiles that link to their pages (red when there's something to do), one list of 6 jobs, and a note that other tools are under Menu. Content is capped at 880px wide so it reads well on desktop.
+- The claims-migration warning was removed from home; the claims page still shows its own.
+- Top menu: quick links (Add, Listings, Submissions, Reports, Newsletter) now also show on phones as a sideways-scrolling row (they were hidden before). "All tools" is now "Menu": Everyday + Other tools + View public site; it floats over the page instead of pushing it down. Analytics sub-pages dropped from the menu (the Analytics page links to them). No page deleted.
+- Checks in the cloud sandbox (Node 22, dummy env): lint 40 warnings / 0 errors, typecheck, 57/57 tests, build pass. Layout checked with screenshots of a static copy of the markup at 390px and 1280px (the real page needs login + database).
+- **To check on Prince's machine:** open `/admin` on phone and laptop; open Menu; confirm counts look right.
+
 ## 2026-12-04 — Claude session 2 (events + repeat-date fix)
 
 **Events file (not in git):** `venture-events-2026-12-18-to-30.csv`, 16 events checked against official pages: Royal Winnipeg Ballet *Nutcracker* (12 shows, Dec 18–27, Centennial Concert Hall, from $45; each show has its own buy.rwb.org link), Jets home games Dec 19, 20, 28 (Canada Life Centre, from the NHL schedule feed), Trooper Dec 30 (Burton Cummings Theatre). All 16 rows passed the importer's checks with these three venues present. If a venue isn't a Venture place yet, add it first. *Anne of Green Gables* (Royal MTC, to Dec 20) left out: show times only load in the ticket site.

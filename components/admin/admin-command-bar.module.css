@@ -13,6 +13,8 @@
 
 .topRow {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -48,9 +50,17 @@
 }
 
 .quickLinks {
-  display: none;
+  display: flex;
+  order: 3;
+  flex: 1 0 100%;
   align-items: center;
   gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.quickLinks::-webkit-scrollbar {
+  display: none;
 }
 
 .quickLinks a,
@@ -61,8 +71,8 @@
   background: #fff;
   color: #271e30;
   text-decoration: none;
-  font-size: 0.76rem;
-  font-weight: 900;
+  font-size: 0.85rem;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -90,6 +100,11 @@
 }
 
 .menu {
+  position: absolute;
+  right: 0;
+  width: min(620px, calc(100vw - 24px));
+  max-height: 75vh;
+  overflow-y: auto;
   display: grid;
   gap: 14px;
   margin-top: 10px;
@@ -130,8 +145,8 @@
   color: #231a2a;
   text-decoration: none;
   background: #fbf8ff;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: 0.88rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -140,18 +155,14 @@
     padding-inline: 18px;
   }
 
+  .topRow {
+    flex-wrap: nowrap;
+  }
+
   .quickLinks {
-    display: flex;
-  }
-
-  .details {
+    order: 0;
+    flex: 0 1 auto;
     margin-left: auto;
-  }
-
-  .menu {
-    position: absolute;
-    right: 0;
-    width: min(620px, calc(100vw - 40px));
   }
 
   .links {
