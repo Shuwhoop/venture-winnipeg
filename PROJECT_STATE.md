@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 4 (simpler profile)
+
+**Same branch `claude/eloquent-dirac-4k6v9o`.** Goal: a profile that makes sense and isn't overwhelming.
+- Checked what each setting does. Username, bio, home neighbourhood, the "Venture Pass" card and the % bar were used nowhere. The 4 notification switches (weekend digest, event/outing reminders, product updates) saved but nothing sends them. Group size was unused.
+- `/profile` is now: photo, name, email; a "Tell Venture what you like" banner (only until set); then 4 rows: My saves, My preferences, Name & photo, Account.
+- **My preferences:** "What you like" (interests, kinds of outings) open; "Budget & area" (budget, favourite neighbourhoods, alcohol-free) and "For group outings" (cuisine, diet, accessibility, transport, free/nightlife/outdoors/date; only used by group plans) collapsed.
+- **Name & photo:** just those two. **Account:** email, newsletter, your data & sign-out, delete. Notification switches hidden. **Setup:** 3 steps (name; interests; budget + alcohol-free + newsletter); fixed garbled characters in its header.
+- Guest view uses the same words ("My preferences", "Sign in to keep them everywhere").
+- **No database or API changes:** hidden fields keep their stored values and are sent back unchanged.
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Screenshots at phone size with a faked signed-in profile (guest view real).
+- **To check on Prince's machine / preview:** signed in: open Profile, save preferences, change name, upload a photo, newsletter join, run setup from a new account.
+
 ## 2026-12-07 — Claude session 3, part 3 (smaller Submissions page)
 
 **Branch `claude/eloquent-dirac-4k6v9o`** (local name `refactor/shrink-submissions`) (chore/remove-unused-admin-tools is merged as PR #25).
