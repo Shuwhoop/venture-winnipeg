@@ -295,8 +295,7 @@ export function DiscoveryFilterSheet({
                         ["food", "Food"],
                         ["activities", "Activities"],
                         ["nightlife", "Nightlife"],
-                        ["attractions", "Attractions"],
-                        ["verified", "Verified"]
+                        ["attractions", "Attractions"]
                       ] as const
                     ).map(
                       ([value, label]) => (

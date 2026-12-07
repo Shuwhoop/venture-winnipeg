@@ -1,4 +1,4 @@
-﻿.page {
+.page {
   display: grid;
   gap: 16px;
   width: 100%;
@@ -381,26 +381,6 @@
   inset: 0;
 }
 
-.mapTip {
-  position: absolute;
-  z-index: 7;
-  right: 11px;
-  bottom: 11px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: calc(100% - 22px);
-  padding: 9px 11px;
-  border: 1.5px solid #0b2b50;
-  border-radius: 999px;
-  background: rgba(255, 250, 242, 0.95);
-  color: #4f4647;
-  font-size: 0.67rem;
-  font-weight: 800;
-  box-shadow: 2px 2px 0 rgba(244, 162, 97, 0.85);
-  pointer-events: none;
-}
-
 .mapLegend {
   position: absolute;
   z-index: 5;
@@ -574,138 +554,6 @@
   display: none;
 }
 
-.mapResultCard {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  flex: 0 0 min(82vw, 325px);
-  min-width: 0;
-  padding: 13px;
-  overflow: hidden;
-  border: 2px solid #0b2b50;
-  border-radius: 19px;
-  background: #ffffff;
-  box-shadow: 3px 3px 0 rgba(36, 31, 32, 0.13);
-  scroll-snap-align: center;
-  transition:
-    transform 150ms ease,
-    background 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.mapResultCardSelected {
-  background: linear-gradient(135deg, #fff8cf, #ffffff);
-  box-shadow: 4px 4px 0 #dc2f3b;
-  transform: translateY(-1px);
-}
-
-.mapResultFocus {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.mapResultIcon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1.5px solid #0b2b50;
-  border-radius: 15px;
-  background: #fff0b3;
-  font-size: 1.32rem;
-}
-
-.mapResultCopy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.mapResultType {
-  overflow: hidden;
-  color: #dc2f3b;
-  font-size: 0.55rem;
-  font-weight: 950;
-  letter-spacing: 0.08em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mapResultCopy h3 {
-  margin: 0;
-  overflow: hidden;
-  color: #0b2b50;
-  font-size: 0.95rem;
-  line-height: 1.12;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mapResultCopy p {
-  margin: 0;
-  overflow: hidden;
-  color: #756a6b;
-  font-size: 0.68rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mapResultMeta {
-  display: flex;
-  gap: 8px;
-  min-width: 0;
-  color: #574e4f;
-  font-size: 0.64rem;
-  font-weight: 750;
-}
-
-.mapResultMeta span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mapResultActions {
-  position: relative;
-  z-index: 3;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 9px;
-  border-top: 1px solid #e9e0da;
-}
-
-.mapResultActions :global(.save-button) {
-  position: static;
-  min-width: 42px;
-  min-height: 42px;
-}
-
-.mapResultActions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 9px 12px;
-  border: 1.5px solid #0b2b50;
-  border-radius: 12px;
-  background: #0b2b50;
-  color: #ffffff;
-  font-size: 0.68rem;
-  font-weight: 900;
-  text-decoration: none;
-}
-
 .listResults {
   margin: 0;
   padding: 0;
@@ -795,7 +643,6 @@
 @media (hover: hover) {
   .filterChip:hover,
   .searchForm button:hover,
-  .mapResultActions a:hover,
   .fitMapButton:hover {
     transform: translateY(-1px);
   }
@@ -849,16 +696,6 @@
   .mapShell {
     height: 54svh;
     min-height: 340px;
-  }
-
-  .mapTip {
-    left: 11px;
-    right: auto;
-    bottom: 51px;
-  }
-
-  .mapResultCard {
-    flex-basis: min(86vw, 305px);
   }
 }
 
@@ -1635,141 +1472,8 @@
   cursor: pointer;
 }
 
-.mapTip {
-  right: 11px;
-  bottom: 11px;
-  background: rgba(255, 250, 242, 0.96);
-  box-shadow: 2px 2px 0 #dc2f3b;
-}
-
 .mapResultRail {
   scroll-padding-inline: 14px;
-}
-
-.mapResultCard {
-  grid-template-columns: 50px minmax(0, 1fr);
-  flex-basis: min(89vw, 360px);
-  padding: 13px;
-  background: #fffaf5;
-  box-shadow: 4px 4px 0 rgba(36, 31, 32, 0.14);
-}
-
-.mapResultCardSelected {
-  background:
-    linear-gradient(
-      135deg,
-      #fff4bf,
-      #fffaf5 64%
-    );
-  box-shadow: 5px 5px 0 #dc2f3b;
-}
-
-.mapResultNumber {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 2px solid #0b2b50;
-  border-radius: 15px;
-  font-size: 1rem;
-  font-weight: 950;
-  box-shadow: 2px 2px 0 rgba(36, 31, 32, 0.18);
-}
-
-.mapResultNumberPlace {
-  background: #ffd6b3;
-  color: #0b2b50;
-}
-
-.mapResultNumberEvent {
-  background: #dc2f3b;
-  color: #ffffff;
-}
-
-.mapResultProximity {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 3px;
-}
-
-.mapResultProximity span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 25px;
-  padding: 4px 7px;
-  border: 1px solid #d5c8c0;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #4f4647;
-  font-size: 0.58rem;
-  font-weight: 850;
-}
-
-.mapResultUtilityActions {
-  position: relative;
-  z-index: 4;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 7px;
-  padding-top: 10px;
-  border-top: 1px solid #e5d8cf;
-}
-
-.mapResultUtilityActions :global(.save-button) {
-  position: static;
-  width: 42px;
-  min-width: 42px;
-  height: 42px;
-  min-height: 42px;
-  border: 1.5px solid #0b2b50;
-  border-radius: 12px;
-  background: #ffd6b3;
-  color: #0b2b50;
-  box-shadow: 2px 2px 0 rgba(208, 16, 19, 0.75);
-}
-
-.mapResultUtilityActions > :last-child {
-  min-width: 0;
-}
-
-.mapResultPrimaryActions {
-  position: relative;
-  z-index: 4;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 0.78fr 1.22fr;
-  gap: 8px;
-}
-
-.mapResultPrimaryActions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-  min-height: 44px;
-  padding: 9px 11px;
-  border: 2px solid #0b2b50;
-  border-radius: 12px;
-  background: #0b2b50;
-  color: #ffffff;
-  font-size: 0.65rem;
-  font-weight: 950;
-  text-decoration: none;
-}
-
-.mapResultPrimaryActions .mapResultBuildAction {
-  background: #dc2f3b;
-  color: #ffffff;
-  box-shadow: 2px 2px 0 #ffd6b3;
-}
-
-.mapResultPrimaryActions a span {
-  font-size: 0.9rem;
 }
 
 .mapAreaEmpty {
@@ -1891,38 +1595,9 @@
   .showAllAreaButton {
     top: 78px;
   }
-
-  .mapTip {
-    left: 11px;
-    right: auto;
-    bottom: 51px;
-    max-width: calc(100% - 22px);
-  }
-
-  .mapResultCard {
-    flex-basis: min(91vw, 340px);
-  }
-
-  .mapResultUtilityActions {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 360px) {
-  .mapResultCard {
-    grid-template-columns: 42px minmax(0, 1fr);
-    flex-basis: 92vw;
-    padding: 11px;
-  }
-
-  .mapResultNumber {
-    width: 40px;
-    height: 40px;
-  }
-
-  .mapResultPrimaryActions {
-    grid-template-columns: 1fr;
-  }
 
   .mapAreaEmpty {
     grid-template-columns: auto minmax(0, 1fr);
@@ -2473,18 +2148,6 @@
   margin-top: 4px;
 }
 
-.resultTrust {
-  color: #0d7a4a;
-  font-size: 0.72rem;
-  font-weight: 750;
-}
-
-.resultUnverified {
-  color: #8a7d7f;
-  font-size: 0.72rem;
-  font-weight: 650;
-}
-
 .resultMapButton {
   position: relative;
   z-index: 2;
@@ -2515,7 +2178,11 @@
   min-height: 34px;
   border: 0;
   background: #fff4ee;
-  box-shadow: none;
+  box-shadow: none;  color: #0b2b50;
+}
+
+.resultSave :global(.save-button.saved) {
+  color: #dc2f3b;
 }
 
 .page.page .viewToolbar {
@@ -2596,4 +2263,13 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
+}
+
+/* Map view on phones (Dec 2026): size the map so the compact card row
+   below it stays on screen above the bottom nav, no scrolling needed. */
+@media (max-width: 699px) {
+  .mapShell.mapShell {
+    height: clamp(280px, calc(100svh - 440px), 560px);
+    min-height: 280px;
+  }
 }

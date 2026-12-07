@@ -21,27 +21,12 @@ type ListingCardProps = {
   mapIndex?: number;
 };
 
-const verificationCopy: Record<
-  Listing["verification"],
-  string
-> = {
-  official_source: "Official source",
-  verified_venture: "Verified by Venture",
-  verified_business: "Verified business",
-  community_reported: "Community reported",
-  unverified: "Unverified"
-};
-
 export function ListingCard({
   listing,
   selected = false,
   onSelect,
   mapIndex
 }: ListingCardProps) {
-  const warning =
-    listing.verification === "community_reported" ||
-    listing.verification === "unverified";
-
   return (
     <article
       className={`listing-card ${
@@ -138,17 +123,6 @@ export function ListingCard({
               ? `${listing.rating} ★ Google Maps`
               : listing.price}
           </strong>
-
-          <span
-            className={
-              warning
-                ? "trust warning"
-                : "trust"
-            }
-          >
-            {warning ? "!" : "✓"}{" "}
-            {verificationCopy[listing.verification]}
-          </span>
         </div>
 
         {onSelect ? (

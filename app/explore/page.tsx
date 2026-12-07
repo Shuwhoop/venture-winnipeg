@@ -59,8 +59,7 @@ function getValidFilter(
     value === "activities" ||
     value === "nightlife" ||
     value === "attractions" ||
-    value === "open" ||
-    value === "verified"
+    value === "open"
   ) {
     return value;
   }
@@ -400,10 +399,6 @@ export default async function ExplorePage({
     {
       label: "Open now",
       value: "open"
-    },
-    {
-      label: "Verified",
-      value: "verified"
     }
   ];
 

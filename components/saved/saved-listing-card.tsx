@@ -33,7 +33,7 @@ export function SavedListingCard({
       }
     : undefined;
 
-  const anchorKey = `${listing.type}:${listing.id}`;
+  const anchorKey = `${listing.type}-${listing.id}`;
   const detail =
     listing.type === "event"
       ? listing.timeOrHours

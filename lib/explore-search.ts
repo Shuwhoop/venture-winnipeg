@@ -30,8 +30,7 @@ import {
 } from "@/lib/supabase/admin";
 
 import type {
-  Listing,
-  VerificationStatus
+  Listing
 } from "@/lib/types";
 
 const FOOD_PLACE_TYPES = [
@@ -60,12 +59,6 @@ const EXPLORE_PLACE_TYPES = [
   "activity",
   "attraction"
 ] as const;
-
-const TRUSTED_STATUSES: VerificationStatus[] = [
-  "official_source",
-  "verified_venture",
-  "verified_business"
-];
 
 const MAX_SCAN_BATCHES = 50;
 const MAX_SEARCH_TOKENS = 8;
@@ -218,13 +211,6 @@ export async function searchPublishedPlaces({
         requestedTypes ??
           EXPLORE_PLACE_TYPES
       );
-
-    if (filter === "verified") {
-      query = query.in(
-        "verification_status",
-        TRUSTED_STATUSES
-      );
-    }
 
     if (normalizedArea) {
       query = query.ilike(
@@ -403,13 +389,6 @@ export async function searchPublishedEvents({
         "expires_at",
         new Date().toISOString()
       );
-
-    if (filter === "verified") {
-      query = query.in(
-        "verification_status",
-        TRUSTED_STATUSES
-      );
-    }
 
     if (normalizedArea) {
       query = query.ilike(

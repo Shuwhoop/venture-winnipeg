@@ -92,12 +92,6 @@ export default async function TonightPage() {
           Open now
         </Link>
 
-        <Link
-          className="filter-chip"
-          href="/explore?filter=verified"
-        >
-          Verified
-        </Link>
       </div>
 
       <section className="section-block">
@@ -132,7 +126,7 @@ export default async function TonightPage() {
             </span>
 
             <h3>
-              Nothing verified for tonight
+              Nothing listed for tonight
               yet
             </h3>
 

@@ -1271,10 +1271,6 @@ export function ExploreExperience({
               </button>
             ) : null}
 
-            <div className={styles.mapTip}>
-              <span aria-hidden="true">↔</span>
-              Swipe cards to move between pins
-            </div>
           </div>
 
           {visibleListings.length > 0 ? (
