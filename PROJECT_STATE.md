@@ -2,6 +2,12 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 10 (old Today CSS removed)
+
+PR #32 (Today rebuild) is merged. **Branch `claude/festive-noether-26tt77` restarted from main.**
+- Deleted the ~530 lines of global CSS that only targeted the old Today page (`.venture-today`, `today-discovery-module`, `.home-greeting/.home-sun/.home-invitation`, `.featuredTopline`) from `app/styles/venture-ux.css`, `venture-dakota-polish.css`, `venture-v1-tighten.css`. Shared selectors in the same rules (e.g. the Explore map rail) were kept.
+- Checks: lint 38 warnings / 0 errors, typecheck, 62/62 tests, build pass. Today screenshot before/after is pixel-identical.
+
 ## 2026-12-07 — Claude session 3, part 9 (Today page rebuild)
 
 **Branch `claude/festive-noether-26tt77`** (not committed yet). Prince: "Today needs a great improvement"; remove the sun.

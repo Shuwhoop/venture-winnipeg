@@ -20,32 +20,18 @@
 }
 
 /* Rails should feel intentionally swipeable rather than like clipped rows. */
-[class*="today-discovery-module"][class$="__miniRail"],
-[class*="today-discovery-module"][class$="__trendRail"],
 [class*="explore-module"][class$="__mapResultRail"] {
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   overscroll-behavior-inline: contain;
 }
 
-[class*="today-discovery-module"][class$="__miniRail"]::-webkit-scrollbar,
-[class*="today-discovery-module"][class$="__trendRail"]::-webkit-scrollbar,
 [class*="explore-module"][class$="__mapResultRail"]::-webkit-scrollbar {
   display: none;
 }
 
-[class*="today-discovery-module"][class$="__miniCard"],
-[class*="today-discovery-module"][class$="__trendCard"],
 [class*="explore-module"][class$="__mapResultCard"] {
   scroll-snap-align: start;
-}
-
-[class*="today-discovery-module"][class$="__sectionHeading"] {
-  margin-bottom: 10px;
-}
-
-[class*="today-discovery-module"][class$="__sectionHeading"] h2 {
-  letter-spacing: -0.025em;
 }
 
 /* Explore: surface the fast decisions and leave deeper taxonomy in Filters. */
@@ -231,19 +217,12 @@
     display: none;
   }
 
-  [class*="today-discovery-module"][class$="__quickFilters"] a,
-  [class*="today-discovery-module"][class$="__quickFilters"] button {
-    padding-inline: 11px;
-  }
-
   .nav-link small {
     font-size: 0.58rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [class*="today-discovery-module"][class$="__miniRail"],
-  [class*="today-discovery-module"][class$="__trendRail"],
   [class*="explore-module"][class$="__mapResultRail"] {
     scroll-behavior: auto;
   }
