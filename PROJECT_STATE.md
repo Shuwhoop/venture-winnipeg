@@ -2,9 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 2 (remove unused admin tools)
+
+**Branch `chore/remove-unused-admin-tools`** (refactor/simple-admin-home is merged as PR #24). Goal: an admin Prince can maintain without AI.
+- Removed pages, admin API routes and helpers for: Data pipeline, Recommendations, Profiles, App install readiness, Inventory plan, Beta readiness, Quick repair. Links to them removed (menu, Listings, listing editor, Analytics). The Listings "missing neighbourhood" count now filters Listings instead of opening Quick repair; neighbourhoods are now fixed one listing at a time in the editor.
+- Removed Experiments: the admin pages, `/api/experiments/assignment`, `lib/experiments`, and the A/B test on the outing results page. Everyone now sees the normal results layout (the "summary first" variant and its CSS are gone). The `experiment_exposure` event name is kept so old analytics data still has a label.
+- **No database changes.** Experiment, analytics and other tables are untouched, so anything can be rebuilt later.
+- Admin menu "Other tools" is now: Subscribers, Business claims, Analytics, View public site.
+- Checks in the cloud sandbox: lint 38 warnings / 0 errors (2 fewer, from deleted files), typecheck, 57/57 tests, build pass.
+- **To check on Prince's machine / preview:** build an outing and open results (save + share still work); open Listings and click the missing-neighbourhood count; open Analytics.
+- Still to do (suggested): delete the dead `/admin/restaurants` redirect; shrink the Submissions page (its "imported restaurants/events" sections repeat Listings + Add).
+
 ## 2026-12-07 — Claude session 3 (simpler admin home + menu)
 
-**Branch `refactor/simple-admin-home` (not committed yet):** first of three admin clean-ups Prince asked for (home + top menu now; Listings and Add to Venture pages next).
+**Branch `refactor/simple-admin-home` (merged, PR #24):** first of three admin clean-ups Prince asked for (home + top menu now; Listings and Add to Venture pages next).
 - Admin home: big intro block, the 4 hero buttons, section headings and the "More tools" cards are gone. Now: "Admin" title, 4 count tiles that link to their pages (red when there's something to do), one list of 6 jobs, and a note that other tools are under Menu. Content is capped at 880px wide so it reads well on desktop.
 - The claims-migration warning was removed from home; the claims page still shows its own.
 - Top menu: quick links (Add, Listings, Submissions, Reports, Newsletter) now also show on phones as a sideways-scrolling row (they were hidden before). "All tools" is now "Menu": Everyday + Other tools + View public site; it floats over the page instead of pushing it down. Analytics sub-pages dropped from the menu (the Analytics page links to them). No page deleted.

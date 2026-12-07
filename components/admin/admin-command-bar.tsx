@@ -27,7 +27,6 @@ const GROUPS = [
       ["/admin/newsletter", "Subscribers"],
       ["/admin/claims", "Business claims"],
       ["/admin/analytics", "Analytics"],
-      ["/admin/experiments", "Experiments"],
       ["/", "View public site"]
     ]
   }
