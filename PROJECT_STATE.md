@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 6 (better Today page)
+
+**Same branch / PR #27.** Based on a quick look at what good "what's on" home pages do: time-relevant list first, easy date/time filters, one main action.
+- Top: date, greeting, search, then one scrolling row of chips: Tonight, This weekend, Open now, Free, Near me (all existing Explore filters). Dropped the tagline, the Cheap/Date ideas chips and the top "Make a plan" card (the bottom "Build me an outing" banner and the Build tab stay).
+- New **Coming up** list right under the chips: next 4 upcoming events by start time, each with a date badge and "venue · day time · price"; See all → Explore events.
+- Then Venture Pick, Open now (renamed from "Open & happening now"), Worth checking out (skips anything already shown above).
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Screenshots at phone size with sample listings from a temporary local page (deleted, not committed).
+- **To check:** Today page on the preview with real events; tap a Coming up row and each chip.
+
 ## 2026-12-07 — Claude session 3, part 5 (calmer Saved page)
 
 **Same branch / PR #27.**

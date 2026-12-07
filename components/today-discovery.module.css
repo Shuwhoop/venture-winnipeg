@@ -1191,8 +1191,107 @@
   }
 }
 
-.planShortcut { display:flex; align-items:center; gap:16px; padding:16px; border:1px solid var(--venture-line); border-radius:18px; color:var(--venture-ink); background:#fff0d1; text-decoration:none; }
-.planShortcut span { display:grid; gap:5px; min-width:0; }
-.planShortcut strong { font-size:1rem; line-height:1.35; }
-.planShortcut small { font-size:.875rem; line-height:1.5; color:#66574b; }
-.planShortcut b { margin-left:auto; font-size:1.4rem; }
+/* Today page refresh (Dec 2026): one row of time chips, a dated
+   "Coming up" list. Doubled class beats the older layered overrides. */
+.page.page .quickFilters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: calc(100% + 16px);
+  margin: 0;
+  padding: 2px 16px 4px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  grid-template-columns: none;
+}
+
+.page.page .quickFilters::-webkit-scrollbar {
+  display: none;
+}
+
+.page.page .quickFilters a,
+.page.page .quickFilters button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #e4dcd6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--home-ink);
+  box-shadow: none;
+  font-size: 0.8rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.comingUpList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #ece4dd;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.comingUpList li + li {
+  border-top: 1px solid #f1ebe5;
+}
+
+.comingUpRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+
+.comingUpRow:hover {
+  background: #fff8f1;
+}
+
+.dateBadge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 52px;
+  border-radius: 12px;
+  background: #fff0e2;
+  line-height: 1;
+}
+
+.dateBadge small {
+  color: var(--home-red);
+  font-size: 0.62rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dateBadge strong {
+  font-size: 1.25rem;
+  font-weight: 850;
+}
+
+.comingUpText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.comingUpText strong {
+  overflow: hidden;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comingUpText small {
+  color: #6c6265;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
