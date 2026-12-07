@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 12 (icons on list rows)
+- Branch `feat/list-card-icons` (not committed or pushed yet).
+- Moved the map card's line icons into a shared `components/line-icon.tsx`.
+- List rows (`components/listing-card.tsx`, used on Explore and /tonight) now show
+  a clock (places) or calendar (events) before the time and a walking icon
+  before the distance, matching the map card. An empty time or distance shows no icon.
+- `npm run check` passed (38 lint warnings, none new; 62/62 tests; build OK).
+
 ## 2026-12-07 — Claude session 3, part 11 (map cards, no more "checked" labels)
 
 PRs #33, #34 merged. **Branch `claude/festive-noether-26tt77` restarted from main** (not committed yet).
