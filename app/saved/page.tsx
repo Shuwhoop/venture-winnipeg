@@ -601,21 +601,9 @@ export default function SavedPage() {
     filteredListings.length > 0 ||
     filteredOutings.length > 0;
 
-  const typesSaved = [
-    counts.places > 0,
-    counts.events > 0,
-    counts.outings > 0
-  ].filter(Boolean).length;
-
-  // Search and tabs only help once there is something to sort through.
-  const showControls =
-    counts.total > 4 && typesSaved > 1;
-
-  const visibleViewOptions = viewOptions.filter(
-    (option) =>
-      option.value === "all" ||
-      counts[option.value] > 0
-  );
+  // Always show search and all four tabs once anything is saved
+  // (Prince prefers the full layout even with only a few saves).
+  const showControls = counts.total > 0;
 
   return (
     <main className={styles.page}>
@@ -661,7 +649,7 @@ export default function SavedPage() {
         </div>
 
         <div className={styles.tabs}>
-          {visibleViewOptions.map((option) => (
+          {viewOptions.map((option) => (
             <button
               className={`${styles.tab} ${
                 view === option.value
