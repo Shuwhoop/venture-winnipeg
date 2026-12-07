@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 7 (Saved page in the app theme)
+
+PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are live). **Branch `claude/eloquent-dirac-4k6v9o` restarted from main.**
+- Prince: the plain Saved page looked out of place. It now uses the Today page's look: red "YOUR SAVES" label + big title, pill tabs, Today-style section headings (uppercase, thin line, underlined link).
+- Outings: a dated list like Today's "Coming up" (date badge, "Fri · 6:00 p.m. · 3 stops · $220", stops line); a filled heart removes it (Undo still shows).
+- Places and events: two-column photo cards like "Worth checking out" (category, name, area or event time, "Plan around it →"); filled heart on the photo removes it. The old big "Build around it" / "View" buttons are gone (tap the card to view).
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Phone screenshots with sample saves.
+
 ## 2026-12-07 — Claude session 3, part 6 (better Today page)
 
 **Same branch / PR #27.** Based on a quick look at what good "what's on" home pages do: time-relevant list first, easy date/time filters, one main action.
