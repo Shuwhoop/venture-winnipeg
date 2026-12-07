@@ -2,6 +2,25 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-07 — Claude session 3, part 6 (better Today page)
+
+**Same branch / PR #27.** Based on a quick look at what good "what's on" home pages do: time-relevant list first, easy date/time filters, one main action.
+- Top: date, greeting, search, then one scrolling row of chips: Tonight, This weekend, Open now, Free, Near me (all existing Explore filters). Dropped the tagline, the Cheap/Date ideas chips and the top "Make a plan" card (the bottom "Build me an outing" banner and the Build tab stay).
+- New **Coming up** list right under the chips: next 4 upcoming events by start time, each with a date badge and "venue · day time · price"; See all → Explore events.
+- Then Venture Pick, Open now (renamed from "Open & happening now"), Worth checking out (skips anything already shown above).
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Screenshots at phone size with sample listings from a temporary local page (deleted, not committed).
+- **To check:** Today page on the preview with real events; tap a Coming up row and each chip.
+
+## 2026-12-07 — Claude session 3, part 5 (calmer Saved page)
+
+**Same branch / PR #27.**
+- `/saved`: the big "Your Winnipeg collection" box with 4 count tiles is replaced by "Saved" plus one line ("2 outings · 3 places"). Search and the All/Places/Events/Outings tabs only show once there are more than 4 saves of more than one kind, and only tabs that have something.
+- Outing cards: one plain card each (title; date · time · cost; stops as "A → B → C"; a quiet Remove). The whole card opens the outing.
+- Two-column layout now depends on the app's width, not the browser's: on a laptop the app is phone-sized, so cards stay in one column.
+- Fixed a garbled "×" on the clear-search button. Unused styles removed.
+- Checks: lint 38 warnings / 0 errors, typecheck, 57/57 tests, build pass. Screenshots at phone and laptop size with two sample outings.
+- **To check:** open Saved with real saves; open an outing; remove one and Undo.
+
 ## 2026-12-07 — Claude session 3, part 4 (simpler profile)
 
 **Same branch `claude/eloquent-dirac-4k6v9o`.** Goal: a profile that makes sense and isn't overwhelming.

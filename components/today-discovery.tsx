@@ -34,6 +34,7 @@ type ListingWithImage = Listing & {
 type HomeListingSource =
   | "venture-pick"
   | "happening-now"
+  | "coming-up"
   | "worth-checking-out";
 
 type LocationState =
@@ -446,6 +447,69 @@ function WorthCard({
   );
 }
 
+const WINNIPEG_TIME_ZONE = "America/Winnipeg";
+
+function getUpcomingEvents(events: Listing[], now: number) {
+  return events
+    .filter((listing) => {
+      const start = Date.parse(listing.startAt ?? "");
+      const end = Date.parse(listing.endAt ?? "");
+      if (!Number.isFinite(start)) {
+        return false;
+      }
+      return (Number.isFinite(end) ? end : start) >= now;
+    })
+    .sort(
+      (first, second) =>
+        Date.parse(first.startAt ?? "") -
+        Date.parse(second.startAt ?? "")
+    );
+}
+
+function ComingUpRow({ listing }: { listing: Listing }) {
+  const start = new Date(listing.startAt ?? "");
+  const month = new Intl.DateTimeFormat("en-CA", {
+    timeZone: WINNIPEG_TIME_ZONE,
+    month: "short"
+  }).format(start);
+  const dayOfMonth = new Intl.DateTimeFormat("en-CA", {
+    timeZone: WINNIPEG_TIME_ZONE,
+    day: "numeric"
+  }).format(start);
+  const when = new Intl.DateTimeFormat("en-CA", {
+    timeZone: WINNIPEG_TIME_ZONE,
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(start);
+  const details = [
+    listing.venueName || listing.neighbourhood,
+    when,
+    !isPlaceholder(listing.price) ? listing.price : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <li>
+      <Link
+        className={styles.comingUpRow}
+        href={getListingHref(listing)}
+        onClick={() => trackListingOpen(listing, "coming-up")}
+      >
+        <span className={styles.dateBadge} aria-hidden="true">
+          <small>{month}</small>
+          <strong>{dayOfMonth}</strong>
+        </span>
+        <span className={styles.comingUpText}>
+          <strong>{listing.name}</strong>
+          <small>{details}</small>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function FilterIcon({
   type
 }: {
@@ -555,12 +619,25 @@ export function TodayDiscovery({
     ).slice(0, 6);
   }, [allListings, featured]);
 
+  const [now] = useState(() => Date.now());
+
+  const comingUp = useMemo(() => {
+    return getUpcomingEvents(events, now)
+      .filter(
+        (listing) =>
+          !featured ||
+          getListingKey(listing) !== getListingKey(featured)
+      )
+      .slice(0, 4);
+  }, [events, featured, now]);
+
   const worthCheckingOut = useMemo(() => {
     const usedKeys = new Set([
       ...(featured
         ? [getListingKey(featured)]
         : []),
-      ...happeningNow.map(getListingKey)
+      ...happeningNow.map(getListingKey),
+      ...comingUp.map(getListingKey)
     ]);
 
     const remainingListings =
@@ -587,7 +664,7 @@ export function TodayDiscovery({
         ? trustedListings
         : remainingListings
     ).slice(0, 8);
-  }, [allListings, featured, happeningNow]);
+  }, [allListings, comingUp, featured, happeningNow]);
 
   function handleSearchSubmit(
     event: FormEvent<HTMLFormElement>
@@ -705,7 +782,6 @@ export function TodayDiscovery({
             </svg>
           </span>
         </div>
-        <p className="home-invitation">Good food. New places. Your kind of plans.</p>
 
         <form
           action="/explore"
@@ -740,11 +816,32 @@ export function TodayDiscovery({
           aria-label="Quick discovery filters"
         >
           <Link
+            href="/explore?when=tonight"
+            onClick={() => trackQuickFilter("tonight")}
+          >
+            Tonight
+          </Link>
+
+          <Link
+            href="/explore?when=weekend"
+            onClick={() => trackQuickFilter("weekend")}
+          >
+            This weekend
+          </Link>
+
+          <Link
             href="/explore?when=open"
             onClick={() => trackQuickFilter("open-now")}
           >
             <FilterIcon type="open" />
             Open now
+          </Link>
+
+          <Link
+            href="/explore?price=free"
+            onClick={() => trackQuickFilter("free")}
+          >
+            Free
           </Link>
 
           <button
@@ -756,29 +853,8 @@ export function TodayDiscovery({
             <FilterIcon type="location" />
             {locationState === "locating" ? "Finding…" : "Near me"}
           </button>
-
-          <Link
-            href="/explore?price=under-40"
-            onClick={() => trackQuickFilter("under-40")}
-          >
-            <FilterIcon type="price" />
-            Cheap
-          </Link>
-
-          <Link
-            href="/explore?occasion=date"
-            onClick={() => trackQuickFilter("date-ideas")}
-          >
-            <FilterIcon type="heart" />
-            Date ideas
-          </Link>
-
         </nav>
 
-        <Link className={styles.planShortcut} href="/build-outing">
-          <span><strong>Make a plan, not just a shortlist</strong><small>Choose your people, time, and budget. We’ll connect the stops.</small></span>
-          <b aria-hidden="true">→</b>
-        </Link>
         {locationMessage ? (
           <div
             className={`${styles.locationMessage} ${
@@ -797,13 +873,31 @@ export function TodayDiscovery({
         ) : null}
       </section>
 
+      {comingUp.length > 0 ? (
+        <section className={styles.railSection}>
+          <SectionHeading
+            title="Coming up"
+            href="/explore?filter=events"
+            source="coming-up-see-all"
+          />
+          <ul className={styles.comingUpList}>
+            {comingUp.map((listing) => (
+              <ComingUpRow
+                key={getListingKey(listing)}
+                listing={listing}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {featured ? (
         <FeaturedCard listing={featured} />
       ) : null}
 
       <section className={styles.railSection}>
         <SectionHeading
-          title="Open & happening now"
+          title="Open now"
           href="/explore?when=open"
           source="happening-now-see-all"
         />
