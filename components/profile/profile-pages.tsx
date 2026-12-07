@@ -25,7 +25,6 @@ import {
   DIETARY_OPTIONS,
   INTEREST_OPTIONS,
   OUTING_STYLE_OPTIONS,
-  cleanUsername,
   dispatchProfileChanged,
   profileInitials,
   type VentureNotificationPreferences,
@@ -66,8 +65,8 @@ function LoadingProfile() {
   return (
     <section className={styles.stateCard} aria-busy="true">
       <span className={styles.loadingMark} aria-hidden="true" />
-      <h1>Opening your Venture profile</h1>
-      <p>Pulling your private preferences and account details together.</p>
+      <h1>Loading your profile</h1>
+      <p>One moment.</p>
     </section>
   );
 }
@@ -82,7 +81,7 @@ function ErrorProfile({
   return (
     <section className={styles.stateCard}>
       <span className={styles.errorMark} aria-hidden="true">!</span>
-      <h1>Profile needs another try</h1>
+      <h1>Your profile didn&apos;t load</h1>
       <p>{message}</p>
       <button type="button" className={styles.primaryButton} onClick={onRetry}>
         Try again
@@ -118,7 +117,7 @@ function GuestProfile() {
       savePreferences(next);
       setPreferences(next);
       setSaved(true);
-      setMessage("Preferences saved on this device. Your next outing will start with these choices.");
+      setMessage("Saved in this browser. Your next outing starts with these choices.");
     } catch {
       setMessage("Your browser could not save these choices. You can still choose them in the outing builder.");
     }
@@ -126,21 +125,20 @@ function GuestProfile() {
   return (
     <div className={styles.guestDashboard}>
       <section className={styles.guestHero}>
-        <span>MY VENTURE · GUEST</span>
-        <h1>Your city, your way.</h1>
-        <p>Keep your favourites and shape your next outing. An account is optional.</p>
+        <span>NOT SIGNED IN</span>
+        <h1>Your profile</h1>
+        <p>No account needed. Your saves stay in this browser.</p>
         <div className={styles.guestActions}>
           <Link className={styles.primaryButton} href="/saved">
             My saves · {counts.listings + counts.outings}
           </Link>
           <Link className={styles.secondaryButton} href="/build-outing">Build an outing</Link>
         </div>
-        <small>Saves and preferences stay in this browser until you connect an account.</small>
       </section>
       <form className={styles.formCard} onSubmit={saveGuestPreferences} onChange={() => { setSaved(false); setMessage(""); }}>
-        <div><span className={styles.sectionEyebrow}>YOUR STARTING POINT</span>
-          <h2>Make the next plan feel like you</h2>
-          <p>These are defaults. You can change every choice when you build.</p>
+        <div><span className={styles.sectionEyebrow}>MY PREFERENCES</span>
+          <h2>My preferences</h2>
+          <p>Venture shows these first. You can change them anytime.</p>
         </div>
         <label className={styles.guestField}>What should we call you?
           <input value={preferences.displayName === "Guest" ? "" : preferences.displayName}
@@ -151,7 +149,7 @@ function GuestProfile() {
           <OptionChips options={INTEREST_OPTIONS} selected={preferences.interests}
             onToggle={(value) => { setSaved(false); setMessage(""); setPreferences({ ...preferences, interests: toggleArray(preferences.interests, value) }); }} />
         </fieldset>
-        <label className={styles.guestField}>Default budget per person
+        <label className={styles.guestField}>Usual budget per person
           <select value={preferences.budget} onChange={(event) => setPreferences({
             ...preferences, budget: event.target.value as typeof preferences.budget
           })}>
@@ -162,15 +160,15 @@ function GuestProfile() {
         <label className={styles.guestCheck}>
           <input type="checkbox" checked={preferences.alcoholFree}
             onChange={(event) => setPreferences({ ...preferences, alcoholFree: event.target.checked })} />
-          <span><strong>Alcohol-free outings</strong><small>Leave out alcohol-focused places by default.</small></span>
+          <span><strong>Alcohol-free</strong><small>Leave out places that are mainly about drinking.</small></span>
         </label>
-        <button type="submit" className={styles.primaryButton}>{saved ? "Preferences saved" : "Save my preferences"}</button>
+        <button type="submit" className={styles.primaryButton}>{saved ? "Preferences saved" : "Save preferences"}</button>
         {message ? <p role="status">{message}</p> : null}
       </form>
       <section className={styles.settingsCard}>
-        <h2>Take Venture with you</h2>
-        <p>Connect an account to sync your saves and preferences across devices.</p>
-        <Link className={styles.secondaryButton} href="/sign-in?next=/profile">Connect an account</Link>
+        <h2>Sign in to keep them everywhere</h2>
+        <p>Keep your saves on every device.</p>
+        <Link className={styles.secondaryButton} href="/sign-in?next=/profile">Sign in or create an account</Link>
       </section>
     </div>
   );
@@ -332,140 +330,80 @@ export function ProfileDashboard() {
   }
 
   const { profile, preferences, user } = payload;
-  const vibeTags = Array.from(new Set([
-    ...preferences.interests,
-    ...preferences.outingStyles,
-    ...preferences.cuisines
-  ])).slice(0, 3);
+  const hasPreferences =
+    preferences.interests.length > 0 ||
+    preferences.outingStyles.length > 0 ||
+    preferences.preferredNeighbourhoods.length > 0;
 
-  const completionChecks = [
-    Boolean(profile.avatarUrl),
-    Boolean(profile.displayName.trim() && profile.displayName !== "Guest"),
-    Boolean(profile.username.trim()),
-    Boolean(profile.bio.trim()),
-    Boolean(profile.homeNeighbourhood.trim()),
-    preferences.interests.length > 0 || preferences.outingStyles.length > 0
-  ];
-  const profileCompletion = Math.round(
-    completionChecks.filter(Boolean).length / completionChecks.length * 100
+  const chevron = (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
   );
 
   return (
     <>
-      <section className={styles.profilePass} aria-labelledby="venture-profile-name">
-        <div className={styles.passTopline}>
-          <span className={styles.passLabel}>VENTURE PASS</span>
-          <span className={styles.passCity}>WINNIPEG</span>
-        </div>
-
-        <div className={styles.passIdentity}>
-          <ProfileAvatar profile={profile} email={user.email} />
-          <div className={styles.passIdentityCopy}>
-            <span>YOUR CITY, YOUR PICKS</span>
-            <h1 id="venture-profile-name">{profile.displayName}</h1>
-            <p>
-              {profile.username ? `@${profile.username} · ` : ""}
-              {profile.homeNeighbourhood
-                ? profile.homeNeighbourhood
-                : "Winnipeg explorer"}
-            </p>
-          </div>
-        </div>
-
-        {profile.bio ? (
-          <p className={styles.passBio}>{profile.bio}</p>
-        ) : (
-          <p className={styles.passBioMuted}>
-            Add a short bio so your Venture profile feels more like you.
-          </p>
-        )}
-
-        {vibeTags.length > 0 ? (
-          <div className={styles.vibeRow} aria-label="Your Venture vibe">
-            {vibeTags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        ) : null}
-
-        <div className={styles.passFooter}>
-          <Link href="/saved" className={styles.collectionSummary} aria-label="Open your saved places and outings">
-            <span>
-              <strong>{counts.listings}</strong>
-              saved
-            </span>
-            <i aria-hidden="true" />
-            <span>
-              <strong>{counts.outings}</strong>
-              outings
-            </span>
-          </Link>
-          <Link className={styles.passEditLink} href="/profile/edit">
-            Edit profile
-          </Link>
-        </div>
-
-        <div className={styles.profileCompletion}>
-          <span>
-            <strong>{profileCompletion}%</strong> of optional profile details
-          </span>
-          <div aria-hidden="true"><i style={{ width: `${profileCompletion}%` }} /></div>
+      <section className={styles.profileSummary} aria-labelledby="venture-profile-name">
+        <ProfileAvatar profile={profile} email={user.email} />
+        <div>
+          <h1 id="venture-profile-name">{profile.displayName}</h1>
+          <p>{user.email}</p>
         </div>
       </section>
 
-      {!profile.onboardingCompleted ? (
+      {!profile.onboardingCompleted && !hasPreferences ? (
         <Link className={styles.onboardingBanner} href="/profile/onboarding">
           <span>
-            <strong>Finish making Venture yours</strong>
-            <small>A few choices help shape better recommendations.</small>
+            <strong>Tell Venture what you like</strong>
+            <small>3 quick questions</small>
           </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 5 7 7-7 7" />
-          </svg>
+          {chevron}
         </Link>
       ) : null}
 
-      <section className={styles.profileHub} aria-labelledby="profile-hub-title">
-        <header className={styles.profileHubHeader}>
-          <span>YOUR PROFILE</span>
-          <h2 id="profile-hub-title">Open what you want to change.</h2>
-          <p>Everything about your Venture life stays neatly tucked into its own place.</p>
-        </header>
+      <nav className={styles.profileMenu} aria-label="Profile sections">
+        <Link href="/saved">
+          <span className={`${styles.menuIcon} ${styles.menuIconSoft}`} aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20.5 8.5c0 5.4-8.5 11-8.5 11s-8.5-5.6-8.5-11A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 2.5Z" /></svg>
+          </span>
+          <span>
+            <strong>My saves</strong>
+            <small>{counts.listings + counts.outings} saved</small>
+          </span>
+          {chevron}
+        </Link>
 
-        <nav className={styles.profileMenu} aria-label="Profile sections">
-          <Link href="/profile/edit">
-            <span className={`${styles.menuIcon} ${styles.menuIconRed}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6" /></svg>
-            </span>
-            <span><strong>About me</strong><small>Photo, name, username, bio, and neighbourhood</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </Link>
+        <Link href="/profile/preferences">
+          <span className={`${styles.menuIcon} ${styles.menuIconYellow}`} aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6" /></svg>
+          </span>
+          <span>
+            <strong>My preferences</strong>
+            <small>What you like, budget, area</small>
+          </span>
+          {chevron}
+        </Link>
 
-          <Link href="/profile/preferences">
-            <span className={`${styles.menuIcon} ${styles.menuIconYellow}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6" /></svg>
-            </span>
-            <span><strong>My vibe</strong><small>Interests, food, budget, transport, and outing style</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </Link>
+        <Link href="/profile/edit">
+          <span className={`${styles.menuIcon} ${styles.menuIconRed}`} aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6" /></svg>
+          </span>
+          <span>
+            <strong>Name & photo</strong>
+            <small>Shown to friends in group plans</small>
+          </span>
+          {chevron}
+        </Link>
 
-          <Link href="/saved">
-            <span className={`${styles.menuIcon} ${styles.menuIconSoft}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M20.5 8.5c0 5.4-8.5 11-8.5 11s-8.5-5.6-8.5-11A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 2.5Z" /></svg>
-            </span>
-            <span><strong>My saves</strong><small>Places, events, and outings you want to come back to</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </Link>
-
-          <Link href="/profile/settings">
-            <span className={`${styles.menuIcon} ${styles.menuIconInk}`} aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>
-            </span>
-            <span><strong>Account & privacy</strong><small>Email, newsletter, notifications, data, and account controls</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </Link>
-        </nav>
-      </section>
+        <Link href="/profile/settings">
+          <span className={`${styles.menuIcon} ${styles.menuIconInk}`} aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>
+          </span>
+          <span>
+            <strong>Account</strong>
+            <small>Email, newsletter, sign out</small>
+          </span>
+          {chevron}
+        </Link>
+      </nav>
     </>
   );
 }
@@ -481,10 +419,7 @@ export function ProfileEditor() {
   const [form, setForm] = useState<VentureProfile | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{
-    displayName?: string;
-    username?: string;
-  }>({});
+  const [nameError, setNameError] = useState("");
 
   useEffect(() => {
     if (state === "ready") {
@@ -511,45 +446,26 @@ export function ProfileEditor() {
       return;
     }
 
-    const cleanedUsername = cleanUsername(form.username);
-    const nextErrors: {
-      displayName?: string;
-      username?: string;
-    } = {};
-
     if (!form.displayName.trim()) {
-      nextErrors.displayName = "Add a display name before saving.";
-    }
-
-    if (cleanedUsername && cleanedUsername.length < 3) {
-      nextErrors.username = "Use at least three letters, numbers, or underscores.";
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      setMessage("Fix the highlighted profile fields.");
+      setNameError("Add a name before saving.");
       return;
     }
 
-    setFieldErrors({});
+    setNameError("");
     setSaving(true);
     setMessage("");
 
     try {
-      const result = await update({
-        profile: {
-          ...form,
-          username: cleanedUsername
-        }
-      });
+      // Only the name changes here; other stored profile fields are sent back unchanged.
+      const result = await update({ profile: form });
       setForm(result.profile);
       writeLegacyProfilePreferences({
         displayName: result.profile.displayName,
         preferences: result.preferences
       });
-      setMessage("About me saved.");
+      setMessage("Name saved.");
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "Venture could not save the profile.");
+      setMessage(caught instanceof Error ? caught.message : "Venture could not save your name.");
     } finally {
       setSaving(false);
     }
@@ -558,23 +474,10 @@ export function ProfileEditor() {
   return (
     <>
       <ProfilePageHeader
-        eyebrow="ABOUT ME"
-        title="The person behind the plans."
-        description="Keep this light. Your profile is here to make Venture feel personal, not turn into another form to maintain."
+        eyebrow="NAME & PHOTO"
+        title="Name & photo"
+        description="Only friends in a group plan see these."
       />
-
-      <section className={styles.aboutPreviewCard}>
-        <ProfileAvatar profile={form} email={payload.user.email} />
-        <div>
-          <span>YOUR VENTURE CARD</span>
-          <h2>{form.displayName || "Venture explorer"}</h2>
-          <p>
-            {form.username ? `@${form.username} · ` : ""}
-            {form.homeNeighbourhood || "Winnipeg"}
-          </p>
-          <small>{form.bio || "Add one line that sounds like you."}</small>
-        </div>
-      </section>
 
       <ProfileAvatarEditor
         userId={payload.user.id}
@@ -583,103 +486,29 @@ export function ProfileEditor() {
         onChanged={refresh}
       />
 
-      <form className={styles.profileDetailForm} onSubmit={handleSubmit}>
-        <details className={styles.profileDisclosure} open>
-          <summary>
-            <span><strong>Identity</strong><small>Name and username</small></span>
-            <b aria-hidden="true">+</b>
-          </summary>
-          <div className={styles.disclosureBody}>
-            <label>
-              Display name
-              <input
-                value={form.displayName}
-                maxLength={60}
-                aria-invalid={Boolean(fieldErrors.displayName)}
-                aria-describedby={fieldErrors.displayName ? "profile-display-name-error" : undefined}
-                onChange={(event) => {
-                  setForm({ ...form, displayName: event.target.value });
-                  setFieldErrors((current) => ({ ...current, displayName: undefined }));
-                }}
-              />
-              {fieldErrors.displayName ? (
-                <small id="profile-display-name-error" className={styles.fieldError}>
-                  {fieldErrors.displayName}
-                </small>
-              ) : null}
-            </label>
-
-            <label>
-              Username <small>Used as your lightweight Venture identity</small>
-              <div className={styles.usernameField}>
-                <span>@</span>
-                <input
-                  value={form.username}
-                  maxLength={24}
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  aria-invalid={Boolean(fieldErrors.username)}
-                  aria-describedby={fieldErrors.username ? "profile-username-error" : undefined}
-                  onChange={(event) => {
-                    setForm({ ...form, username: cleanUsername(event.target.value) });
-                    setFieldErrors((current) => ({ ...current, username: undefined }));
-                  }}
-                />
-              </div>
-              {fieldErrors.username ? (
-                <small id="profile-username-error" className={styles.fieldError}>
-                  {fieldErrors.username}
-                </small>
-              ) : null}
-            </label>
-          </div>
-        </details>
-
-        <details className={styles.profileDisclosure} open>
-          <summary>
-            <span><strong>A little about you</strong><small>Bio and home neighbourhood</small></span>
-            <b aria-hidden="true">+</b>
-          </summary>
-          <div className={styles.disclosureBody}>
-            <label>
-              Short bio <small>{form.bio.length}/180</small>
-              <textarea
-                value={form.bio}
-                maxLength={180}
-                rows={4}
-                placeholder="I am usually looking for good food, music, and something I have not tried yet."
-                onChange={(event) => setForm({ ...form, bio: event.target.value })}
-              />
-            </label>
-
-            <label>
-              Home neighbourhood
-              <select
-                value={form.homeNeighbourhood}
-                onChange={(event) => setForm({ ...form, homeNeighbourhood: event.target.value })}
-              >
-                <option value="">Anywhere in Winnipeg</option>
-                {WINNIPEG_NEIGHBOURHOODS.map((neighbourhood) => (
-                  <option key={neighbourhood} value={neighbourhood}>{neighbourhood}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </details>
-
-        <div className={styles.groupIdentityNote}>
-          <span aria-hidden="true">👥</span>
-          <div>
-            <strong>Shared group plans stay intentional</strong>
-            <small>
-              Your Venture profile stays private. When you deliberately join a shared group itinerary,
-              Venture can show your display name and avatar inside that plan so friends know who is in.
+      <form className={`${styles.formCard} ${styles.profileDetailForm}`} onSubmit={handleSubmit}>
+        <label>
+          Your name
+          <input
+            value={form.displayName}
+            maxLength={60}
+            autoComplete="name"
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? "profile-display-name-error" : undefined}
+            onChange={(event) => {
+              setForm({ ...form, displayName: event.target.value });
+              setNameError("");
+            }}
+          />
+          {nameError ? (
+            <small id="profile-display-name-error" className={styles.fieldError}>
+              {nameError}
             </small>
-          </div>
-        </div>
+          ) : null}
+        </label>
 
         <button type="submit" className={styles.primaryButton} disabled={saving}>
-          {saving ? "Saving…" : "Save about me"}
+          {saving ? "Saving…" : "Save name"}
         </button>
 
         {message ? <p className={styles.formMessage} role="status">{message}</p> : null}
@@ -741,7 +570,7 @@ export function ProfilePreferencesEditor() {
         displayName: result.profile.displayName,
         preferences: result.preferences
       });
-      setMessage("Your Venture vibe is saved.");
+      setMessage("Preferences saved.");
     } catch (caught) {
       setMessage(caught instanceof Error ? caught.message : "Venture could not save these preferences.");
     } finally {
@@ -749,43 +578,25 @@ export function ProfilePreferencesEditor() {
     }
   }
 
-  const vibePreview = Array.from(new Set([
-    ...form.interests,
-    ...form.outingStyles,
-    ...form.cuisines
-  ])).slice(0, 6);
-
   return (
     <>
       <ProfilePageHeader
-        eyebrow="MY VIBE"
-        title="Tell Venture what tends to hit."
-        description="Open only the section you want. These are defaults, not rules."
+        eyebrow="MY PREFERENCES"
+        title="My preferences"
+        description="Venture shows these first. You can change them anytime."
       />
-
-      <section className={styles.vibePreviewCard}>
-        <span>YOUR CURRENT MIX</span>
-        <h2>{vibePreview.length > 0 ? "A few things Venture knows about you" : "Your vibe is wide open"}</h2>
-        {vibePreview.length > 0 ? (
-          <div className={styles.vibePreviewChips}>
-            {vibePreview.map((item) => <span key={item}>{item}</span>)}
-          </div>
-        ) : (
-          <p>Pick a few things below and recommendations can start closer to your taste.</p>
-        )}
-      </section>
 
       <section className={styles.vibeAccordion}>
         <details className={styles.profileDisclosure} open>
           <summary>
-            <span><strong>What I am into</strong><small>Interests and outing styles</small></span>
+            <span><strong>What you like</strong><small>Interests and kinds of outings</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
-            <PreferenceSection title="Interests" description="What should Venture surface first?">
+            <PreferenceSection title="Interests" description="Shown first in Explore and your outings.">
               <OptionChips options={INTEREST_OPTIONS} selected={form.interests} onToggle={(value) => toggle("interests", value)} />
             </PreferenceSection>
-            <PreferenceSection title="Outing styles" description="The plans you make most often.">
+            <PreferenceSection title="Kinds of outings" description="The plans you make most often.">
               <OptionChips options={OUTING_STYLE_OPTIONS} selected={form.outingStyles} onToggle={(value) => toggle("outingStyles", value)} />
             </PreferenceSection>
           </div>
@@ -793,30 +604,22 @@ export function ProfilePreferencesEditor() {
 
         <details className={styles.profileDisclosure}>
           <summary>
-            <span><strong>Food & practical needs</strong><small>Cuisine, dietary, and accessibility</small></span>
-            <b aria-hidden="true">+</b>
-          </summary>
-          <div className={styles.disclosureBody}>
-            <PreferenceSection title="Cuisines" description="Useful for food picks and mixed routes.">
-              <OptionChips options={CUISINE_OPTIONS} selected={form.cuisines} onToggle={(value) => toggle("cuisines", value)} />
-            </PreferenceSection>
-            <PreferenceSection title="Dietary needs" description="Only needs that should affect recommendations.">
-              <OptionChips options={DIETARY_OPTIONS} selected={form.dietaryNeeds} onToggle={(value) => toggle("dietaryNeeds", value)} />
-            </PreferenceSection>
-            <PreferenceSection title="Accessibility" description="Prioritize listings with matching confirmed details.">
-              <OptionChips options={ACCESSIBILITY_OPTIONS} selected={form.accessibilityNeeds} onToggle={(value) => toggle("accessibilityNeeds", value)} />
-            </PreferenceSection>
-          </div>
-        </details>
-
-        <details className={styles.profileDisclosure}>
-          <summary>
-            <span><strong>Where & how I go out</strong><small>Neighbourhood, budget, transport, and group size</small></span>
+            <span><strong>Budget & area</strong><small>Where you go and what you spend</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
             <label>
-              Preferred neighbourhoods
+              Usual budget per person
+              <select value={form.defaultBudget} onChange={(event) => setForm({ ...form, defaultBudget: event.target.value as VentureUserPreferences["defaultBudget"] })}>
+                <option value="free">Free</option>
+                <option value="under-40">Under $40</option>
+                <option value="under-80">Under $80</option>
+                <option value="flexible">Flexible</option>
+              </select>
+            </label>
+
+            <label>
+              Favourite neighbourhoods
               <select
                 value=""
                 onChange={(event) => {
@@ -835,52 +638,45 @@ export function ProfilePreferencesEditor() {
               <OptionChips options={form.preferredNeighbourhoods} selected={form.preferredNeighbourhoods} onToggle={(value) => toggle("preferredNeighbourhoods", value)} />
             ) : null}
 
-            <div className={styles.twoColumnFields}>
-              <label>
-                Usual budget
-                <select value={form.defaultBudget} onChange={(event) => setForm({ ...form, defaultBudget: event.target.value as VentureUserPreferences["defaultBudget"] })}>
-                  <option value="free">Free first</option>
-                  <option value="under-40">Usually under $40</option>
-                  <option value="under-80">Usually under $80 for two</option>
-                  <option value="flexible">Flexible</option>
-                </select>
-              </label>
-              <label>
-                Usual transport
-                <select value={form.defaultTransport} onChange={(event) => setForm({ ...form, defaultTransport: event.target.value as VentureUserPreferences["defaultTransport"] })}>
-                  <option value="any">Any</option>
-                  <option value="walk">Walk</option>
-                  <option value="transit">Transit</option>
-                  <option value="bike">Bike</option>
-                  <option value="drive">Drive</option>
-                  <option value="rideshare">Rideshare</option>
-                </select>
-              </label>
-            </div>
-
-            <label>
-              Typical group size
-              <input type="number" min={1} max={20} value={form.defaultGroupSize} onChange={(event) => setForm({ ...form, defaultGroupSize: Math.max(1, Math.min(20, Number(event.target.value) || 1)) })} />
-            </label>
+            <ToggleRow label="Alcohol-free" description="Leave out places that are mainly about drinking." checked={form.alcoholFree} onChange={(checked) => setForm({ ...form, alcoholFree: checked })} />
           </div>
         </details>
 
         <details className={styles.profileDisclosure}>
           <summary>
-            <span><strong>Little preferences</strong><small>Small signals that help ranking</small></span>
+            <span><strong>For group outings</strong><small>Optional · used when planning with friends</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
-            <ToggleRow label="Prefer alcohol-free options" description="Prioritize plans that do not depend on drinking." checked={form.alcoholFree} onChange={(checked) => setForm({ ...form, alcoholFree: checked })} />
-            <ToggleRow label="Free events" description="Give free activities a little more weight." checked={form.likesFreeEvents} onChange={(checked) => setForm({ ...form, likesFreeEvents: checked })} />
-            <ToggleRow label="Nightlife" description="Include later hours, bars, and dance options." checked={form.likesNightlife} onChange={(checked) => setForm({ ...form, likesNightlife: checked })} />
-            <ToggleRow label="Outdoor plans" description="Surface parks, walks, markets, and seasonal activities." checked={form.likesOutdoors} onChange={(checked) => setForm({ ...form, likesOutdoors: checked })} />
-            <ToggleRow label="Date ideas" description="Prioritize combinations suited to dates." checked={form.likesDateIdeas} onChange={(checked) => setForm({ ...form, likesDateIdeas: checked })} />
+            <PreferenceSection title="Food you like" description="Cuisines to favour.">
+              <OptionChips options={CUISINE_OPTIONS} selected={form.cuisines} onToggle={(value) => toggle("cuisines", value)} />
+            </PreferenceSection>
+            <PreferenceSection title="Dietary needs" description="So the group's food picks work for you.">
+              <OptionChips options={DIETARY_OPTIONS} selected={form.dietaryNeeds} onToggle={(value) => toggle("dietaryNeeds", value)} />
+            </PreferenceSection>
+            <PreferenceSection title="Accessibility" description="Needs the group plan should respect.">
+              <OptionChips options={ACCESSIBILITY_OPTIONS} selected={form.accessibilityNeeds} onToggle={(value) => toggle("accessibilityNeeds", value)} />
+            </PreferenceSection>
+            <label>
+              How you usually get around
+              <select value={form.defaultTransport} onChange={(event) => setForm({ ...form, defaultTransport: event.target.value as VentureUserPreferences["defaultTransport"] })}>
+                <option value="any">Any</option>
+                <option value="walk">Walk</option>
+                <option value="transit">Transit</option>
+                <option value="bike">Bike</option>
+                <option value="drive">Drive</option>
+                <option value="rideshare">Rideshare</option>
+              </select>
+            </label>
+            <ToggleRow label="Free events" description="Lean towards free things to do." checked={form.likesFreeEvents} onChange={(checked) => setForm({ ...form, likesFreeEvents: checked })} />
+            <ToggleRow label="Nightlife" description="Open to late nights, bars and dancing." checked={form.likesNightlife} onChange={(checked) => setForm({ ...form, likesNightlife: checked })} />
+            <ToggleRow label="Outdoors" description="Parks, walks, markets and seasonal activities." checked={form.likesOutdoors} onChange={(checked) => setForm({ ...form, likesOutdoors: checked })} />
+            <ToggleRow label="Date ideas" description="Plans that work for a date." checked={form.likesDateIdeas} onChange={(checked) => setForm({ ...form, likesDateIdeas: checked })} />
           </div>
         </details>
 
         <button type="button" className={styles.primaryButton} disabled={saving} onClick={handleSave}>
-          {saving ? "Saving…" : "Save my vibe"}
+          {saving ? "Saving…" : "Save preferences"}
         </button>
         {message ? <p className={styles.formMessage} role="status">{message}</p> : null}
       </section>
@@ -931,8 +727,7 @@ export function ProfileSettings() {
     state,
     payload,
     error,
-    refresh,
-    update
+    refresh
   } = useProfileData();
   const [notifications, setNotifications] = useState<VentureNotificationPreferences | null>(null);
   const [email, setEmail] = useState("");
@@ -957,24 +752,6 @@ export function ProfileSettings() {
 
   if (state === "guest" || !payload.user || !notifications) {
     return <GuestProfile />;
-  }
-
-  async function saveNotifications() {
-    setWorking("notifications");
-    setMessage("");
-    if (!notifications) {
-      return;
-    }
-
-    try {
-      const result = await update({ notifications });
-      setNotifications(result.notifications);
-      setMessage("Notification preferences saved.");
-    } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : "Venture could not save notification settings.");
-    } finally {
-      setWorking("");
-    }
   }
 
   async function updateEmail() {
@@ -1103,15 +880,15 @@ export function ProfileSettings() {
   return (
     <>
       <ProfilePageHeader
-        eyebrow="ACCOUNT & PRIVACY"
-        title="The practical stuff, tucked away."
-        description="Open a section only when you need it."
+        eyebrow="ACCOUNT"
+        title="Account"
+        description="Email, newsletter and account controls."
       />
 
       <section className={styles.settingsAccordion}>
         <details className={styles.profileDisclosure} open>
           <summary>
-            <span><strong>Sign-in & email</strong><small>Your Venture account access</small></span>
+            <span><strong>Email</strong><small>The address you sign in with</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
@@ -1120,7 +897,7 @@ export function ProfileSettings() {
               <input value={email} type="email" onChange={(event) => setEmail(event.target.value)} />
             </label>
             <p className={styles.settingsHint}>
-              Google sign-in is simply a way into this Venture account. Changing or deleting Venture does not delete your Google account.
+              Deleting Venture never touches your Google account.
             </p>
             <button type="button" className={styles.secondaryButton} disabled={working === "email"} onClick={updateEmail}>
               {working === "email" ? "Starting change…" : "Change email"}
@@ -1130,27 +907,11 @@ export function ProfileSettings() {
 
         <details className={styles.profileDisclosure}>
           <summary>
-            <span><strong>Notifications</strong><small>Only the nudges you actually want</small></span>
+            <span><strong>Newsletter</strong><small>The Thursday Venture · {notifications.newsletterStatus.replace("-", " ")}</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
-            <ToggleRow label="Weekend digest" description="A compact in-app weekend roundup when available." checked={notifications.weekendDigest} onChange={(checked) => setNotifications({ ...notifications, weekendDigest: checked })} />
-            <ToggleRow label="Saved event reminders" description="Remind you before events you deliberately saved." checked={notifications.savedEventReminders} onChange={(checked) => setNotifications({ ...notifications, savedEventReminders: checked })} />
-            <ToggleRow label="Outing reminders" description="A reminder before a saved outing starts." checked={notifications.outingReminders} onChange={(checked) => setNotifications({ ...notifications, outingReminders: checked })} />
-            <ToggleRow label="Product updates" description="Occasional changes to Venture itself." checked={notifications.productUpdates} onChange={(checked) => setNotifications({ ...notifications, productUpdates: checked })} />
-            <button type="button" className={styles.primaryButton} disabled={working === "notifications"} onClick={saveNotifications}>
-              {working === "notifications" ? "Saving…" : "Save notifications"}
-            </button>
-          </div>
-        </details>
-
-        <details className={styles.profileDisclosure}>
-          <summary>
-            <span><strong>The Thursday Venture</strong><small>Newsletter status: {notifications.newsletterStatus.replace("-", " ")}</small></span>
-            <b aria-hidden="true">+</b>
-          </summary>
-          <div className={styles.disclosureBody}>
-            <p>Winnipeg picks in your inbox, only when you have opted in.</p>
+            <p>Weekly Winnipeg picks by email, every Thursday. Only sent if you join and confirm.</p>
             <button type="button" className={notifications.newsletterActive ? styles.secondaryButton : styles.primaryButton} disabled={working === "newsletter"} onClick={newsletterAction.action}>
               {working === "newsletter" ? "Updating…" : newsletterAction.label}
             </button>
@@ -1159,7 +920,7 @@ export function ProfileSettings() {
 
         <details className={styles.profileDisclosure}>
           <summary>
-            <span><strong>My data & sessions</strong><small>Export or sign out everywhere</small></span>
+            <span><strong>Your data & sign-out</strong><small>Download your data or sign out on every device</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
@@ -1172,7 +933,7 @@ export function ProfileSettings() {
 
         <details className={`${styles.profileDisclosure} ${styles.deleteDisclosure}`}>
           <summary>
-            <span><strong>Delete my Venture profile</strong><small>Permanent account deletion</small></span>
+            <span><strong>Delete account</strong><small>Permanently removes your Venture account</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
@@ -1224,7 +985,7 @@ export function ProfileOnboarding() {
     }
   }, [payload, state]);
 
-  const progress = useMemo(() => `${step} of 4`, [step]);
+  const progress = useMemo(() => `${step} of 3`, [step]);
 
   if (state === "loading" || state === "ready" && (!profile || !preferences || !notifications)) {
     return <LoadingProfile />;
@@ -1310,61 +1071,46 @@ export function ProfileOnboarding() {
     <section className={styles.onboardingShell}>
       <header className={styles.onboardingHeader}>
         <div>
-          <span>PROFILE SETUP ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {progress}</span>
+          <span>SET UP · {progress}</span>
           <h1>
-            {step === 1 ? "Start with the basics." :
-             step === 2 ? "What pulls you out of the house?" :
-             step === 3 ? "Set practical defaults." :
-             "Choose what Venture can send."}
+            {step === 1 ? "What should we call you?" :
+             step === 2 ? "What do you like doing?" :
+             "Budget and newsletter"}
           </h1>
         </div>
-        <div className={styles.progressTrack} aria-label={`Step ${step} of 4`}>
-          <i style={{ width: `${step * 25}%` }} />
+        <div className={styles.progressTrack} aria-label={`Step ${step} of 3`}>
+          <i style={{ width: `${Math.round(step / 3 * 100)}%` }} />
         </div>
       </header>
 
       <div className={styles.onboardingCard}>
         {step === 1 ? (
           <>
-            <label>Display name<input value={profile.displayName} maxLength={60} onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} /></label>
-            <label>Home neighbourhood<select value={profile.homeNeighbourhood} onChange={(event) => setProfile({ ...profile, homeNeighbourhood: event.target.value })}><option value="">Anywhere in Winnipeg</option>{WINNIPEG_NEIGHBOURHOODS.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-            <label>Short bio<textarea value={profile.bio} maxLength={180} rows={4} onChange={(event) => setProfile({ ...profile, bio: event.target.value })} /></label>
+            <label>Your name<input value={profile.displayName} maxLength={60} autoComplete="name" onChange={(event) => setProfile({ ...profile, displayName: event.target.value })} /></label>
+            <p className={styles.consentNote}>Friends see this when you join their group outing. Nobody else does.</p>
           </>
         ) : null}
 
         {step === 2 ? (
           <>
-            <PreferenceSection title="Interests" description="Choose as many or as few as you like."><OptionChips options={INTEREST_OPTIONS} selected={preferences.interests} onToggle={(value) => togglePreference("interests", value)} /></PreferenceSection>
-            <PreferenceSection title="Outing styles" description="What kind of plans should feel easy to start?"><OptionChips options={OUTING_STYLE_OPTIONS} selected={preferences.outingStyles} onToggle={(value) => togglePreference("outingStyles", value)} /></PreferenceSection>
+            <PreferenceSection title="Interests" description="Pick as many or as few as you like. Explore shows these first."><OptionChips options={INTEREST_OPTIONS} selected={preferences.interests} onToggle={(value) => togglePreference("interests", value)} /></PreferenceSection>
+            <PreferenceSection title="Kinds of outings" description="The plans you make most often."><OptionChips options={OUTING_STYLE_OPTIONS} selected={preferences.outingStyles} onToggle={(value) => togglePreference("outingStyles", value)} /></PreferenceSection>
           </>
         ) : null}
 
         {step === 3 ? (
           <>
-            <div className={styles.twoColumnFields}>
-              <label>Usual budget<select value={preferences.defaultBudget} onChange={(event) => setPreferences({ ...preferences, defaultBudget: event.target.value as VentureUserPreferences["defaultBudget"] })}><option value="free">Free first</option><option value="under-40">Under $40</option><option value="under-80">Under $80 for two</option><option value="flexible">Flexible</option></select></label>
-              <label>Transport<select value={preferences.defaultTransport} onChange={(event) => setPreferences({ ...preferences, defaultTransport: event.target.value as VentureUserPreferences["defaultTransport"] })}><option value="any">Any</option><option value="walk">Walk</option><option value="transit">Transit</option><option value="bike">Bike</option><option value="drive">Drive</option><option value="rideshare">Rideshare</option></select></label>
-            </div>
-            <label>Typical group size<input type="number" min={1} max={20} value={preferences.defaultGroupSize} onChange={(event) => setPreferences({ ...preferences, defaultGroupSize: Math.max(1, Math.min(20, Number(event.target.value) || 1)) })} /></label>
-            <PreferenceSection title="Dietary needs" description="Only choices that should influence results."><OptionChips options={DIETARY_OPTIONS} selected={preferences.dietaryNeeds} onToggle={(value) => togglePreference("dietaryNeeds", value)} /></PreferenceSection>
-            <PreferenceSection title="Accessibility" description="Venture will favor listings with confirmed matching details."><OptionChips options={ACCESSIBILITY_OPTIONS} selected={preferences.accessibilityNeeds} onToggle={(value) => togglePreference("accessibilityNeeds", value)} /></PreferenceSection>
-          </>
-        ) : null}
-
-        {step === 4 ? (
-          <>
-            <ToggleRow label="Weekend digest" description="An in-app summary of useful weekend ideas." checked={notifications.weekendDigest} onChange={(checked) => setNotifications({ ...notifications, weekendDigest: checked })} />
-            <ToggleRow label="Saved event reminders" description="Only for events you deliberately save." checked={notifications.savedEventReminders} onChange={(checked) => setNotifications({ ...notifications, savedEventReminders: checked })} />
-            <ToggleRow label="Outing reminders" description="A useful nudge before a saved plan begins." checked={notifications.outingReminders} onChange={(checked) => setNotifications({ ...notifications, outingReminders: checked })} />
-            <ToggleRow label="The Thursday Venture" description="A confirmed email newsletter with Winnipeg picks and an unsubscribe link." checked={newsletterOptIn || notifications.newsletterActive} onChange={(checked) => setNewsletterOptIn(checked)} />
-            <p className={styles.consentNote}>Selecting the newsletter asks Venture to send a confirmation email. You are not subscribed until you confirm it.</p>
+            <label>Usual budget per person<select value={preferences.defaultBudget} onChange={(event) => setPreferences({ ...preferences, defaultBudget: event.target.value as VentureUserPreferences["defaultBudget"] })}><option value="free">Free</option><option value="under-40">Under $40</option><option value="under-80">Under $80</option><option value="flexible">Flexible</option></select></label>
+            <ToggleRow label="Alcohol-free" description="Leave out places that are mainly about drinking." checked={preferences.alcoholFree} onChange={(checked) => setPreferences({ ...preferences, alcoholFree: checked })} />
+            <ToggleRow label="The Thursday Venture" description="Weekly Winnipeg picks by email, with an unsubscribe link." checked={newsletterOptIn || notifications.newsletterActive} onChange={(checked) => setNewsletterOptIn(checked)} />
+            <p className={styles.consentNote}>Ticking the newsletter sends you a confirmation email. You are not subscribed until you confirm it.</p>
           </>
         ) : null}
       </div>
 
       <footer className={styles.onboardingFooter}>
         {step > 1 ? <button type="button" className={styles.textButton} onClick={() => setStep(step - 1)}>Back</button> : <button type="button" className={styles.textButton} disabled={saving} onClick={() => void finish(true)}>Skip for now</button>}
-        {step < 4 ? <button type="button" className={styles.primaryButton} onClick={() => setStep(step + 1)}>Continue</button> : <button type="button" className={styles.primaryButton} disabled={saving} onClick={() => void finish(false)}>{saving ? "Saving profileÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦" : "Finish setup"}</button>}
+        {step < 3 ? <button type="button" className={styles.primaryButton} onClick={() => setStep(step + 1)}>Continue</button> : <button type="button" className={styles.primaryButton} disabled={saving} onClick={() => void finish(false)}>{saving ? "Saving…" : "Finish setup"}</button>}
       </footer>
 
       {message ? <p className={styles.globalMessage} role="status">{message}</p> : null}
