@@ -9,7 +9,6 @@ import "./explore-interaction-polish.css";
 const CARD = "data-venture-explore-detail-card";
 const DETAIL = "data-venture-detail-link";
 const RANK = "data-venture-hidden-rank";
-const MARKER = "data-venture-compact-map-marker";
 const MEDIA = "data-venture-list-media";
 const BODY = "data-venture-list-content";
 const ACTIONS = "data-venture-list-actions";
@@ -112,22 +111,8 @@ function polishList() {
   }
 }
 
-function polishMarkers() {
-  for (const marker of Array.from(document.querySelectorAll<HTMLElement>(".maplibregl-marker"))) {
-    marker.setAttribute(MARKER, "true");
-    for (const node of [marker, ...Array.from(marker.querySelectorAll<HTMLElement>("span,b,strong,i,div"))]) {
-      if (node.children.length > 0) continue;
-      if (/^\d{1,3}$/.test(clean(node.textContent))) {
-        node.textContent = "";
-        node.setAttribute("aria-hidden", "true");
-      }
-    }
-  }
-}
-
 function polish() {
   polishList();
-  polishMarkers();
   markHearts(document);
 }
 

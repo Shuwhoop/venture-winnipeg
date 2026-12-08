@@ -18,6 +18,9 @@ import styles from "./explore-map-card.module.css";
 type ExploreMapCardProps = {
   listing: Listing;
   index: number;
+  total: number;
+  // Low sheet: hide the bottom row so the map keeps more room.
+  compact?: boolean;
   selected: boolean;
   userLocation: GeoPoint | null;
   onFocus: (listing: Listing) => void;
@@ -41,12 +44,14 @@ function isKnown(value?: string | null) {
 }
 
 // One compact card in the Explore map's swipeable row, same family as the
-// list rows: photo with the pin number, name, when/open status, area, price
+// list rows: photo, name, when/open status, area, price
 // and distance. Tapping the card opens the listing; swiping moves the map
 // to the next pin (handled by the rail in explore-experience).
 export function ExploreMapCard({
   listing,
   index,
+  total,
+  compact = false,
   selected,
   userLocation,
   onFocus
@@ -81,9 +86,11 @@ export function ExploreMapCard({
 
   return (
     <article
-      className={`${styles.card} ${selected ? styles.cardSelected : ""}`}
+      className={`${styles.card} ${selected ? styles.cardSelected : ""} ${
+        compact ? styles.cardCompact : ""
+      }`}
       data-listing-key={listingKey}
-      aria-label={`${index + 1}. ${listing.name}`}
+      aria-label={`${index + 1} of ${total}. ${listing.name}`}
       onFocus={() => {
         if (!selected) {
           onFocus(listing);
@@ -121,11 +128,6 @@ export function ExploreMapCard({
         aria-hidden="true"
       >
         {imageUrl ? null : listing.category.trim().charAt(0).toUpperCase()}
-        <span
-          className={`${styles.pin} ${isEvent ? styles.pinEvent : ""}`}
-        >
-          {index + 1}
-        </span>
       </div>
 
       <div className={styles.text}>
