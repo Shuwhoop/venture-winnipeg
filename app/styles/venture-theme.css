@@ -317,8 +317,7 @@ h4,
 .profile-card > span,
 .outing-results-heading > span,
 .saved-outing-detail-heading > span,
-.venture-wizard-heading > span,
-.outing-wizard-heading > span {
+.venture-wizard-heading > span {
   color:
     var(--venture-red);
   font-size: 0.61rem;
@@ -378,36 +377,6 @@ h4,
 }
 
 /* Search, modes and filters */
-
-.mode-switcher {
-  padding: 5px;
-  border:
-    2px solid
-    var(--venture-ink);
-  border-radius: 16px;
-  background:
-    var(--venture-cream);
-  gap: 4px;
-}
-
-.mode-switcher a,
-.mode-switcher button {
-  padding: 10px 7px;
-  border-radius: 11px;
-  color:
-    var(--venture-muted);
-  font-size: 0.72rem;
-  font-weight: 850;
-}
-
-.mode-switcher a.active,
-.mode-switcher button.active,
-.mode-switcher .active {
-  background:
-    var(--venture-ink);
-  color: var(--v-on-inverse);
-  box-shadow: none;
-}
 
 .search-button,
 .search-field {
@@ -639,138 +608,6 @@ h4,
 
 /* Homepage */
 
-.outing-builder-hero {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    radial-gradient(
-      circle at 87% 15%,
-      color-mix(in srgb, var(--v-primary) 16%, transparent),
-      transparent 25%
-    ),
-    linear-gradient(
-      140deg,
-      var(--v-surface) 0%,
-      var(--venture-cream) 54%,
-      var(--venture-yellow) 100%
-    );
-  color:
-    var(--venture-ink);
-  box-shadow:
-    8px 9px 0
-    rgba(36, 31, 32, 0.14);
-}
-
-.outing-builder-glow {
-  background:
-    color-mix(in srgb, var(--v-primary) 14%, transparent);
-}
-
-.outing-builder-eyebrow {
-  color:
-    var(--venture-red);
-}
-
-.outing-builder-content h1 {
-  color:
-    var(--venture-ink);
-  font-family:
-    var(--venture-display-font);
-  font-weight: 950;
-  line-height: 0.98;
-}
-
-.outing-builder-content > p {
-  color:
-    var(--venture-ink-soft);
-}
-
-.outing-builder-features span {
-  border:
-    2px solid
-    var(--venture-ink);
-  background:
-    var(--v-surface);
-  color:
-    var(--venture-ink);
-}
-
-.outing-builder-primary {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-red);
-  color: var(--v-on-primary);
-  box-shadow:
-    4px 4px 0
-    var(--v-sticker);
-}
-
-.outing-builder-secondary {
-  border:
-    2px solid
-    var(--venture-ink);
-  background: var(--v-surface);
-  color:
-    var(--venture-ink);
-}
-
-.outing-builder-preview {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-ink);
-  color: var(--v-on-inverse);
-}
-
-.outing-builder-preview-heading span {
-  color:
-    var(--venture-yellow);
-}
-
-.outing-builder-preview-stop b {
-  background:
-    var(--venture-red);
-}
-
-.outing-builder-preview-line span {
-  background:
-    var(--venture-yellow);
-}
-
-.pairing-card {
-  border:
-    2px solid
-    var(--venture-ink);
-  background:
-    var(--venture-yellow-soft);
-  box-shadow:
-    5px 6px 0
-    rgba(36, 31, 32, 0.11);
-}
-
-.pairing-icon {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-red);
-  color: var(--v-on-primary);
-}
-
-.pairing-card small {
-  color:
-    var(--venture-red);
-}
-
-.pairing-card > strong {
-  color:
-    var(--venture-ink);
-}
-
 .newsletter-panel {
   position: relative;
   overflow: hidden;
@@ -910,10 +747,8 @@ h4,
 
 /* Results, timelines and saved outings */
 
-.outing-plan-summary > div,
 .outing-stop-card,
 .saved-outing-card,
-.reason-card,
 .trust-panel,
 .fact-grid div,
 .saved-inline-state,
@@ -925,11 +760,6 @@ h4,
     var(--v-surface);
 }
 
-.outing-plan-summary > div {
-  border-width: 2px;
-}
-
-.outing-plan-summary span,
 .outing-stop-topline > span,
 .saved-outing-card-top
   > div > span,
@@ -968,11 +798,6 @@ h4,
     var(--venture-red);
 }
 
-.outing-travel-row span {
-  color:
-    var(--venture-red);
-}
-
 .outing-stop-details span {
   border:
     1px solid
@@ -981,34 +806,11 @@ h4,
     var(--venture-cream);
 }
 
-.outing-quick-actions button,
 .outing-stop-replace-button {
   border:
     2px solid
     var(--venture-line-dark);
   background: var(--v-surface);
-  color:
-    var(--venture-ink);
-}
-
-.outing-quick-actions button span {
-  color:
-    var(--venture-red);
-}
-
-.outing-quick-actions
-  button.saved {
-  border-color:
-    var(--venture-red);
-  background:
-    var(--venture-yellow-soft);
-  color:
-    var(--venture-ink);
-}
-
-.outing-action-message {
-  background:
-    var(--venture-yellow-soft);
   color:
     var(--venture-ink);
 }
@@ -1115,7 +917,6 @@ h4,
     var(--venture-yellow);
 }
 
-.preferences-panel,
 .report-panel {
   border:
     2px solid
@@ -1123,15 +924,13 @@ h4,
   background: var(--v-surface);
 }
 
-.preference-heading > span,
 .report-panel summary,
 .report-toggle > b {
   color:
     var(--venture-red);
 }
 
-.profile-field,
-.preference-group legend {
+.profile-field {
   color:
     var(--venture-ink);
 }
@@ -1155,34 +954,6 @@ h4,
 .report-form textarea:focus,
 .report-form input:focus {
   border-color:
-    var(--venture-red);
-}
-
-.preference-options button {
-  border:
-    2px solid
-    var(--venture-line-dark);
-  background:
-    var(--v-surface);
-  color:
-    var(--venture-ink);
-}
-
-.preference-options
-  button.selected {
-  border-color:
-    var(--venture-ink);
-  background:
-    var(--venture-yellow);
-  color:
-    var(--venture-ink);
-  box-shadow:
-    3px 3px 0
-    var(--v-sticker);
-}
-
-.preference-toggle input {
-  accent-color:
     var(--venture-red);
 }
 
@@ -1334,7 +1105,6 @@ h4,
 
 /* Outing wizard integration */
 
-.outing-wizard-heading h1,
 .venture-wizard-heading h1,
 .outing-results-heading h1,
 .saved-outing-detail-heading h1 {
@@ -1347,13 +1117,11 @@ h4,
   text-wrap: balance;
 }
 
-.outing-wizard-progress-track,
 .venture-wizard-progress-track {
   background:
     var(--v-surface-2);
 }
 
-.outing-wizard-progress-track span,
 .venture-wizard-progress-track span {
   background:
     linear-gradient(
@@ -1364,7 +1132,6 @@ h4,
     );
 }
 
-.outing-wizard-next,
 .venture-wizard-next {
   border:
     3px solid
@@ -1377,7 +1144,6 @@ h4,
     var(--v-sticker);
 }
 
-.outing-wizard-back,
 .venture-wizard-back {
   border:
     2px solid
@@ -1576,114 +1342,6 @@ h4,
     transition-duration:
       0.001ms !important;
   }
-}/* Homepage hero colour and wrapping fixes */
-
-.outing-builder-hero {
-  grid-template-columns: 1fr !important;
-  align-items: stretch;
-  gap: 24px;
-}
-
-/* Prevent words like "should" and "tonight" from splitting */
-
-.outing-builder-content {
-  min-width: 0;
-}
-
-.outing-builder-content h1 {
-  width: 100%;
-  max-width: 420px;
-  margin: 0;
-
-  color: var(--venture-ink);
-
-  font-size:
-    clamp(2.65rem, 12vw, 4rem);
-
-  line-height: 0.94;
-  letter-spacing: -0.06em;
-
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: none;
-  text-wrap: balance;
-}
-
-/* Keep the paragraph comfortably readable */
-
-.outing-builder-content > p {
-  max-width: 410px;
-}
-
-/* Replace the black itinerary preview with rich red */
-
-.outing-builder-preview {
-  width: 100%;
-  padding: 18px;
-
-  border:
-    3px solid
-    var(--venture-ink);
-
-  border-radius: 20px;
-
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      color-mix(in srgb, var(--v-accent) 28%, transparent),
-      transparent 35%
-    ),
-    linear-gradient(
-      145deg,
-      var(--venture-red-dark),
-      var(--venture-red)
-    );
-
-  color: var(--v-on-primary);
-
-  box-shadow:
-    6px 7px 0
-    rgba(36, 31, 32, 0.16);
-
-  backdrop-filter: none;
-}
-
-.outing-builder-preview-heading span {
-  color:
-    var(--venture-yellow);
-}
-
-.outing-builder-preview-heading strong {
-  color: #ffffff;
-}
-
-.outing-builder-preview-stop b {
-  border:
-    2px solid
-    var(--venture-ink);
-
-  background:
-    var(--venture-yellow);
-
-  color:
-    var(--venture-ink);
-}
-
-.outing-builder-preview-stop small {
-  color:
-    #ffe8e8;
-}
-
-.outing-builder-preview-stop strong {
-  color: #ffffff;
-}
-
-.outing-builder-preview-line span {
-  width: 3px;
-  border-radius: 999px;
-
-  background:
-    var(--venture-yellow);
 }
 
 /* Replace the black newsletter with a warm gold panel */
@@ -1758,27 +1416,7 @@ h4,
   font-weight: 900;
 }
 
-/* Keep the hero stacked on desktop browser widths */
-
-@media (min-width: 760px) {
-  .outing-builder-hero {
-    grid-template-columns: 1fr !important;
-    padding: 28px 24px;
-  }
-
-  .outing-builder-preview {
-    max-width: none;
-  }
-}
-
-@media (max-width: 390px) {
-  .outing-builder-content h1 {
-    max-width: 350px;
-
-    font-size:
-      clamp(2.35rem, 12vw, 3.25rem);
-  }
-}/* Animated Venture night story */
+/* Animated Venture night story */
 
 .venture-night-animation {
   position: relative;
@@ -2452,7 +2090,9 @@ h4,
   .venture-night-animation * {
     animation: none !important;
   }
-}/* Simplified homepage search */
+}
+
+/* Simplified homepage search */
 
 .venture-simple-search {
   display: flex;
@@ -2509,15 +2149,6 @@ h4,
 
   background:
     var(--venture-cream);
-}
-/* Shared neighbourhood picker theme */
-.neighbourhood-search-row input:focus {
-  border-color: var(--venture-red);
-  outline: 3px solid color-mix(in srgb, var(--v-primary) 12%, transparent);
-}
-
-.neighbourhood-search-row > button {
-  box-shadow: 3px 3px 0 var(--venture-yellow);
 }
 
 /* VENTURE ACCESSIBILITY + ANALYTICS V1.0 START */

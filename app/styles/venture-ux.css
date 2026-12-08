@@ -13,26 +13,6 @@
 .bottom-nav { bottom:calc(10px + env(safe-area-inset-bottom)); }
 .save-button { min-width:44px; min-height:44px; }
 
-/* Builder controls stay in document flow, above the persistent navigation. */
-.outing-wizard { padding-bottom:32px; }
-.outing-wizard-heading h1 { font-size:clamp(1.75rem,6.5vw,2.25rem); line-height:1.2; }
-.outing-wizard-heading > p { font-size:1rem; line-height:1.6; }
-.outing-wizard-heading h1:focus { outline:none; }
-.outing-wizard :is(.wizard-small-grid,.wizard-choice-grid,.transport-grid) button { min-height:48px; }
-.outing-wizard button { touch-action:manipulation; }
-.outing-wizard :is(input[type="date"],input[type="time"]) { min-width:0; max-width:100%; min-height:48px; font-size:1rem; }
-.wizard-date-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.wizard-date-grid label { min-width:0; }
-.outing-wizard-actions { position:static; padding:16px 0 8px; background:transparent; display:flex; flex-wrap:wrap; gap:12px; }
-.outing-wizard-actions .outing-wizard-next { flex:1 1 180px; min-height:52px; white-space:normal; line-height:1.4; }
-.outing-wizard-actions .outing-wizard-back { min-width:88px; min-height:52px; }
-.outing-flow-message,.outing-flow-error { margin:0 0 16px; border:1px solid var(--v-line); border-radius:14px; background:var(--v-error-soft); padding:14px; font-size:.9375rem; line-height:1.5; }
-.outing-flow-error { background:var(--v-base); border-color:var(--v-error); }
-.review-compact-grid > div { min-width:0; }
-.review-compact-grid > div > span { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.outing-wizard .outing-review-edit { display:inline-flex; align-items:center; min-width:44px; min-height:44px; border:0; background:transparent; color:var(--v-primary); font-size:.875rem; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-.outing-wizard .review-compact-grid strong { font-size:1rem; line-height:1.4; }
-
 /* Profile keeps optional identity details separate from useful planning controls. */
 [class*="profile-system-module"][class$="__guestHero"] h1 { font-size:clamp(1.75rem,7vw,2.5rem); line-height:1.15; }
 [class*="profile-system-module"][class$="__guestHero"] { padding:24px 20px; }
@@ -47,29 +27,15 @@
 [class*="profile-system-module"][class$="__passIdentityCopy"] { min-width:0; }
 [class*="profile-system-module"][class$="__passIdentityCopy"] h1 { font-size:clamp(1.5rem,6vw,2rem); line-height:1.2; white-space:normal; }
 [class*="profile-system-module"][class$="__collectionSummary"] { min-height:48px; border-radius:10px; }
-@media (max-width:350px) {
-  .outing-wizard-actions .outing-wizard-next { flex-basis:100%; order:-1; }
-  .wizard-date-grid { grid-template-columns:minmax(0,1fr); }
-  .review-compact-grid { grid-template-columns:minmax(0,1fr); }
-}
 @media (prefers-reduced-motion:reduce) {
   .page-content *, .page-content *::before, .page-content *::after {
     scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;
   }
 }
-
-.outing-restart { margin:0 0 16px; color:var(--venture-muted); }
-.outing-restart summary { width:fit-content; min-height:44px; padding:12px 0; font-size:.875rem; text-decoration:underline; cursor:pointer; }
-.outing-restart p { font-size:.9375rem; line-height:1.5; }
-.outing-restart button { min-height:44px; padding:10px 12px; border:1px solid var(--venture-line); border-radius:12px; background:var(--v-surface); color:var(--venture-ink); font:inherit; cursor:pointer; }
-.outing-time-note { font-size:.875rem; line-height:1.5; color:var(--venture-muted); }
 .outing-map-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:16px; border:1px solid var(--venture-line); border-radius:16px; background:var(--venture-paper); color:var(--venture-ink); text-align:left; cursor:pointer; font:inherit; }
 .outing-map-toggle > span:first-child { display:grid; gap:5px; }
 .outing-map-toggle small { font-size:.875rem; color:var(--venture-muted); }
 .outing-map-toggle > span:last-child { font-size:1.5rem; }
-.outing-plan-details { margin-block:20px; border:1px solid var(--venture-line); border-radius:18px; background:var(--venture-paper); }
-.outing-plan-details > summary { min-height:56px; padding:18px 16px; font-size:1rem; font-weight:750; cursor:pointer; }
-.outing-plan-details > section { padding:16px; }
 .outing-action-dock button { min-height:64px; }
 .outing-action-dock button strong { font-size:1rem; line-height:1.4; }
 .outing-action-dock button small { font-size:.8125rem; line-height:1.4; }

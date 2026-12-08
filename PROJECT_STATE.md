@@ -28,10 +28,14 @@ Short running log so each session can pick up without rereading old conversation
 - `npm run check` passed (37 warnings, 2 fewer; 80 tests; build OK). Checked
   with phone screenshots (light + dark) using sample places; the recipe sent
   to the generator was verified.
+- Merged as PR #45.
+- Cleanup (same day): deleted ~5,600 lines of unused CSS left by the old
+  builder (wizard, mode-choice, planning art, old pickers, plan snapshot) from
+  `app/globals.css` and `app/styles/*.css`. Only rules whose classes appear in
+  no .ts/.tsx file were removed. Other unused CSS (old saved-outing, profile,
+  detail page styles) was left for a separate cleanup.
 - Not done / follow-ups: "Near me" (generator has no location input);
-  dead global CSS for the old wizard (`outing-wizard*`, `mode-choice*`) and
-  the results "snapshot" styles can be deleted; rest of the results page
-  (stop cards, action dock) not restyled yet.
+  rest of the results page (stop cards, action dock) not restyled yet.
 
 ## 2026-12-08 — Claude session 7, part 2 (dark mode pins)
 - Branch `claude/youthful-johnson-vu0dpr` (restarted from main after PR #43; not
