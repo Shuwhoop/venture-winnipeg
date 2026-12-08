@@ -2,6 +2,37 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 8 (new 4-step outing builder)
+- Canvas with the picks: https://claude.ai/artifact/AQMhB6cPqZGxmFgpH5gw7p
+  (1A animated occasions, 2A layout with 2B's day strip, 3B lineup, 4, 5A).
+- Branch `claude/blissful-einstein-gz5o0l`, not committed yet.
+- `/build-outing` rebuilt: 9 steps → 4. Who's it for (6 animated occasion
+  tiles + group size) / When (14-day strip + calendar, time window slider
+  10 am–2 am in 15-min steps, 2–6 h, presets) / What's the plan (lineup of
+  stops: "Venture picks" or Choose a real place from a sheet; add/remove,
+  max 5; "lean toward" interests) / Budget & getting there (budget, transport
+  sets max hop, Where = Anywhere or Pick areas sheet, More options sheet:
+  alcohol-free, new places only, longest hop, must include, avoid).
+  No review page: "Build my outing" goes straight to results.
+- Same `OutingDraft` contract, so the generator is unchanged. Lineup maps to
+  `mix`, or `anchor` when a place is picked (Venture builds around one place
+  at a time; picking a second replaces the first, with a note).
+- `parseDurationHours` now reads decimals ("3.5 hours"), still clamped 2–6.
+- Header and tabs hidden while building (`venture-builder-route` body class,
+  rules at the end of `app/globals.css`). Sticky Continue with a live recap.
+- Results page: new "Your plan" card (day + time window, people, cost each,
+  travel, Edit) under the title; the old collapsed "Plan details" removed.
+- New: `builder-steps.tsx`, `occasion-art.tsx`, `builder.module.css`,
+  `results/plan-summary-card.tsx`. Deleted: old step content, count
+  stepper, old builder CSS, planning-mode illustration, neighbourhood picker.
+- `npm run check` passed (37 warnings, 2 fewer; 80 tests; build OK). Checked
+  with phone screenshots (light + dark) using sample places; the recipe sent
+  to the generator was verified.
+- Not done / follow-ups: "Near me" (generator has no location input);
+  dead global CSS for the old wizard (`outing-wizard*`, `mode-choice*`) and
+  the results "snapshot" styles can be deleted; rest of the results page
+  (stop cards, action dock) not restyled yet.
+
 ## 2026-12-08 — Claude session 7, part 2 (dark mode pins)
 - Branch `claude/youthful-johnson-vu0dpr` (restarted from main after PR #43; not
   committed or pushed yet).

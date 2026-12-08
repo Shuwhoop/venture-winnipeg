@@ -1,0 +1,82 @@
+.card {
+  margin: 14px 0 16px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.edit {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--v-line-strong);
+  border-radius: 999px;
+  color: var(--v-primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.edit:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.icon {
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.text strong {
+  font-size: 14px;
+}
+
+.text small {
+  font-size: 12px;
+  color: var(--v-muted);
+}

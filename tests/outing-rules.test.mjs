@@ -114,6 +114,8 @@ test("clock and duration parsing enforce the supported outing window", () => {
   assert.equal(parseClockTime("25:00"), null);
   assert.equal(parseDurationHours("1 hour"), 2);
   assert.equal(parseDurationHours("8 hours"), 6);
+  assert.equal(parseDurationHours("3.5 hours"), 3.5);
+  assert.equal(parseDurationHours("5+ hours"), 5);
 });
 
 test("overnight place hours remain available after midnight", () => {

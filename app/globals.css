@@ -8533,3 +8533,9 @@ button { cursor: pointer; }
 }
 /* END VENTURE MAP PIN ANCHOR LOCK v0.1 */
 
+
+/* Outing builder: a focused task, so the app header and tabs step aside. */
+body.venture-builder-route .app-header,
+body.venture-builder-route .bottom-nav { display: none !important; }
+body.venture-builder-route .app-shell { padding-bottom: 0 !important; }
+body.venture-builder-route .page-content { padding: 0 !important; }

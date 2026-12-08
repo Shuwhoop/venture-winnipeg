@@ -1,1221 +1,686 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
-  useState,
-  type CSSProperties
+  useState
 } from "react";
+import Link from "next/link";
 
 import { OutingResultTransition } from "@/components/outing-result-transition";
-
 import {
-  BuilderStepContent
-} from "./builder-step-content";
-
-import {
-  TOTAL_STEPS,
-  BUILDER_SESSION_KEY,
-  STEP_VISUALS,
-  soloVibes,
-  groupVibes,
-  groupPriorities,
-  standardInterestOptions,
-  durationOptions,
-  getTodayInputValue,
-  isFutureOuting,
-  toggleValue,
-  parsePreferenceTerms,
-  getMixTotal,
-  textRequestsSomewhereNew,
-  getStepContent,
-  type PlanningMode,
-  type BuildMethod,
-  type StopKind,
-  type DiscoveryPreference,
-  type StopMix,
-  type SoloVibe,
-  type SoloPace,
-  type GroupVibe,
-  type GroupPriority,
-  type AnchorOption,
+  OUTING_DRAFT_KEY,
   type OutingDraft
-} from "./builder-model";
-
-import {
-  OUTING_DRAFT_KEY
 } from "@/lib/outings/outing-draft";
-
-import styles from "./build-outing-experience.module.css";
-
 import {
   defaultPreferences,
   loadPreferences,
-  type BudgetPreference,
-  type VenturePreferences
+  type BudgetPreference
 } from "@/lib/profile-preferences";
-
 import {
   getVisitedEventOccurrenceKeys,
   getVisitedListingKeys
 } from "@/lib/visit-history";
 
+import {
+  BUILDER_SESSION_KEY,
+  MAX_STOPS,
+  TOTAL_STEPS,
+  clampWindow,
+  formatClock,
+  formatDayLabel,
+  getBudgetLabel,
+  getDayOptions,
+  getOccasion,
+  getTodayInputValue,
+  getWinnipegNowMinutes,
+  isFutureOuting,
+  lineupToDraft,
+  makeLineup,
+  maxTravelOptions,
+  parsePreferenceTerms,
+  partySizeFor,
+  standardInterestOptions,
+  stopKindDetails,
+  textRequestsSomewhereNew,
+  toDurationText,
+  toTimeValue,
+  toggleValue,
+  transportationOptions,
+  travelMinutesFor,
+  type AnchorOption,
+  type LineupSlot,
+  type OccasionId,
+  type StopKind,
+  type TimeWindow
+} from "./builder-model";
+import {
+  AreaPicker,
+  BudgetStep,
+  LineupStep,
+  MoreOptions,
+  OccasionStep,
+  PlacePicker,
+  Sheet,
+  WhenStep
+} from "./builder-steps";
+import styles from "./builder.module.css";
+
+const STEP_COPY = [
+  { title: "Who's it for?", lead: "Pick the kind of outing. You can change it later." },
+  { title: "When?", lead: "Times are in Winnipeg." },
+  { title: "What's the plan?", lead: "Fill a stop yourself, or let Venture pick." },
+  { title: "Budget & getting there", lead: "Filled in from your profile." }
+];
+
+const DEFAULT_WINDOW: TimeWindow = { start: 18 * 60, end: 21 * 60 };
+
+type SheetName = "place" | "areas" | "more" | null;
+
+type SavedSession = {
+  date: string;
+  step: number;
+  occasionId: OccasionId | null;
+  partySize: number;
+  dateKey: string;
+  window: TimeWindow;
+  slots: LineupSlot[];
+  lineupTouched: boolean;
+  pickedSlotId: string | null;
+  pick: AnchorOption | null;
+  interests: string[];
+  budget: BudgetPreference;
+  transportation: string;
+  maxTravelMinutes: number;
+  areaMode: "anywhere" | "areas";
+  neighbourhoods: string[];
+  alcoholFree: boolean;
+  newOnly: boolean;
+  mustIncludeText: string;
+  avoidText: string;
+};
+
+function readSession(today: string): Partial<SavedSession> | null {
+  try {
+    const raw = window.sessionStorage.getItem(BUILDER_SESSION_KEY);
+    const value = raw ? (JSON.parse(raw) as Partial<SavedSession>) : null;
+
+    return value && typeof value === "object" && value.date === today ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.length <= 50 && value.every((item) => typeof item === "string" && item.length <= 200);
+
+const isKind = (value: unknown): value is StopKind =>
+  value === "food" || value === "event" || value === "drinks";
+
 export default function BuildOutingPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStepRender = useRef(true);
-  const [sessionReady, setSessionReady] = useState(false);
-  const [flowMessage, setFlowMessage] = useState("");
-  const [launchError, setLaunchError] = useState("");
-  const [reviewReturn, setReviewReturn] = useState(false);
-  const [
-    currentStep,
-    setCurrentStep
-  ] = useState(0);
+  const requestedAnchorRef = useRef<string | null>(null);
 
-  const [
-    isLaunchingResults,
-    setIsLaunchingResults
-  ] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [step, setStep] = useState(0);
+  const [todayKey, setTodayKey] = useState("");
+  const [nowMinutes, setNowMinutes] = useState(0);
 
-  const [
-    planningMode,
-    setPlanningMode
-  ] =
-    useState<PlanningMode | null>(
-      null
-    );
-
-  const [
-    buildMethod,
-    setBuildMethod
-  ] =
-    useState<BuildMethod | null>(
-      null
-    );
-
-  const [
-    profilePreferences,
-    setProfilePreferences
-  ] =
-    useState<VenturePreferences>(
-      defaultPreferences
-    );
-
-  const [
-    selectedInterests,
-    setSelectedInterests
-  ] = useState<string[]>(
-    defaultPreferences.interests
-  );
-
-  const [
-    selectedNeighbourhoods,
-    setSelectedNeighbourhoods
-  ] = useState<string[]>(
-    defaultPreferences.neighbourhoods
-  );
-
-  const [
-    budget,
-    setBudget
-  ] = useState<BudgetPreference>(
-    defaultPreferences.budget
-  );
-
-  const [
-    alcoholFree,
-    setAlcoholFree
-  ] = useState(
-    defaultPreferences.alcoholFree
-  );
-
-  const [
-    outingDate,
-    setOutingDate
-  ] = useState("");
-
-  const [
-    startTime,
-    setStartTime
-  ] = useState("18:00");
-
-  const [
-    duration,
-    setDuration
-  ] = useState("3 hours");
-
-  const [
-    transportation,
-    setTransportation
-  ] = useState("Transit");
-
-  const [
-    partySize,
-    setPartySize
-  ] = useState(2);
-
-  const [
-    maxTravelMinutes,
-    setMaxTravelMinutes
-  ] = useState(20);
-
-  const [
-    mustIncludeText,
-    setMustIncludeText
-  ] = useState("");
-
-  const [
-    avoidText,
-    setAvoidText
-  ] = useState("");
-
-  const [
-    discoveryPreference,
-    setDiscoveryPreference
-  ] = useState<DiscoveryPreference>("best");
-
-  const [
-    stopMix,
-    setStopMix
-  ] = useState<StopMix>({
-    food: 1,
-    events: 1,
-    drinks: 1
-  });
-
-  const [
-    totalStops,
-    setTotalStops
-  ] = useState(3);
-
-  const [
-    allowedKinds,
-    setAllowedKinds
-  ] = useState<StopKind[]>([
-    "food",
-    "event",
-    "drinks"
-  ]);
-
-  const [
-    soloVibe,
-    setSoloVibe
-  ] =
-    useState<SoloVibe | null>(
-      null
-    );
-
-  const [
-    soloPace,
-    setSoloPace
-  ] =
-    useState<SoloPace | null>(
-      "balanced"
-    );
-
-  const [
-    groupVibe,
-    setGroupVibe
-  ] =
-    useState<GroupVibe | null>(
-      null
-    );
-
-  const [
-    groupPriority,
-    setGroupPriority
-  ] =
-    useState<GroupPriority | null>(
-      "everyone-happy"
-    );
-
-  const [
-    anchorOptions,
-    setAnchorOptions
-  ] = useState<AnchorOption[]>(
-    []
-  );
-
-  const [
-    anchorListingKey,
-    setAnchorListingKey
-  ] = useState<string | null>(
-    null
-  );
-
-  const [
-    anchorLoading,
-    setAnchorLoading
-  ] = useState(false);
-
-  const [
-    anchorError,
-    setAnchorError
-  ] = useState("");
-
-  const [
-    anchorQuery,
-    setAnchorQuery
-  ] = useState("");
-
-  const [
-    anchorKindFilter,
-    setAnchorKindFilter
-  ] = useState<
-    StopKind | "all"
-  >("all");
+  const [occasionId, setOccasionId] = useState<OccasionId | null>(null);
+  const [partySize, setPartySize] = useState(2);
+  const [dateKey, setDateKey] = useState("");
+  const [timeWindow, setTimeWindow] = useState<TimeWindow>(DEFAULT_WINDOW);
+  const [slots, setSlots] = useState<LineupSlot[]>(() => makeLineup(["food", "event", "drinks"]));
+  const [lineupTouched, setLineupTouched] = useState(false);
+  const slotsRef = useRef(slots);
+  const pickRef = useRef<AnchorOption | null>(null);
 
   useEffect(() => {
-    const loadedPreferences =
-      loadPreferences();
+    slotsRef.current = slots;
+  }, [slots]);
+  const [pickedSlotId, setPickedSlotId] = useState<string | null>(null);
+  const [pick, setPick] = useState<AnchorOption | null>(null);
 
-    setProfilePreferences(
-      loadedPreferences
-    );
+  useEffect(() => {
+    pickRef.current = pick;
+  }, [pick]);
+  const [lineupNotice, setLineupNotice] = useState("");
+  const [profileInterests, setProfileInterests] = useState<string[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [budget, setBudget] = useState<BudgetPreference>(defaultPreferences.budget);
+  const [transportation, setTransportation] = useState("Transit");
+  const [maxTravelMinutes, setMaxTravelMinutes] = useState(25);
+  const [areaMode, setAreaMode] = useState<"anywhere" | "areas">("anywhere");
+  const [neighbourhoods, setNeighbourhoods] = useState<string[]>([]);
+  const [alcoholFree, setAlcoholFree] = useState(false);
+  const [newOnly, setNewOnly] = useState(false);
+  const [mustIncludeText, setMustIncludeText] = useState("");
+  const [avoidText, setAvoidText] = useState("");
 
-    setSelectedInterests(
-      loadedPreferences.interests
-    );
+  const [sheet, setSheet] = useState<SheetName>(null);
+  const [choosingSlotId, setChoosingSlotId] = useState<string | null>(null);
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [options, setOptions] = useState<AnchorOption[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState(false);
+  const [optionsError, setOptionsError] = useState("");
+  const [launching, setLaunching] = useState(false);
+  const [launchError, setLaunchError] = useState("");
+  const [flowMessage, setFlowMessage] = useState("");
 
-    setSelectedNeighbourhoods(
-      loadedPreferences.neighbourhoods
-    );
+  /* Load profile defaults, a saved session, and a "plan around it" listing. */
+  useEffect(() => {
+    const today = getTodayInputValue();
+    const preferences = loadPreferences();
+    const requestedAnchor = new URLSearchParams(window.location.search).get("anchor");
 
-    setBudget(
-      loadedPreferences.budget
-    );
+    setTodayKey(today);
+    setNowMinutes(getWinnipegNowMinutes());
+    setDateKey(today);
+    setProfileInterests(preferences.interests);
+    setInterests(preferences.interests);
+    setBudget(preferences.budget);
+    setAlcoholFree(preferences.alcoholFree);
+    if (preferences.neighbourhoods.length > 0) {
+      setNeighbourhoods(preferences.neighbourhoods);
+      setAreaMode("areas");
+    }
 
-    setAlcoholFree(
-      loadedPreferences.alcoholFree
-    );
+    const saved = requestedAnchor ? null : readSession(today);
 
-    setOutingDate(
-      getTodayInputValue()
-    );
-
-    const requestedAnchor =
-      new URLSearchParams(
-        window.location.search
-      ).get("anchor");
+    if (saved) {
+      const occasion = getOccasion(saved.occasionId);
+      if (occasion) setOccasionId(occasion.id);
+      if (typeof saved.step === "number" && Number.isInteger(saved.step) && saved.step >= 0 && saved.step < TOTAL_STEPS) setStep(saved.step);
+      if (typeof saved.partySize === "number" && saved.partySize >= 1 && saved.partySize <= 12) setPartySize(saved.partySize);
+      if (typeof saved.dateKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.dateKey) && saved.dateKey >= today) setDateKey(saved.dateKey);
+      if (saved.window && typeof saved.window.start === "number" && typeof saved.window.end === "number") {
+        setTimeWindow(clampWindow(saved.window, "end"));
+      }
+      if (Array.isArray(saved.slots) && saved.slots.length >= 1 && saved.slots.length <= MAX_STOPS && saved.slots.every((slot) => slot && typeof slot.id === "string" && isKind(slot.kind))) {
+        setSlots(saved.slots);
+      }
+      if (typeof saved.lineupTouched === "boolean") setLineupTouched(saved.lineupTouched);
+      if (saved.pick && typeof saved.pick.key === "string" && typeof saved.pickedSlotId === "string") {
+        setPick(saved.pick);
+        setPickedSlotId(saved.pickedSlotId);
+      }
+      if (isStrings(saved.interests)) setInterests(saved.interests);
+      if (["free", "under-40", "under-80", "flexible"].includes(String(saved.budget))) setBudget(saved.budget as BudgetPreference);
+      if (transportationOptions.some((option) => option.value === saved.transportation)) setTransportation(saved.transportation as string);
+      if (typeof saved.maxTravelMinutes === "number" && maxTravelOptions.includes(saved.maxTravelMinutes)) setMaxTravelMinutes(saved.maxTravelMinutes);
+      if (saved.areaMode === "anywhere" || saved.areaMode === "areas") setAreaMode(saved.areaMode);
+      if (isStrings(saved.neighbourhoods)) setNeighbourhoods(saved.neighbourhoods);
+      if (typeof saved.alcoholFree === "boolean") setAlcoholFree(saved.alcoholFree);
+      if (typeof saved.newOnly === "boolean") setNewOnly(saved.newOnly);
+      if (typeof saved.mustIncludeText === "string") setMustIncludeText(saved.mustIncludeText.slice(0, 200));
+      if (typeof saved.avoidText === "string") setAvoidText(saved.avoidText.slice(0, 200));
+      if (occasion) setFlowMessage("Welcome back. Your plan is where you left it.");
+    }
 
     if (requestedAnchor) {
-      setBuildMethod("anchor");
-      setAnchorListingKey(
-        requestedAnchor
-      );
+      requestedAnchorRef.current = requestedAnchor;
     }
 
-    if (!requestedAnchor) {
-      try {
-        const raw = window.sessionStorage.getItem(BUILDER_SESSION_KEY);
-        const draft = raw ? JSON.parse(raw) as Record<string, unknown> : null;
-        const strings = (value: unknown): value is string[] =>
-          Array.isArray(value) && value.length <= 50 && value.every(item => typeof item === "string" && item.length <= 200);
-        if (draft && typeof draft === "object" && draft.date === getTodayInputValue()) {
-          if (draft.planningMode === "solo" || draft.planningMode === "group") setPlanningMode(draft.planningMode);
-          if (draft.buildMethod === "surprise" || draft.buildMethod === "mix" || draft.buildMethod === "anchor") setBuildMethod(draft.buildMethod);
-          if (typeof draft.currentStep === "number" && Number.isInteger(draft.currentStep) && draft.currentStep >= 0 && draft.currentStep < TOTAL_STEPS) setCurrentStep(draft.currentStep);
-          if (typeof draft.reviewReturn === "boolean") setReviewReturn(draft.reviewReturn);
-          if (strings(draft.interests)) setSelectedInterests(draft.interests);
-          if (strings(draft.neighbourhoods)) setSelectedNeighbourhoods(draft.neighbourhoods);
-          if (typeof draft.outingDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(draft.outingDate)) setOutingDate(draft.outingDate);
-          if (typeof draft.startTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(draft.startTime)) setStartTime(draft.startTime);
-          if (typeof draft.duration === "string" && durationOptions.includes(draft.duration)) setDuration(draft.duration);
-          if (["free", "under-40", "under-80", "flexible"].includes(String(draft.budget))) setBudget(draft.budget as BudgetPreference);
-          if (typeof draft.alcoholFree === "boolean") setAlcoholFree(draft.alcoholFree);
-          if (typeof draft.transportation === "string" && ["Walking", "Transit", "Driving", "Rideshare"].includes(draft.transportation)) setTransportation(draft.transportation);
-          if (typeof draft.partySize === "number" && Number.isInteger(draft.partySize) && draft.partySize >= 2 && draft.partySize <= 20) setPartySize(draft.partySize);
-          if (typeof draft.maxTravelMinutes === "number" && [10,20,35,60].includes(draft.maxTravelMinutes)) setMaxTravelMinutes(draft.maxTravelMinutes);
-          if (typeof draft.totalStops === "number" && Number.isInteger(draft.totalStops) && draft.totalStops >= 1 && draft.totalStops <= 5) setTotalStops(draft.totalStops);
-          if (strings(draft.allowedKinds) && draft.allowedKinds.every(kind => ["food","event","drinks"].includes(kind))) setAllowedKinds(draft.allowedKinds as StopKind[]);
-          if (draft.stopMix && typeof draft.stopMix === "object") {
-            const mix = draft.stopMix as StopMix;
-            if ([mix.food, mix.events, mix.drinks].every(n => Number.isInteger(n) && n >= 0) && getMixTotal(mix) <= 5) setStopMix(mix);
-          }
-          if (typeof draft.soloVibe === "string" && soloVibes.some(option => option.id === draft.soloVibe)) setSoloVibe(draft.soloVibe as SoloVibe);
-          if (typeof draft.soloPace === "string" && ["relaxed","balanced","packed"].includes(draft.soloPace)) setSoloPace(draft.soloPace as SoloPace);
-          if (typeof draft.groupVibe === "string" && groupVibes.some(option => option.id === draft.groupVibe)) setGroupVibe(draft.groupVibe as GroupVibe);
-          if (typeof draft.groupPriority === "string" && groupPriorities.some(option => option.id === draft.groupPriority)) setGroupPriority(draft.groupPriority as GroupPriority);
-          if (typeof draft.mustIncludeText === "string") setMustIncludeText(draft.mustIncludeText.slice(0,500));
-          if (typeof draft.avoidText === "string") setAvoidText(draft.avoidText.slice(0,500));
-          if (["best","new-only","mix"].includes(String(draft.discoveryPreference))) setDiscoveryPreference(draft.discoveryPreference as DiscoveryPreference);
-          if (typeof draft.anchorListingKey === "string") setAnchorListingKey(draft.anchorListingKey);
-          if (draft.planningMode === "solo" || draft.planningMode === "group") {
-            setFlowMessage("Welcome back. Your plan is right where you left it.");
-          }
-        }
-      } catch { /* A damaged or unavailable session must not block planning. */ }
-    }
-    setSessionReady(true);
+    setReady(true);
   }, []);
 
+  /* Hide the app header and tabs: building is a focused task. */
   useEffect(() => {
-    if (
-      buildMethod !==
-        "anchor" ||
-      !outingDate
-    ) {
+    document.body.classList.add("venture-builder-route");
+
+    return () => document.body.classList.remove("venture-builder-route");
+  }, []);
+
+  /* Keep progress for this tab, so Back from results or a reload resumes. */
+  useEffect(() => {
+    if (!ready) return;
+
+    const session: SavedSession = {
+      date: todayKey, step, occasionId, partySize, dateKey, window: timeWindow, slots,
+      lineupTouched, pickedSlotId, pick, interests, budget, transportation, maxTravelMinutes,
+      areaMode, neighbourhoods, alcoholFree, newOnly, mustIncludeText, avoidText
+    };
+
+    try {
+      window.sessionStorage.setItem(BUILDER_SESSION_KEY, JSON.stringify(session));
+    } catch {
+      /* Planning still works when storage is blocked. */
+    }
+  }, [ready, todayKey, step, occasionId, partySize, dateKey, timeWindow, slots, lineupTouched,
+    pickedSlotId, pick, interests, budget, transportation, maxTravelMinutes, areaMode,
+    neighbourhoods, alcoholFree, newOnly, mustIncludeText, avoidText]);
+
+  useEffect(() => {
+    if (firstStepRender.current) {
+      firstStepRender.current = false;
       return;
     }
 
-    const controller =
-      new AbortController();
+    headingRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
 
-    async function loadOptions() {
-      setAnchorLoading(true);
-      setAnchorError("");
+  /* Places and events you can pick for a stop (events depend on the day). */
+  useEffect(() => {
+    if (!dateKey) return;
+
+    const controller = new AbortController();
+
+    async function load() {
+      setOptionsLoading(true);
+      setOptionsError("");
 
       try {
-        const parameters =
-          new URLSearchParams({
-            date:
-              outingDate,
-            limit: "120"
-          });
+        const response = await fetch(
+          `/api/outings/options?${new URLSearchParams({ date: dateKey, limit: "120" })}`,
+          { cache: "no-store", signal: controller.signal }
+        );
+        const result = (await response.json()) as { options?: AnchorOption[]; error?: string };
 
-        const response =
-          await fetch(
-            `/api/outings/options?${parameters.toString()}`,
-            {
-              cache:
-                "no-store",
-              signal:
-                controller.signal
-            }
-          );
-
-        const result =
-          (await response.json()) as {
-            options?:
-              AnchorOption[];
-            error?: string;
-          };
-
-        if (
-          !response.ok ||
-          !result.options
-        ) {
-          throw new Error(
-            result.error ||
-              "Venture could not load published listings."
-          );
+        if (!response.ok || !result.options) {
+          throw new Error(result.error || "Venture couldn't load places right now.");
         }
 
-        setAnchorOptions(
-          result.options
-        );
+        setOptions(result.options);
 
-        const queryAnchor =
-          new URLSearchParams(
-            window.location.search
-          ).get("anchor");
-
-        if (
-          queryAnchor &&
-          result.options.some(
-            (option) =>
-              option.key ===
-              queryAnchor
-          )
-        ) {
-          setAnchorListingKey(
-            queryAnchor
-          );
+        /* A picked event belongs to one day: drop it when the day changes. */
+        const current = pickRef.current;
+        if (current?.type === "event" && !result.options.some((option) => option.key === current.key)) {
+          setPick(null);
+          setPickedSlotId(null);
+          setLineupNotice(`${current.name} isn't on ${formatDayLabel(dateKey)}, so Venture will pick that stop.`);
         }
       } catch (error) {
-        if (
-          error instanceof
-            DOMException &&
-          error.name ===
-            "AbortError"
-        ) {
-          return;
-        }
-
-        setAnchorError(
-          error instanceof Error
-            ? error.message
-            : "Venture could not load published listings."
-        );
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setOptionsError(error instanceof Error ? error.message : "Venture couldn't load places right now.");
       } finally {
-        setAnchorLoading(false);
+        setOptionsLoading(false);
       }
     }
 
-    void loadOptions();
+    void load();
 
-    return () => {
-      controller.abort();
-    };
-  }, [
-    buildMethod,
-    outingDate
-  ]);
+    return () => controller.abort();
+  }, [dateKey]);
 
+  /* "Plan around it" from a listing: put it in the lineup once it loads. */
   useEffect(() => {
-    if (!alcoholFree) {
+    const requested = requestedAnchorRef.current;
+
+    if (!requested || optionsLoading || options.length === 0) return;
+
+    requestedAnchorRef.current = null;
+    const option = options.find((item) => item.key === requested);
+
+    if (!option) {
+      setLineupNotice("That listing isn't available on this day. Pick another day, or choose a different stop.");
       return;
     }
 
-    setStopMix(
-      (current) => ({
-        ...current,
-        drinks: 0
-      })
-    );
+    const current = slotsRef.current;
+    const existing = current.find((slot) => slot.kind === option.kind);
 
-    setAllowedKinds(
-      (current) =>
-        current.filter(
-          (kind) =>
-            kind !== "drinks"
-        )
-    );
-  }, [alcoholFree]);
-
-  useEffect(() => {
-    if (
-      groupPriority ===
-      "minimal-travel"
-    ) {
-      setMaxTravelMinutes(
-        (current) =>
-          Math.min(
-            current,
-            10
-          )
-      );
+    setLineupTouched(true);
+    if (existing) {
+      setPickedSlotId(existing.id);
+    } else {
+      const added = { id: `${option.kind}-anchor`, kind: option.kind };
+      setSlots([...current, added].slice(-MAX_STOPS));
+      setPickedSlotId(added.id);
     }
+    setPick(option);
+    setFlowMessage(`Planning around ${option.name}.`);
+  }, [options, optionsLoading]);
 
-    if (
-      groupPriority ===
-      "budget-friendly" &&
-      budget === "flexible"
-    ) {
-      setBudget("under-40");
-    }
-  }, [
-    budget,
-    groupPriority
-  ]);
-
-  const availableInterests =
-    useMemo(
-      () =>
-        Array.from(
-          new Set([
-            ...standardInterestOptions,
-            ...profilePreferences.interests
-          ])
-        ),
-      [
-        profilePreferences.interests
-      ]
-    );
-
-  const mustIncludeTerms =
-    useMemo(
-      () =>
-        parsePreferenceTerms(
-          mustIncludeText
-        ),
-      [mustIncludeText]
-    );
-
-  const avoidTerms =
-    useMemo(
-      () =>
-        parsePreferenceTerms(
-          avoidText
-        ),
-      [avoidText]
-    );
-
-  const effectiveDiscoveryPreference =
-    useMemo(
-      () =>
-        textRequestsSomewhereNew(
-          mustIncludeText,
-          avoidText
-        )
-          ? "new-only" as const
-          : discoveryPreference,
-      [
-        avoidText,
-        discoveryPreference,
-        mustIncludeText
-      ]
-    );
-
-  const selectedAnchor =
-    useMemo(
-      () =>
-        anchorOptions.find(
-          (option) =>
-            option.key ===
-            anchorListingKey
-        ) ?? null,
-      [
-        anchorListingKey,
-        anchorOptions
-      ]
-    );
-
-  const filteredAnchorOptions =
-    useMemo(
-      () => {
-        const query =
-          anchorQuery
-            .trim()
-            .toLowerCase();
-
-        return anchorOptions
-          .filter(
-            (option) =>
-              anchorKindFilter ===
-                "all" ||
-              option.kind ===
-                anchorKindFilter
-          )
-          .filter(
-            (option) =>
-              !query ||
-              [
-                option.name,
-                option.category,
-                option.subtitle,
-                option.neighbourhood
-              ]
-                .join(" ")
-                .toLowerCase()
-                .includes(query)
-          )
-          .slice(0, 30);
-      },
-      [
-        anchorKindFilter,
-        anchorOptions,
-        anchorQuery
-      ]
-    );
-
-  const selectedSoloExperience =
-    useMemo(
-      () =>
-        soloVibes.find(
-          (option) =>
-            option.id ===
-            soloVibe
-        ) ?? null,
-      [soloVibe]
-    );
-
-
-  useEffect(() => {
-    if (!sessionReady) return;
-    try {
-      window.sessionStorage.setItem(BUILDER_SESSION_KEY, JSON.stringify({
-        date: getTodayInputValue(), currentStep, planningMode, buildMethod, reviewReturn,
-        interests: selectedInterests, neighbourhoods: selectedNeighbourhoods,
-        budget, alcoholFree, outingDate, startTime, duration, transportation,
-        partySize, maxTravelMinutes, mustIncludeText, avoidText, discoveryPreference,
-        stopMix, totalStops, allowedKinds, soloVibe, soloPace, groupVibe,
-        groupPriority, anchorListingKey
-      }));
-    } catch { /* Planning remains available when browser storage is restricted. */ }
-  }, [sessionReady, currentStep, planningMode, buildMethod, reviewReturn, selectedInterests,
-    selectedNeighbourhoods, budget, alcoholFree, outingDate, startTime, duration,
-    transportation, partySize, maxTravelMinutes, mustIncludeText, avoidText,
-    discoveryPreference, stopMix, totalStops, allowedKinds, soloVibe, soloPace,
-    groupVibe, groupPriority, anchorListingKey]);
-
-  useEffect(() => {
-    if (firstStepRender.current) { firstStepRender.current = false; return; }
-    headingRef.current?.focus({ preventScroll: true });
-  }, [currentStep]);
-
-  function editReviewStep(step: number) {
-    setReviewReturn(step !== 0 && step !== 1);
-    setCurrentStep(step);
-    setLaunchError("");
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  const selectedGroupExperience =
-    useMemo(
-      () =>
-        groupVibes.find(
-          (option) =>
-            option.id ===
-            groupVibe
-        ) ?? null,
-      [groupVibe]
-    );
-
-  const selectedExperience =
-    planningMode === "solo"
-      ? selectedSoloExperience
-      : selectedGroupExperience;
-
-  const content =
-    getStepContent(
-      currentStep,
-      planningMode,
-      buildMethod
-    );
-
-  const stepVisual =
-    STEP_VISUALS[currentStep];
-
-  const progress =
-    ((currentStep + 1) /
-      TOTAL_STEPS) *
-    100;
-
-  const additionalStopLimit =
-    buildMethod === "anchor"
-      ? 4
-      : 5;
+  const occasion = getOccasion(occasionId);
+  const days = useMemo(() => (todayKey ? getDayOptions(todayKey) : []), [todayKey]);
+  const availableInterests = useMemo(
+    () => Array.from(new Set([...standardInterestOptions, ...profileInterests])),
+    [profileInterests]
+  );
+  const startPassed = dateKey === todayKey && timeWindow.start <= nowMinutes;
+  const transportLabel =
+    transportationOptions.find((option) => option.value === transportation)?.label ?? transportation;
 
   const canContinue =
-    currentStep === 0
-      ? planningMode !== null
-      : currentStep === 1
-        ? buildMethod !== null
-        : currentStep === 2
-          ? Boolean(
-              isFutureOuting(outingDate, startTime) &&
-              startTime &&
-              duration
-            )
-          : currentStep === 3
-            ? buildMethod ===
-              "mix"
-              ? getMixTotal(
-                  stopMix
-                ) > 0
-              : buildMethod ===
-                  "anchor"
-                ? selectedAnchor !==
-                  null
-                : totalStops > 0 &&
-                  allowedKinds.length >
-                    0
-            : currentStep === 4
-              ? planningMode ===
-                "solo"
-                ? Boolean(
-                    soloVibe &&
-                    soloPace
-                  )
-                : Boolean(
-                    groupVibe &&
-                    groupPriority &&
-                    partySize >= 2
-                  )
-              : true;
+    step === 0
+      ? occasion !== null
+      : step === 1
+        ? Boolean(dateKey) && !startPassed
+        : step === 2
+          ? slots.length > 0
+          : true;
 
-  function updateMix(
-    key: keyof StopMix,
-    nextValue: number
-  ) {
-    setStopMix(
-      (current) => {
-        const currentTotal =
-          getMixTotal(current);
+  const recap = [
+    occasion ? (occasion.fixedPartySize === null ? `${occasion.title} · ${partySize}` : occasion.title) : null,
+    step >= 1 && dateKey ? `${formatDayLabel(dateKey)} · ${formatClock(timeWindow.start)}` : null,
+    step >= 2 ? `${slots.length} ${slots.length === 1 ? "stop" : "stops"}` : null,
+    step >= 3 ? getBudgetLabel(budget).toLowerCase() : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-        const difference =
-          nextValue -
-          current[key];
+  const moreSummary = [
+    alcoholFree ? "Alcohol-free" : null,
+    newOnly ? "New places only" : null,
+    mustIncludeText.trim() ? `Must include: ${mustIncludeText.trim()}` : null,
+    avoidText.trim() ? `Avoid: ${avoidText.trim()}` : null
+  ]
+    .filter(Boolean)
+    .join(" · ") || "Alcohol-free, new places only, must include…";
 
-        if (
-          difference > 0 &&
-          currentTotal >=
-            additionalStopLimit
-        ) {
-          return current;
-        }
+  function selectOccasion(id: OccasionId) {
+    const next = getOccasion(id);
 
-        const availableIncrease =
-          Math.max(
-            0,
-            additionalStopLimit -
-              currentTotal
-          );
+    if (!next) return;
 
-        const safeValue =
-          difference > 0
-            ? current[key] +
-              Math.min(
-                difference,
-                availableIncrease
-              )
-            : Math.max(
-                0,
-                nextValue
-              );
+    setOccasionId(id);
+    setPartySize((current) => partySizeFor(next, next.fixedPartySize === null && current < 2 ? 4 : current));
 
-        return {
-          ...current,
-          [key]:
-            safeValue
-        };
-      }
-    );
-  }
-
-  function toggleAllowedKind(
-    kind: StopKind
-  ) {
-    if (
-      kind === "drinks" &&
-      alcoholFree
-    ) {
-      return;
+    if (!lineupTouched && !pick) {
+      setSlots(makeLineup(next.defaultLineup.filter((kind) => !(alcoholFree && kind === "drinks"))));
     }
+  }
 
-    setAllowedKinds(
-      (current) =>
-        current.includes(kind)
-          ? current.filter(
-              (currentKind) =>
-                currentKind !== kind
-            )
-          : [
-              ...current,
-              kind
-            ]
+  function changeTransportation(value: string) {
+    setTransportation(value);
+    setMaxTravelMinutes(travelMinutesFor(value));
+  }
+
+  function changeAlcoholFree(value: boolean) {
+    setAlcoholFree(value);
+
+    if (value) {
+      setSlots((current) => {
+        const kept = current.filter((slot) => slot.kind !== "drinks");
+        return kept.length > 0 ? kept : makeLineup(["food"]);
+      });
+      if (pick?.kind === "drinks") {
+        setPick(null);
+        setPickedSlotId(null);
+      }
+    }
+  }
+
+  function addSlot(kind: StopKind) {
+    setLineupTouched(true);
+    setLineupNotice("");
+    setSlots((current) =>
+      current.length >= MAX_STOPS ? current : [...current, { id: `${kind}-${Date.now()}`, kind }]
     );
   }
+
+  function removeSlot(slotId: string) {
+    setLineupTouched(true);
+    setSlots((current) => (current.length > 1 ? current.filter((slot) => slot.id !== slotId) : current));
+  }
+
+  function choosePlace(option: AnchorOption) {
+    if (!choosingSlotId) return;
+
+    setLineupTouched(true);
+    setLineupNotice(
+      pick && pickedSlotId !== choosingSlotId
+        ? `Venture plans around one place at a time, so ${pick.name} is back to "Venture picks".`
+        : ""
+    );
+    setPick(option);
+    setPickedSlotId(choosingSlotId);
+    setSheet(null);
+    setChoosingSlotId(null);
+    setPlaceQuery("");
+  }
+
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setChoosingSlotId(null);
+    setPlaceQuery("");
+  }, []);
 
   function goForward() {
-    setLaunchError("");
     setFlowMessage("");
-    if (!canContinue) {
+    setLaunchError("");
+
+    if (!canContinue) return;
+
+    if (step === TOTAL_STEPS - 1) {
+      launch();
       return;
     }
 
-    if (
-      currentStep ===
-      TOTAL_STEPS - 1
-    ) {
-      handlePrepareOuting();
-      return;
-    }
-
-    if (reviewReturn) {
-      setCurrentStep(TOTAL_STEPS - 1);
-      setReviewReturn(false);
-    } else {
-      setCurrentStep(current => current + 1);
-    }
-
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-    });
+    setStep((current) => current + 1);
   }
 
   function goBack() {
-    if (currentStep === 0) {
-      return;
+    if (step > 0) {
+      setStep((current) => current - 1);
     }
-
-    setCurrentStep(
-      (current) =>
-        current - 1
-    );
-
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-    });
   }
 
-  function resetInterests() {
-    setSelectedInterests(
-      profilePreferences.interests
-    );
-  }
+  function launch() {
+    const startTime = toTimeValue(timeWindow.start);
 
-  function handlePrepareOuting() {
-    if (!isFutureOuting(outingDate, startTime)) {
-      setLaunchError("Choose a start time that is still ahead of you. Times are in Winnipeg.");
-      setCurrentStep(2);
-      setReviewReturn(true);
+    if (!occasion) {
+      setStep(0);
       return;
     }
-    if (
-      !planningMode ||
-      !buildMethod ||
-      !selectedExperience ||
-      !outingDate ||
-      !startTime
-    ) {
+
+    if (!isFutureOuting(dateKey, startTime)) {
+      setNowMinutes(getWinnipegNowMinutes());
+      setLaunchError("That start time has passed. Pick a later time.");
+      setStep(1);
       return;
     }
+
+    const lineup = lineupToDraft(slots, pick ? pickedSlotId : null);
+    const mustIncludeTerms = parsePreferenceTerms(mustIncludeText);
+    const avoidTerms = parsePreferenceTerms(avoidText);
+    const wantsNew = newOnly || textRequestsSomewhereNew(mustIncludeText, avoidText);
+    const isSolo = occasion.planningMode === "solo";
 
     const draft: OutingDraft = {
-      planningMode,
-      buildMethod,
-
-      outingTypeId:
-        selectedExperience.outingTypeId,
-
-      outingTypeTitle:
-        selectedExperience.outingTypeTitle,
-
-      date:
-        outingDate,
+      planningMode: occasion.planningMode,
+      buildMethod: lineup.buildMethod,
+      outingTypeId: occasion.outingTypeId,
+      outingTypeTitle: occasion.outingTypeTitle,
+      date: dateKey,
       startTime,
-      duration,
-
-      interests:
-        Array.from(
-          new Set([
-            ...selectedInterests,
-            ...mustIncludeTerms
-          ])
-        ),
-
-      neighbourhoods:
-        selectedNeighbourhoods,
-
+      duration: toDurationText(timeWindow.end - timeWindow.start),
+      interests: Array.from(new Set([...interests, ...mustIncludeTerms])),
+      neighbourhoods: areaMode === "areas" ? neighbourhoods : [],
       budget,
       transportation,
       alcoholFree,
-
-      partySize:
-        planningMode === "solo"
-          ? 1
-          : partySize,
-
+      partySize: isSolo ? 1 : partySizeFor(occasion, partySize),
       maxTravelMinutes,
       mustIncludeTerms,
       avoidTerms,
-      discoveryPreference:
-        effectiveDiscoveryPreference,
-      visitedListingKeys:
-        getVisitedListingKeys(),
-      visitedEventOccurrenceKeys:
-        getVisitedEventOccurrenceKeys(),
-      stopMix,
-      totalStops,
-      allowedKinds,
-
-      anchorListingKey:
-        selectedAnchor?.key ??
-        null,
-
-      anchorListingName:
-        selectedAnchor?.name ??
-        null,
-
-      soloVibe:
-        planningMode === "solo"
-          ? soloVibe
-          : null,
-
-      soloPace:
-        planningMode === "solo"
-          ? soloPace
-          : null,
-
-      groupVibe:
-        planningMode === "group"
-          ? groupVibe
-          : null,
-
-      groupPriority:
-        planningMode === "group"
-          ? groupPriority
-          : null,
-
-      createdAt:
-        new Date().toISOString()
+      discoveryPreference: wantsNew ? "new-only" : "best",
+      visitedListingKeys: getVisitedListingKeys(),
+      visitedEventOccurrenceKeys: getVisitedEventOccurrenceKeys(),
+      stopMix: lineup.stopMix,
+      totalStops: lineup.totalStops,
+      allowedKinds: lineup.allowedKinds,
+      anchorListingKey: lineup.buildMethod === "anchor" ? pick?.key ?? null : null,
+      anchorListingName: lineup.buildMethod === "anchor" ? pick?.name ?? null : null,
+      soloVibe: occasion.soloVibe,
+      soloPace: isSolo ? "balanced" : null,
+      groupVibe: occasion.groupVibe,
+      groupPriority: isSolo ? null : "everyone-happy",
+      createdAt: new Date().toISOString()
     };
 
     try {
       window.localStorage.setItem(OUTING_DRAFT_KEY, JSON.stringify(draft));
     } catch {
-      setLaunchError("Your browser could not save this plan. Allow site storage, then try again. Your choices are still here.");
+      setLaunchError("Your browser couldn't save this plan. Allow site storage, then try again.");
       return;
     }
 
-    setIsLaunchingResults(true);
-
-    const prefersReducedMotion =
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-    window.setTimeout(
-      () => {
-        window.location.assign(
-          "/build-outing/results"
-        );
-      },
-      prefersReducedMotion
-        ? 220
-        : 350
-    );
+    setLaunching(true);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => window.location.assign("/build-outing/results"), reduced ? 220 : 350);
   }
 
+  const copy = STEP_COPY[step];
+  const choosingSlot = slots.find((slot) => slot.id === choosingSlotId) ?? null;
+
   return (
-    <main
-      className={`outing-wizard outing-wizard-v3 ${styles.wizardV4}`}
-      data-step={currentStep}
-      style={{
-        "--outing-accent": stepVisual.accent,
-        "--outing-soft": stepVisual.soft
-      } as CSSProperties}
-    >
-      {flowMessage ? <p className="outing-flow-message" role="status">{flowMessage}</p> : null}
-      <div className="outing-wizard-progress" role="progressbar" aria-label="Outing builder progress"
-        aria-valuemin={1} aria-valuemax={TOTAL_STEPS} aria-valuenow={currentStep + 1}
-        aria-valuetext={"Step " + (currentStep + 1) + " of " + TOTAL_STEPS + ": " + content.title}>
-        <div>
-          <span>
-            STEP {currentStep + 1} OF{" "}
-            {TOTAL_STEPS}
-          </span>
-
-          <strong>
-            {Math.round(progress)}%
-          </strong>
-        </div>
-
-        <div className="outing-wizard-progress-track">
-          <span
-            style={{
-              width: `${progress}%`
-            }}
-          />
-        </div>
+    <main className={styles.builder} data-step={step + 1}>
+      <div className={styles.topBar}>
+        <button type="button" className={styles.navButton} aria-label="Back" disabled={step === 0} onClick={goBack}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        </button>
+        <span className={styles.topTitle}>Plan an outing</span>
+        <Link href="/" className={styles.navButton} aria-label="Close and go home">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </Link>
       </div>
 
-      <details className="outing-restart">
-        <summary>Start a new plan</summary>
-        <p>This clears the current setup in this tab. Saved outings stay in My saves.</p>
-        <button type="button" onClick={() => {
-          try { window.sessionStorage.removeItem(BUILDER_SESSION_KEY); }
-          catch { setLaunchError("This browser could not reset the plan. Try reloading the page."); return; }
-          window.location.assign("/build-outing");
-        }}>Clear setup and start again</button>
-      </details>
-      <section className="outing-wizard-screen">
-        <header className="outing-wizard-heading">
-          <div className={styles.stepBadge}>
-            <span aria-hidden="true">
-              {stepVisual.icon}
-            </span>
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-label="Outing builder progress"
+        aria-valuemin={1}
+        aria-valuemax={TOTAL_STEPS}
+        aria-valuenow={step + 1}
+        aria-valuetext={`Step ${step + 1} of ${TOTAL_STEPS}: ${copy.title}`}
+      >
+        {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+          <span key={index} className={index <= step ? styles.progressOn : ""} />
+        ))}
+      </div>
 
-            <small>
-              {stepVisual.label}
-            </small>
-          </div>
+      <header className={styles.heading}>
+        <h1 ref={headingRef} tabIndex={-1}>{copy.title}</h1>
+        <p>{copy.lead}</p>
+        {flowMessage ? <p className={styles.flowMessage} role="status">{flowMessage}</p> : null}
+      </header>
 
-          <span>
-            {content.eyebrow}
-          </span>
-
-          <h1 ref={headingRef} tabIndex={-1}>
-            {content.title}
-          </h1>
-
-          <p>
-            {content.description}
-          </p>
-
-          <div
-            className={styles.stepDots}
-            aria-label={`Step ${currentStep + 1} of ${TOTAL_STEPS}`}
-          >
-            {Array.from({
-              length: TOTAL_STEPS
-            }).map((_, index) => (
-              <i
-                key={index}
-                className={
-                  index <= currentStep
-                    ? styles.completeDot
-                    : ""
-                }
-              />
-            ))}
-          </div>
-        </header>
-
-        <div
-          className="outing-wizard-content"
-          key={currentStep}
-        >
-          <BuilderStepContent
-            currentStep={currentStep}
-            state={{
-              planningMode,
-              buildMethod,
-              outingDate,
-              startTime,
-              duration,
-              totalStops,
-              allowedKinds,
-              stopMix,
-              alcoholFree,
-              anchorQuery,
-              anchorKindFilter,
-              anchorLoading,
-              anchorError,
-              anchorListingKey,
-              soloVibe,
-              soloPace,
-              groupVibe,
-              groupPriority,
-              partySize,
-              selectedInterests,
-              discoveryPreference,
-              mustIncludeText,
-              avoidText,
-              budget,
-              selectedNeighbourhoods,
-              transportation,
-              maxTravelMinutes
-            }}
-            derived={{
-              filteredAnchorOptions,
-              selectedAnchor,
-              profileDisplayName:
-                profilePreferences.displayName,
-              availableInterests,
-              effectiveDiscoveryPreference,
-              mustIncludeTerms,
-              avoidTerms,
-              selectedExperienceTitle:
-                selectedExperience?.outingTypeTitle ?? null
-            }}
-            actions={{
-              selectPlanningMode: (mode) => {
-                setPlanningMode(mode);
-                if (mode === "solo") {
-                  setPartySize(1);
-                } else {
-                  setPartySize((current) =>
-                    Math.max(current, 2)
-                  );
-                }
-              },
-              selectBuildMethod: (method) => {
-                setBuildMethod(method);
-                if (method === "anchor") {
-                  setStopMix({
-                    food: 1,
-                    events: 0,
-                    drinks: 1
-                  });
-                }
-              },
-              setOutingDate,
-              setStartTime,
-              setDuration,
-              changeTotalStops: (difference) =>
-                setTotalStops((current) =>
-                  Math.min(
-                    5,
-                    Math.max(
-                      1,
-                      current + difference
-                    )
-                  )
-                ),
-              toggleAllowedKind,
-              updateMix,
-              setAnchorQuery,
-              setAnchorKindFilter,
-              setAnchorListingKey,
-              setSoloVibe,
-              setSoloPace,
-              changePartySize: (difference) =>
-                setPartySize((current) =>
-                  Math.min(
-                    12,
-                    Math.max(
-                      2,
-                      current + difference
-                    )
-                  )
-                ),
-              selectGroupVibe: (value) => {
-                setGroupVibe(value);
-                if (
-                  value === "date-night" &&
-                  partySize > 2
-                ) {
-                  setPartySize(2);
-                }
-              },
-              setGroupPriority,
-              resetInterests,
-              toggleInterest: (value) =>
-                setSelectedInterests((current) =>
-                  toggleValue(current, value)
-                ),
-              setDiscoveryPreference,
-              setMustIncludeText,
-              setAvoidText,
-              setBudget,
-              toggleNeighbourhood: (value) =>
-                setSelectedNeighbourhoods((current) =>
-                  toggleValue(current, value)
-                ),
-              setTransportation,
-              setMaxTravelMinutes,
-              setAlcoholFree,
-              editReviewStep
-            }}
+      <div className={styles.body} key={step}>
+        {!ready ? null : step === 0 ? (
+          <OccasionStep
+            occasionId={occasionId}
+            partySize={partySize}
+            onSelect={selectOccasion}
+            onPartySize={(next) => setPartySize(Math.min(12, Math.max(2, next)))}
           />
-        </div>
-      </section>
-
-      {launchError ? <p className="outing-flow-error" role="alert">{launchError}</p> : null}
-      <div className="outing-wizard-actions">
-        {currentStep > 0 ? (
-          <button
-            type="button"
-            className="outing-wizard-back"
-            onClick={goBack}
-          >
-            ← Back
-          </button>
+        ) : step === 1 ? (
+          <WhenStep
+            dateKey={dateKey}
+            days={days}
+            todayKey={todayKey}
+            window={timeWindow}
+            nowMinutes={nowMinutes}
+            onDate={(key) => {
+              setDateKey(key);
+              setNowMinutes(getWinnipegNowMinutes());
+            }}
+            onWindow={setTimeWindow}
+          />
+        ) : step === 2 ? (
+          <LineupStep
+            slots={slots}
+            pickedSlotId={pickedSlotId}
+            pick={pick}
+            alcoholFree={alcoholFree}
+            interests={interests}
+            availableInterests={availableInterests}
+            notice={lineupNotice}
+            onChoose={(slotId) => {
+              setChoosingSlotId(slotId);
+              setSheet("place");
+            }}
+            onRemovePick={() => {
+              setPick(null);
+              setPickedSlotId(null);
+              setLineupNotice("");
+            }}
+            onRemoveSlot={removeSlot}
+            onAddSlot={addSlot}
+            onToggleInterest={(value) => setInterests((current) => toggleValue(current, value))}
+          />
         ) : (
-          <span />
+          <BudgetStep
+            budget={budget}
+            transportation={transportation}
+            maxTravelMinutes={maxTravelMinutes}
+            neighbourhoods={neighbourhoods}
+            areaMode={areaMode}
+            moreSummary={moreSummary}
+            onBudget={setBudget}
+            onTransportation={changeTransportation}
+            onAnywhere={() => setAreaMode("anywhere")}
+            onOpenAreas={() => setSheet("areas")}
+            onOpenMore={() => setSheet("more")}
+          />
         )}
+      </div>
 
-        <button
-          type="button"
-          className="outing-wizard-next"
-          disabled={
-            !canContinue ||
-            isLaunchingResults
-          }
-          onClick={goForward}
-        >
-          {isLaunchingResults
-            ? "Building your route"
-            : currentStep ===
-                TOTAL_STEPS - 1
-              ? "Create my outing"
-              : reviewReturn ? "Back to review" : currentStep === 5 ? "Continue · interests optional" : "Continue"}
-
-          <span aria-hidden="true">
-            →
-          </span>
+      <div className={styles.footer}>
+        {launchError ? <p className={styles.warning} role="alert">{launchError}</p> : null}
+        {recap ? <p className={styles.recap}>{recap}</p> : null}
+        <button type="button" className={styles.primary} disabled={!canContinue || launching} onClick={goForward}>
+          {launching ? "Building your outing…" : step === TOTAL_STEPS - 1 ? "Build my outing" : "Continue"}
         </button>
       </div>
 
-      <OutingResultTransition
-        active={isLaunchingResults}
-      />
+      {sheet === "place" && choosingSlot ? (
+        <Sheet title={`Choose ${stopKindDetails[choosingSlot.kind].label.toLowerCase() === "event" ? "an event" : stopKindDetails[choosingSlot.kind].label.toLowerCase()}`} onClose={closeSheet}>
+          <PlacePicker
+            kind={choosingSlot.kind}
+            options={options}
+            loading={optionsLoading}
+            error={optionsError}
+            query={placeQuery}
+            dayLabel={formatDayLabel(dateKey)}
+            onQuery={setPlaceQuery}
+            onPick={choosePlace}
+          />
+        </Sheet>
+      ) : null}
+
+      {sheet === "areas" ? (
+        <Sheet
+          title="Pick areas"
+          onClose={() => {
+            setAreaMode(neighbourhoods.length > 0 ? "areas" : "anywhere");
+            closeSheet();
+          }}
+        >
+          <AreaPicker
+            selected={neighbourhoods}
+            query={placeQuery}
+            onQuery={setPlaceQuery}
+            onToggle={(value) => setNeighbourhoods((current) => toggleValue(current, value))}
+            onClear={() => setNeighbourhoods([])}
+          />
+        </Sheet>
+      ) : null}
+
+      {sheet === "more" ? (
+        <Sheet title="More options" onClose={closeSheet}>
+          <MoreOptions
+            alcoholFree={alcoholFree}
+            newOnly={newOnly}
+            maxTravelMinutes={maxTravelMinutes}
+            transportationLabel={transportLabel}
+            mustIncludeText={mustIncludeText}
+            avoidText={avoidText}
+            onAlcoholFree={changeAlcoholFree}
+            onNewOnly={setNewOnly}
+            onMaxTravel={setMaxTravelMinutes}
+            onMustInclude={setMustIncludeText}
+            onAvoid={setAvoidText}
+          />
+        </Sheet>
+      ) : null}
+
+      <OutingResultTransition active={launching} />
     </main>
   );
 }
+
