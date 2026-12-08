@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 6, part 2 (calmer map colours, 5A)
+- New `lib/venture-map-palette.ts` (tested): when the base map loads, it is
+  recoloured by OpenMapTiles layer name (works for OpenFreeMap and MapTiler):
+  cream land, soft blue water, soft green parks, white roads, muted labels.
+  Shop/restaurant icons, house numbers, airports and peaks are hidden so only
+  Venture's pins stand out. Applied on Explore and the outing route map.
+- `npm run check` passed (39 warnings, none new; 74 tests; build OK). Real
+  tiles can't load in the sandbox: check the look on the Vercel preview.
+
 ## 2026-12-08 — Claude session 6 (map clean-up: 1A 2A 3B 4A)
 - Mockups: https://claude.ai/artifact/Dyqd4m14TVB2hSopbEXFHF . Prince picked all four.
 - 1A: on phones (<700 px) the map view is full screen; a floating bar holds
