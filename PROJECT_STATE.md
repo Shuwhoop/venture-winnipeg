@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 7, part 2 (dark mode pins)
+- Branch `claude/youthful-johnson-vu0dpr` (restarted from main after PR #43; not
+  committed or pushed yet).
+- Dark mode only, CSS only: pins keep their colours (coral events, amber places)
+  but get a faint light outline; the selected pin and route stop numbers get a
+  light ring; grouped circles are dark grey with a soft coral halo; "My location"
+  gets a light ring (the navy one vanished); the name tag is a dark pill with
+  light text instead of a glaring white one. Rules at the end of
+  `app/explore/explore.module.css` and in `app/styles/venture-palette.css`.
+- `npm run check` passed (39 warnings, none new; 76 tests; build OK). Pins need
+  listings, so check the look on the Vercel preview.
+
 ## 2026-12-08 — Claude session 7 (dark map for dark mode)
 - Branch `claude/youthful-johnson-vu0dpr` (not committed or pushed yet).
 - `lib/venture-map-palette.ts` now has a night palette (`VENTURE_MAP_COLOURS_DARK`)
