@@ -2764,3 +2764,44 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Dark mode pins (Dec 2026): on the night map, dark rings and shadows
+   vanish and the white name tag glares. Pins keep their colours; rings turn
+   light so pins lift off the map, and the name tag becomes a dark pill. */
+:global(:root[data-theme="dark"]) .mapMarker.mapMarker span {
+  border-color: var(--v-base);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+:global(:root[data-theme="dark"]) .selectedMarker.selectedMarker span,
+:global(:root[data-theme="dark"]) .selectedMarker.selectedMarker:hover span {
+  border-color: var(--v-ink);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+}
+
+:global(:root[data-theme="dark"]) .clusterMarker.clusterMarker {
+  background: var(--v-surface-2);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--v-primary) 18%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+:global(:root[data-theme="dark"]) .userLocationMarker {
+  box-shadow:
+    0 0 0 2px var(--v-ink),
+    0 5px 14px rgba(0, 0, 0, 0.6);
+}
+
+:global(:root[data-theme="dark"])
+  .mapPopupShell.mapPopupShell
+  :global(.maplibregl-popup-content) {
+  border: 1px solid var(--v-line-strong);
+  background: var(--v-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+:global(:root[data-theme="dark"]) .mapPopup.mapPopup strong {
+  color: var(--v-ink);
+}
