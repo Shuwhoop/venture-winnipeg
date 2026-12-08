@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 6 (map clean-up: 1A 2A 3B 4A)
+- Mockups: https://claude.ai/artifact/Dyqd4m14TVB2hSopbEXFHF . Prince picked all four.
+- 1A: on phones (<700 px) the map view is full screen; a floating bar holds
+  Search (goes to List and focuses the search box), Filters (opens the usual
+  sheet) and List. One finger moves the map, pinch/scroll zooms, no rotate.
+- 2A: removed + / - buttons, the Events/Places key and the hidden "mapped"
+  count. Map credits are a small "i" top-left. Only Fit all / My location float.
+- 3B: pins are small dots (pink events, brown places); the selected one becomes
+  a big pink pin with a dark name tag. Grouped circles are white with pink.
+  Map cards no longer show a number badge.
+- Found and removed an old global hack (`explore-interaction-polish.css/.tsx`)
+  that redrew every map marker as the same pink teardrop and blanked numbers,
+  so grouped circles never showed their count before.
+- 4A: results sheet has peek / half / full (`lib/map-sheet.ts`, tested). Drag
+  or tap the header; Enter works too. Moving the map or tapping a pin drops it
+  to peek. Peek hides the card's "Plan around it" row (shown at half/full).
+- `npm run check` passed (39 warnings, none new; 71 tests; build OK). Checked
+  with phone screenshots using sample places and a blank map style (real
+  tiles can't load here). To check on preview: real tiles, iPhone Safari
+  drag feel, safe-area at the bottom.
+
 ## 2026-12-08 — Claude session 5, part 2 (grouped map pins)
 - Pins that overlap on screen (within 34 px) become one numbered pink circle;
   tapping it zooms in until they split. Off from zoom 16. The selected pin is

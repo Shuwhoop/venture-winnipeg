@@ -552,6 +552,7 @@ export function DiscoveryFilterSheet({
       <button
         type="button"
         className={styles.trigger}
+        data-explore-filters-trigger
         onClick={() => setOpen(true)}
       >
         <svg

@@ -55,30 +55,6 @@
   font-weight: 900;
 }
 
-/* Matches the numbered pin on the map. */
-.pin {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border: 2px solid var(--v-surface);
-  border-radius: 999px;
-  background: var(--v-inverse);
-  color: var(--v-on-inverse);
-  font-size: 0.72rem;
-  font-weight: 850;
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(11, 43, 80, 0.3);
-}
-
-.pinEvent {
-  background: var(--v-primary);
-}
-
 .text {
   display: grid;
   align-content: start;
@@ -236,21 +212,6 @@
   transform: scale(0.985);
 }
 
-/* When a card becomes the selected one, its number rings once
-   (no looping animation). */
-.cardSelected .pin {
-  animation: pinRing 600ms ease-out 1;
-}
-
-@keyframes pinRing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(11, 43, 80, 0.45);
-  }
-  100% {
-    box-shadow: 0 0 0 10px transparent;
-  }
-}
-
 .save :global(.save-button) {
   transition: transform 160ms ease, background-color 160ms ease;
 }
@@ -326,8 +287,12 @@
     transform: none;
   }
 
-  .cardSelected .pin,
   .save :global(.save-button.saved svg) {
     animation: none;
   }
+}
+
+/* Low results sheet on the map: hide the bottom row to keep the map big. */
+.cardCompact .footer {
+  display: none;
 }

@@ -8,8 +8,14 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent
 } from "react";
+
+import {
+  nextSheetHeight,
+  type MapSheetHeight
+} from "@/lib/map-sheet";
 
 import {
   CityMap
@@ -208,8 +214,11 @@ export function ExploreExperience({
   const [pendingBounds, setPendingBounds] =
     useState<MapBounds | null>(null);
 
-  const [sheetExpanded, setSheetExpanded] =
-    useState(false);
+  const [sheetHeight, setSheetHeight] =
+    useState<MapSheetHeight>("peek");
+
+  const sheetDragStartRef =
+    useRef<number | null>(null);
 
   const [activeBounds, setActiveBounds] =
     useState<MapBounds | null>(null);
@@ -809,9 +818,77 @@ export function ExploreExperience({
       (bounds: MapBounds) => {
         setPendingBounds(bounds);
         setMapHasMoved(true);
+        // Moving the map drops the sheet back so the map is visible.
+        setSheetHeight("peek");
       },
       []
     );
+
+  // Tapping a pin shows its card in the low sheet.
+  const selectListingFromMap =
+    useCallback(
+      (listing: Listing) => {
+        setSheetHeight("peek");
+        selectListing(listing);
+      },
+      [selectListing]
+    );
+
+  // Phone map bar: the page's search box and Filters sit under the
+  // full-screen map, so these open them.
+  function searchFromMap() {
+    changeView("list");
+    window.scrollTo({ top: 0 });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLInputElement>(
+          'input[name="q"]'
+        )
+        ?.focus();
+    });
+  }
+
+  function openFiltersFromMap() {
+    document
+      .querySelector<HTMLButtonElement>(
+        "[data-explore-filters-trigger]"
+      )
+      ?.click();
+  }
+
+  function startSheetDrag(
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) {
+    sheetDragStartRef.current =
+      event.clientY;
+    event.currentTarget.setPointerCapture(
+      event.pointerId
+    );
+  }
+
+  function endSheetDrag(
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) {
+    const start =
+      sheetDragStartRef.current;
+    sheetDragStartRef.current = null;
+
+    if (start === null) {
+      return;
+    }
+
+    const delta = event.clientY - start;
+    setSheetHeight((current) =>
+      nextSheetHeight(current, delta)
+    );
+  }
+
+  const sheetHint =
+    sheetHeight === "peek"
+      ? "Drag up for the list"
+      : sheetHeight === "half"
+        ? "Drag up for more, down for the map"
+        : "Drag down for the map";
 
   function searchThisArea() {
     if (!pendingBounds) {
@@ -1252,6 +1329,42 @@ export function ExploreExperience({
           aria-labelledby="explore-map-tab"
           tabIndex={0}
         >
+          <div className={styles.mapTopBar}>
+            <button
+              type="button"
+              className={styles.mapTopSearch}
+              onClick={searchFromMap}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6" />
+                <path d="M20 20l-4.5-4.5" />
+              </svg>
+              <span>
+                {searchQuery.trim() ||
+                  "Search Winnipeg"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.mapTopButton}
+              onClick={openFiltersFromMap}
+              aria-label="Filters"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M7 12h10M10 17h4" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className={styles.mapTopButton}
+              onClick={() => changeView("list")}
+            >
+              List
+            </button>
+          </div>
+
           <div className={styles.mapFrame}>
             <CityMap
               listings={visibleListings}
@@ -1265,7 +1378,7 @@ export function ExploreExperience({
               isVisible
               userLocation={userLocation}
               onSelectListing={
-                selectListing
+                selectListingFromMap
               }
               onViewportChanged={
                 handleViewportChanged
@@ -1304,21 +1417,37 @@ export function ExploreExperience({
           {visibleListings.length > 0 ? (
             <div
               className={`${styles.mapSheet} ${
-                sheetExpanded
-                  ? styles.mapSheetExpanded
-                  : ""
+                sheetHeight === "peek"
+                  ? ""
+                  : styles.mapSheetExpanded
+              } ${
+                sheetHeight === "full"
+                  ? styles.mapSheetFull
+                  : sheetHeight === "half"
+                    ? styles.mapSheetHalf
+                    : styles.mapSheetPeek
               }`}
             >
               <button
                 type="button"
                 className={styles.mapSheetHeader}
-                aria-expanded={sheetExpanded}
+                aria-expanded={sheetHeight !== "peek"}
                 aria-controls="explore-map-sheet-results"
-                onClick={() =>
-                  setSheetExpanded(
-                    (current) => !current
-                  )
-                }
+                onPointerDown={startSheetDrag}
+                onPointerUp={endSheetDrag}
+                onPointerCancel={() => {
+                  sheetDragStartRef.current =
+                    null;
+                }}
+                onClick={(event) => {
+                  // Pointer taps are handled on pointer up; this is
+                  // for Enter / Space from a keyboard.
+                  if (event.detail === 0) {
+                    setSheetHeight((current) =>
+                      nextSheetHeight(current, 0)
+                    );
+                  }
+                }}
               >
                 <span
                   className={styles.mapSheetHandle}
@@ -1333,11 +1462,7 @@ export function ExploreExperience({
                     ? " in this area"
                     : ""}
                 </strong>
-                <small>
-                  {sheetExpanded
-                    ? "Tap to show more map"
-                    : "Tap to see them all"}
-                </small>
+                <small>{sheetHint}</small>
               </button>
             <div
               id="explore-map-sheet-results"
@@ -1355,6 +1480,12 @@ export function ExploreExperience({
                     key={getListingKey(listing)}
                     listing={listing}
                     index={index}
+                    total={
+                      visibleListings.length
+                    }
+                    compact={
+                      sheetHeight === "peek"
+                    }
                     selected={
                       selectedListingKey ===
                       getListingKey(listing)

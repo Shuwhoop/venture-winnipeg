@@ -30,7 +30,8 @@ import { clusterScreenPoints } from "@/lib/map-clusters";
 import styles from "@/app/explore/explore.module.css";
 
 // Pins closer than this on screen are grouped into one numbered circle.
-const CLUSTER_RADIUS_PX = 34;
+// Pins are small dots now, so they can sit closer before grouping.
+const CLUSTER_RADIUS_PX = 24;
 // From this zoom on, every pin shows on its own.
 const CLUSTER_MAX_ZOOM = 16;
 
@@ -97,9 +98,10 @@ function getListingKey(
   return `${listing.type}-${listing.id}`;
 }
 
+// The selected pin's label: just the name. The card in the results
+// sheet carries the details.
 function createPopupContent(
-  listing: Listing,
-  index: number
+  listing: Listing
 ): HTMLDivElement {
   const popupContent =
     document.createElement("div");
@@ -107,40 +109,13 @@ function createPopupContent(
   popupContent.className =
     styles.mapPopup;
 
-  const eyebrow =
-    document.createElement("span");
-
-  eyebrow.textContent =
-    `${index + 1} · ${
-      listing.type === "event"
-        ? "EVENT"
-        : listing.category.toUpperCase()
-    }`;
-
   const heading =
     document.createElement("strong");
 
   heading.textContent =
     listing.name;
 
-  const description =
-    document.createElement("small");
-
-  description.textContent = [
-    listing.neighbourhood ||
-      listing.address ||
-      "Winnipeg",
-    listing.timeOrHours,
-    listing.price
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  popupContent.append(
-    eyebrow,
-    heading,
-    description
-  );
+  popupContent.append(heading);
 
   return popupContent;
 }
@@ -313,9 +288,6 @@ export function CityMap({
       });
     }, []);
 
-  const [mappedCount, setMappedCount] =
-    useState(0);
-
   const [mapStatus, setMapStatus] =
     useState<MapStatus>("loading");
 
@@ -350,13 +322,25 @@ export function CityMap({
         return;
       }
 
+      // Phones: room for the floating search bar, the low results
+      // sheet and the bottom nav.
+      const isPhone =
+        window.innerWidth < 700;
+
       map.fitBounds(bounds, {
-        padding: {
-          top: 78,
-          right: 72,
-          bottom: 210,
-          left: 48
-        },
+        padding: isPhone
+          ? {
+              top: 90,
+              right: 40,
+              bottom: 300,
+              left: 40
+            }
+          : {
+              top: 78,
+              right: 72,
+              bottom: 210,
+              left: 48
+            },
         maxZoom: 13.5,
         duration:
           mapMotionDuration(550),
@@ -459,27 +443,24 @@ export function CityMap({
           mapConfiguration.style,
         center: WINNIPEG_CENTER,
         zoom: 10.5,
-        scrollZoom: false,
+        // One finger moves the map, pinch or scroll zooms. The map fills
+        // the screen on phones, so the page doesn't need that drag.
+        scrollZoom: true,
         dragRotate: false,
         pitchWithRotate: false,
-        cooperativeGestures: true,
+        cooperativeGestures: false,
         attributionControl: false
       });
 
-    map.addControl(
-      new maplibregl.NavigationControl({
-        showCompass: false,
-        showZoom: true,
-        visualizePitch: false
-      }),
-      "top-right"
-    );
+    map.touchZoomRotate.disableRotation();
 
+    // No + / - buttons: pinch and scroll zoom. Credits stay (required by
+    // the map data licence), folded into a small "i" at the top left.
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true
       }),
-      "bottom-right"
+      "top-left"
     );
 
     mapRef.current = map;
@@ -690,26 +671,24 @@ export function CityMap({
                 : styles.placeMarker
             }`;
 
-          const markerNumber =
+          // A small dot; the selected one grows into a pin (CSS).
+          const markerDot =
             document.createElement(
               "span"
             );
 
-          markerNumber.textContent =
-            String(index + 1);
-
-          markerNumber.setAttribute(
+          markerDot.setAttribute(
             "aria-hidden",
             "true"
           );
 
           markerButton.append(
-            markerNumber
+            markerDot
           );
 
           markerButton.setAttribute(
             "aria-label",
-            `${index + 1}. Show ${listing.name}`
+            `${index + 1} of ${listings.length}. Show ${listing.name}`
           );
 
           markerButton.addEventListener(
@@ -724,7 +703,7 @@ export function CityMap({
 
           const popup =
             new maplibregl.Popup({
-              offset: 24,
+              offset: 50,
               closeButton: false,
               closeOnClick: false,
               className:
@@ -733,8 +712,7 @@ export function CityMap({
               .setLngLat(coordinates)
               .setDOMContent(
                 createPopupContent(
-                  listing,
-                  index
+                  listing
                 )
               );
 
@@ -766,7 +744,6 @@ export function CityMap({
           ? bounds
           : null;
 
-      setMappedCount(markerCount);
       refreshClusters();
 
       if (
@@ -1013,18 +990,6 @@ export function CityMap({
         </div>
       ) : null}
 
-      <div className={styles.mapLegend}>
-        <span>
-          <i className={styles.legendEvent} />
-          Events
-        </span>
-
-        <span>
-          <i className={styles.legendPlace} />
-          Places
-        </span>
-      </div>
-
       <div className={styles.mapControlStack}>
         <button
           type="button"
@@ -1077,9 +1042,6 @@ export function CityMap({
         </div>
       ) : null}
 
-      <div className={styles.mapCount}>
-        {mappedCount} mapped
-      </div>
     </div>
   );
 }

@@ -381,44 +381,10 @@
   inset: 0;
 }
 
-.mapLegend {
-  position: absolute;
-  z-index: 5;
-  top: 11px;
-  left: 11px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
-  border: 1.5px solid color-mix(in srgb, var(--v-ink) 78%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v-surface) 93%, transparent);
-  color: var(--v-ink-soft);
-  font-size: 0.62rem;
-  font-weight: 850;
-  box-shadow: 0 4px 14px rgba(36, 31, 32, 0.12);
-}
 
-.mapLegend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 
-.mapLegend i {
-  width: 9px;
-  height: 9px;
-  border: 1px solid var(--v-ink);
-  border-radius: 999px;
-}
 
-.legendEvent {
-  background: var(--v-primary);
-}
 
-.legendPlace {
-  background: var(--v-accent-soft);
-}
 
 .fitMapButton {
   position: absolute;
@@ -445,20 +411,6 @@
   font-size: 0.95rem;
 }
 
-.mapCount {
-  position: absolute;
-  z-index: 5;
-  left: 11px;
-  bottom: 11px;
-  padding: 7px 9px;
-  border: 1.5px solid var(--v-ink);
-  border-radius: 10px;
-  background: rgba(36, 31, 32, 0.92);
-  color: #ffffff;
-  font-size: 0.62rem;
-  font-weight: 900;
-  pointer-events: none;
-}
 
 .mapMarker {
   display: grid;
@@ -519,12 +471,6 @@
   max-width: 210px;
 }
 
-.mapPopup span {
-  color: var(--v-primary);
-  font-size: 0.56rem;
-  font-weight: 950;
-  letter-spacing: 0.08em;
-}
 
 .mapPopup strong {
   color: var(--v-ink);
@@ -532,11 +478,6 @@
   line-height: 1.16;
 }
 
-.mapPopup small {
-  color: var(--v-muted);
-  font-size: 0.66rem;
-  line-height: 1.3;
-}
 
 .mapResultRail {
   display: flex;
@@ -1253,21 +1194,8 @@
   min-height: 400px;
 }
 
-.mapLegend {
-  top: 12px;
-  left: 12px;
-  border: 2px solid var(--v-ink);
-  background: color-mix(in srgb, var(--v-base) 96%, transparent);
-  box-shadow: 2px 2px 0 var(--v-accent-soft);
-}
 
-.legendEvent {
-  background: var(--v-primary);
-}
 
-.legendPlace {
-  background: var(--v-accent-soft);
-}
 
 .mapControlStack {
   position: absolute;
@@ -1414,9 +1342,6 @@
   box-shadow: 3px 3px 0 var(--v-primary);
 }
 
-.mapPopup small {
-  max-width: 220px;
-}
 
 .searchAreaButton {
   position: absolute;
@@ -1578,12 +1503,6 @@
     font-size: 0.62rem;
   }
 
-  .mapLegend {
-    max-width: 126px;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-
   .mapControlStack {
     top: 78px;
   }
@@ -1598,7 +1517,6 @@
 }
 
 @media (max-width: 360px) {
-
   .mapAreaEmpty {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -2365,9 +2283,6 @@
   flex: 0 0 auto;
 }
 
-.mapCount.mapCount {
-  display: none;
-}
 
 .mapControlStack.mapControlStack {
   top: auto;
@@ -2556,4 +2471,296 @@
 .clusterMarker:focus-visible {
   outline: 3px solid var(--v-ink);
   outline-offset: 4px;
+}
+
+/* ===== Map clean-up (Dec 2026): picks 1A, 2A, 3B, 4A =====
+   1A: on phones the map view is full screen (search, Filters and List float
+   on top) and one finger moves it (no two-finger message).
+   2A: no + / - or key box; only Fit all and My location float.
+   3B: pins are small dots; the selected one grows into a pink pin.
+   4A: the results sheet has three heights: peek, half, full. */
+
+.cityMap :global(.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib) {
+  margin: 10px 0 0 10px;
+  border-radius: 999px;
+}
+
+.mapMarker.mapMarker {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.mapMarker.mapMarker span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--v-surface);
+  border-radius: 999px;
+  background: var(--v-accent);
+  box-shadow: 0 1px 4px rgba(30, 27, 46, 0.35);
+  transform: none;
+  transition: transform 140ms ease;
+}
+
+.eventMarker.eventMarker span {
+  background: var(--v-primary);
+}
+
+.mapMarker.mapMarker:hover span {
+  transform: scale(1.3);
+}
+
+.mapMarker.mapMarker:focus-visible {
+  outline: 3px solid var(--v-ink);
+  outline-offset: 0;
+}
+
+.selectedMarker.selectedMarker {
+  z-index: 4;
+  width: 44px;
+  height: 48px;
+  place-items: end center;
+}
+
+.selectedMarker.selectedMarker span,
+.selectedMarker.selectedMarker:hover span {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  border: 3px solid var(--v-surface);
+  border-radius: 50% 50% 50% 0;
+  background: var(--v-primary);
+  box-shadow: 0 3px 10px rgba(30, 27, 46, 0.35);
+  transform: rotate(-45deg);
+}
+
+.clusterMarker.clusterMarker {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--v-primary);
+  background: var(--v-surface);
+  color: var(--v-primary);
+  font-size: 0.88rem;
+  box-shadow: 0 2px 8px rgba(30, 27, 46, 0.22);
+}
+
+.mapSheetHeader.mapSheetHeader {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 4px 8px;
+  touch-action: none;
+}
+
+.mapSheetHalf.mapSheetHalf {
+  height: 55%;
+  max-height: none;
+}
+
+.mapSheetFull.mapSheetFull {
+  top: 8px;
+  max-height: none;
+}
+
+.mapSheetHalf .mapResultRail,
+.mapSheetFull .mapResultRail {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mapControlStack.mapControlStack {
+  bottom: 186px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapMarker.mapMarker span {
+    transition: none;
+  }
+
+  .mapMarker.mapMarker:hover span {
+    transform: none;
+  }
+}
+
+/* Floating bar over the phone map (hidden on wider screens). */
+.mapTopBar {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .mapMode.mapMode.mapMode {
+    --map-nav-inset: calc(92px + env(safe-area-inset-bottom));
+    position: fixed;
+    z-index: 31;
+    inset: 0;
+    background: var(--v-base);
+  }
+
+  .mapMode .mapFrame,
+  .mapMode .mapFrame.mapFrame {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mapMode .mapShell.mapShell.mapShell {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mapTopBar {
+    position: absolute;
+    z-index: 13;
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mapTopSearch,
+  .mapTopButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--v-surface);
+    color: var(--v-ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(30, 27, 46, 0.18);
+    cursor: pointer;
+  }
+
+  .mapTopSearch {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    color: var(--v-muted);
+    font-weight: 500;
+  }
+
+  .mapTopSearch span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mapTopButton {
+    flex: none;
+    padding: 0 12px;
+  }
+
+  .mapTopSearch svg,
+  .mapTopButton svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .mapTopSearch:focus-visible,
+  .mapTopButton:focus-visible {
+    outline: 3px solid var(--v-primary);
+    outline-offset: 2px;
+  }
+
+  .mapMode .mapSheet.mapSheet {
+    left: 6px;
+    right: 6px;
+    bottom: var(--map-nav-inset);
+    border-radius: 22px;
+  }
+
+  .mapSheetHalf.mapSheetHalf {
+    height: calc(55% - var(--map-nav-inset));
+  }
+
+  .mapSheetFull.mapSheetFull {
+    top: calc(64px + env(safe-area-inset-top));
+    height: auto;
+  }
+
+  .mapMode .mapControlStack.mapControlStack {
+    bottom: calc(var(--map-nav-inset) + 200px);
+  }
+
+  .mapMode .locationMessage.locationMessage {
+    bottom: calc(var(--map-nav-inset) + 210px);
+  }
+
+  .mapMode .searchAreaButton.searchAreaButton {
+    top: calc(66px + env(safe-area-inset-top));
+  }
+
+  .mapMode .showAllAreaButton.showAllAreaButton {
+    top: calc(116px + env(safe-area-inset-top));
+  }
+
+  .mapMode .cityMap :global(.maplibregl-ctrl-top-left) {
+    top: calc(56px + env(safe-area-inset-top));
+  }
+
+  .mapMode .mapAreaEmpty.mapAreaEmpty {
+    position: absolute;
+    z-index: 12;
+    left: 8px;
+    right: 8px;
+    bottom: var(--map-nav-inset);
+    margin: 0;
+  }
+}
+
+/* 3B: the selected pin's label is a small dark name tag. */
+.mapPopupShell.mapPopupShell :global(.maplibregl-popup-content) {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-inverse);
+  box-shadow: 0 2px 8px rgba(30, 27, 46, 0.25);
+}
+
+.mapPopupShell.mapPopupShell :global(.maplibregl-popup-tip) {
+  display: none;
+}
+
+.mapPopup.mapPopup {
+  display: block;
+  min-width: 0;
+  max-width: none;
+}
+
+.mapPopup.mapPopup strong {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--v-on-inverse);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
