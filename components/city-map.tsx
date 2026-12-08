@@ -17,6 +17,10 @@ import {
   getVentureMapConfiguration
 } from "@/lib/venture-map-style";
 
+import {
+  applyVentureMapPalette
+} from "@/lib/venture-map-palette";
+
 import maplibregl from "maplibre-gl";
 
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -464,6 +468,11 @@ export function CityMap({
     );
 
     mapRef.current = map;
+
+    // Venture's calm colours on the base map; no shop icons.
+    map.on("style.load", () =>
+      applyVentureMapPalette(map)
+    );
 
     let mapReady = false;
 

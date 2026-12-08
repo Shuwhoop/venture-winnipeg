@@ -19,6 +19,10 @@ import {
   getVentureMapConfiguration
 } from "@/lib/venture-map-style";
 
+import {
+  applyVentureMapPalette
+} from "@/lib/venture-map-palette";
+
 import type {
   GeneratedOutingPlan
 } from "@/lib/saved-outings";
@@ -285,6 +289,11 @@ export function OutingRouteMap({
       });
 
     mapRef.current = map;
+
+    // Venture's calm colours on the base map; no shop icons.
+    map.on("style.load", () =>
+      applyVentureMapPalette(map)
+    );
 
     map.addControl(
       new maplibregl.NavigationControl({
