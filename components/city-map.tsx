@@ -25,7 +25,14 @@ import type {
   Listing
 } from "@/lib/types";
 
+import { clusterScreenPoints } from "@/lib/map-clusters";
+
 import styles from "@/app/explore/explore.module.css";
+
+// Pins closer than this on screen are grouped into one numbered circle.
+const CLUSTER_RADIUS_PX = 34;
+// From this zoom on, every pin shows on its own.
+const CLUSTER_MAX_ZOOM = 16;
 
 type CityMapProps = {
   listings?: Listing[];
@@ -191,6 +198,121 @@ export function CityMap({
   const userMovedMapRef =
     useRef(false);
 
+  const clusterMarkersRef =
+    useRef<maplibregl.Marker[]>([]);
+
+  const selectedKeyRef =
+    useRef<string | null>(
+      selectedListingKey ?? null
+    );
+
+  // Hide pins that overlap on screen and show one "N" circle for them.
+  // Tapping a circle zooms in until the pins split apart.
+  const refreshClusters =
+    useCallback(() => {
+      const map = mapRef.current;
+
+      clusterMarkersRef.current.forEach(
+        (marker) => marker.remove()
+      );
+      clusterMarkersRef.current = [];
+
+      if (!map) {
+        return;
+      }
+
+      const records = markersRef.current;
+      const radius =
+        map.getZoom() >= CLUSTER_MAX_ZOOM
+          ? 0
+          : CLUSTER_RADIUS_PX;
+
+      const clusters = clusterScreenPoints(
+        Array.from(records, ([key, record]) => {
+          const point = map.project(
+            record.marker.getLngLat()
+          );
+          return { key, x: point.x, y: point.y };
+        }),
+        radius,
+        selectedKeyRef.current
+      );
+
+      clusters.forEach((cluster) => {
+        const grouped = cluster.keys.length > 1;
+
+        cluster.keys.forEach((key) => {
+          const element = records
+            .get(key)
+            ?.marker.getElement();
+
+          if (element) {
+            element.style.display = grouped
+              ? "none"
+              : "";
+          }
+        });
+
+        if (!grouped) {
+          return;
+        }
+
+        const groupBounds =
+          new maplibregl.LngLatBounds();
+
+        cluster.keys.forEach((key) => {
+          const record = records.get(key);
+          if (record) {
+            groupBounds.extend(
+              record.marker.getLngLat()
+            );
+          }
+        });
+
+        const button =
+          document.createElement("button");
+        button.type = "button";
+        button.className = styles.clusterMarker;
+        button.textContent = String(
+          cluster.keys.length
+        );
+        button.setAttribute(
+          "aria-label",
+          `${cluster.keys.length} places close together. Zoom in to see them.`
+        );
+        button.addEventListener(
+          "click",
+          (event) => {
+            event.stopPropagation();
+            map.fitBounds(groupBounds, {
+              padding: 90,
+              maxZoom: Math.min(
+                map.getZoom() + 3,
+                CLUSTER_MAX_ZOOM + 1
+              ),
+              duration:
+                mapMotionDuration(450),
+              essential: false
+            });
+          }
+        );
+
+        clusterMarkersRef.current.push(
+          new maplibregl.Marker({
+            element: button,
+            anchor: "center"
+          })
+            .setLngLat(
+              map.unproject([
+                cluster.x,
+                cluster.y
+              ])
+            )
+            .addTo(map)
+        );
+      });
+    }, []);
+
   const [mappedCount, setMappedCount] =
     useState(0);
 
@@ -231,8 +353,8 @@ export function CityMap({
       map.fitBounds(bounds, {
         padding: {
           top: 78,
-          right: 48,
-          bottom: 100,
+          right: 72,
+          bottom: 210,
           left: 48
         },
         maxZoom: 13.5,
@@ -410,6 +532,8 @@ export function CityMap({
     };
 
     const handleMoveEnd = () => {
+      refreshClusters();
+
       if (
         !userMovedMapRef.current
       ) {
@@ -456,6 +580,10 @@ export function CityMap({
       );
 
       markersRef.current.clear();
+      clusterMarkersRef.current.forEach(
+        (marker) => marker.remove()
+      );
+      clusterMarkersRef.current = [];
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
 
@@ -471,6 +599,7 @@ export function CityMap({
     };
   }, [
     onViewportChanged,
+    refreshClusters,
     retryVersion
   ]);
 
@@ -638,6 +767,7 @@ export function CityMap({
           : null;
 
       setMappedCount(markerCount);
+      refreshClusters();
 
       if (
         lastFitVersionRef.current !==
@@ -673,6 +803,7 @@ export function CityMap({
     fitVersion,
     listings,
     onSelectListing,
+    refreshClusters,
     retryVersion
   ]);
 
@@ -739,6 +870,10 @@ export function CityMap({
       maplibregl.Map = currentMap;
 
     function updateSelection() {
+      selectedKeyRef.current =
+        selectedListingKey ?? null;
+      refreshClusters();
+
       markersRef.current.forEach(
         ({ marker, popup }) => {
           marker
@@ -808,6 +943,7 @@ export function CityMap({
     };
   }, [
     listings,
+    refreshClusters,
     retryVersion,
     selectedListingKey,
     selectionVersion

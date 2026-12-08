@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 5, part 2 (grouped map pins)
+- Pins that overlap on screen (within 34 px) become one numbered pink circle;
+  tapping it zooms in until they split. Off from zoom 16. The selected pin is
+  never grouped. Helper `lib/map-clusters.ts` (tested); wired in `components/city-map.tsx`.
+- "Fit all" now leaves room for the results sheet (bottom padding 210 px).
+- `npm run check` passed (39 warnings, none new; 67 tests; build OK). Not seen
+  with real pins here (no database): check on the Vercel preview.
+
 ## 2026-12-08 — Claude session 5 (Explore UX picks)
 - Branch `claude/sweet-tesla-es3tbw`. Options canvas: https://claude.ai/artifact/7b51zJCUA8f97SyHfwouX1
 - Prince picked: Map A (bottom sheet), photo cards in groups, 1B 2A 3B 4B 5B 6B.
