@@ -54,7 +54,8 @@ export function parseClockTime(
 export function parseDurationHours(
   value: string
 ): number {
-  const match = value.match(/\d+/);
+  // Decimal hours ("3.5 hours") come from the builder's time window.
+  const match = value.match(/\d+(?:\.\d+)?/);
 
   if (!match) {
     return 3;

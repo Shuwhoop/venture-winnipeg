@@ -20,6 +20,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 
 import styles from "./results-refresh.module.css";
+import { PlanSummaryCard } from "./plan-summary-card";
 
 import {
   trackBetaEvent
@@ -59,7 +60,6 @@ import {
 } from "@/lib/visit-history";
 
 import {
-  formatPlanDate,
   formatCost,
   buildShareText,
   getDirectionsUrl,
@@ -75,7 +75,6 @@ import {
 import {
   SaveRouteIcon,
   RefreshRouteIcon,
-  SnapshotIcon,
   AddStopIcon,
   DetailChevron,
   TravelModeIcon,
@@ -1929,6 +1928,20 @@ export default function OutingResultsPage() {
         </div>
       </header>
 
+      {status === "ready" && plan ? (
+        <PlanSummaryCard
+          date={plan.date}
+          startTime={plan.requestedStartTime}
+          duration={plan.requestedDuration}
+          partySize={partySize}
+          occasionTitle={draft?.outingTypeTitle ?? "Your outing"}
+          perPerson={formatCost(plan.estimatedTotalCad)}
+          groupTotal={partySize > 1 && plan.estimatedTotalCad ? formatCost(estimatedGroupTotal) : null}
+          transportation={plan.transportation}
+          maxTravelMinutes={maxTravelMinutes}
+        />
+      ) : null}
+
       {status === "loading" ? (
         <section className="outing-loading-card">
           <span
@@ -2226,74 +2239,6 @@ export default function OutingResultsPage() {
             </ol>
           </nav>
 
-          <details className="outing-plan-details"><summary>Plan details · date, budget & travel</summary>
-          <section className={styles.snapshotSection}>
-            {/* VENTURE ADVENTURE SNAPSHOT V1.4 */}
-            <div className={styles.snapshotHeading}>
-              <div className={styles.snapshotBadge}>
-                <span className={styles.snapshotSpark} aria-hidden="true">✦</span>
-                <span>ADVENTURE SNAPSHOT</span>
-              </div>
-              <h2>The practical details</h2>
-              <p>The useful details, lined up before you head out.</p>
-            </div>
-
-            <div className={styles.snapshotRouteLine} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-
-            <div className="outing-plan-summary outing-plan-summary-v3">
-              <div className={`${styles.statCard} ${styles.whenCard}`}>
-                <div className={styles.whenMain}>
-                  <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="date" /></i> DATE</span>
-                  <strong>{formatPlanDate(plan.date)}</strong>
-                  <small>Your date</small>
-                </div>
-
-                <div className={styles.whenTime}>
-                  <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="start" /></i> START</span>
-                  <strong>{plan.requestedStartTime}</strong>
-                  <small>Start time</small>
-                </div>
-              </div>
-
-              <div className={`${styles.statCard} ${styles.peopleCard}`}>
-                <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="people" /></i> PEOPLE</span>
-                <strong>{partySize}</strong>
-                <small>{partySize === 1 ? "Going solo" : "People going"}</small>
-              </div>
-
-              <div className={`${styles.statCard} ${styles.lengthCard}`}>
-                <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="length" /></i> LENGTH</span>
-                <strong>{plan.requestedDuration}</strong>
-                <small>Planned length</small>
-              </div>
-
-              <div className={`${styles.statCard} ${styles.travelCard}`}>
-                <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="travel" /></i> TRAVEL</span>
-                <strong>{plan.transportation}</strong>
-                <small>Up to {maxTravelMinutes} min between stops</small>
-              </div>
-
-              <div className={`${styles.statCard} ${styles.priceCard}`}>
-                <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="price" /></i> PER PERSON</span>
-                <strong>{formatCost(plan.estimatedTotalCad)}</strong>
-                <small>Estimated spend</small>
-              </div>
-
-              {partySize > 1 ? (
-                <div className={`${styles.statCard} ${styles.groupCard}`}>
-                  <span><i className={styles.statIcon} aria-hidden="true"><SnapshotIcon kind="group" /></i> GROUP ESTIMATE</span>
-                  <strong>{formatCost(estimatedGroupTotal)}</strong>
-                  <small>For the whole crew</small>
-                </div>
-              ) : null}
-            </div>
-          </section>
-          </details>
 
           <section className={`outing-add-stop-panel ${styles.addStopPanel}`}>
             <div className={styles.addStopIntro}>
