@@ -18,7 +18,7 @@ import {
 } from "@/lib/venture-map-style";
 
 import {
-  applyVentureMapPalette
+  followVentureMapTheme
 } from "@/lib/venture-map-palette";
 
 import maplibregl from "maplibre-gl";
@@ -469,10 +469,10 @@ export function CityMap({
 
     mapRef.current = map;
 
-    // Venture's calm colours on the base map; no shop icons.
-    map.on("style.load", () =>
-      applyVentureMapPalette(map)
-    );
+    // Venture's calm colours on the base map (night colours in dark
+    // mode, switching live with the theme); no shop icons.
+    const stopFollowingTheme =
+      followVentureMapTheme(map);
 
     let mapReady = false;
 
@@ -584,6 +584,7 @@ export function CityMap({
         handleMoveStart
       );
       map.off("moveend", handleMoveEnd);
+      stopFollowingTheme();
       map.remove();
       mapRef.current = null;
     };

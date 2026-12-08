@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 7 (dark map for dark mode)
+- Branch `claude/youthful-johnson-vu0dpr` (not committed or pushed yet).
+- `lib/venture-map-palette.ts` now has a night palette (`VENTURE_MAP_COLOURS_DARK`)
+  matching Night Out: near-black land, dark teal water, dark green parks, grey
+  roads, soft grey labels. In dark mode rail, boundaries and other leftover
+  lines/areas are dimmed too, so nothing bright is left. 3D buildings get the
+  building colour in both themes.
+- `followVentureMapTheme` colours the map on load and re-colours it live when the
+  sun/moon toggle (or the device) switches theme; no map reload. Used on Explore
+  and the outing route map.
+- `npm run check` passed (39 warnings, none new; 76 tests; build OK). Real tiles
+  can't load in the sandbox: check both themes on the Vercel preview.
+
 ## 2026-12-08 — Claude session 6, part 2 (calmer map colours, 5A)
 - New `lib/venture-map-palette.ts` (tested): when the base map loads, it is
   recoloured by OpenMapTiles layer name (works for OpenFreeMap and MapTiler):
@@ -70,7 +83,7 @@ Short running log so each session can pick up without rereading old conversation
   the choice in localStorage; with no choice it follows the device. A tiny script
   in `<head>` sets the theme before paint (no flash).
 - Browser theme colour, manifest colours and the route-map line use the new palette.
-  The map tiles themselves stay light in dark mode.
+  The map tiles themselves stay light in dark mode (fixed in session 7).
 - `npm run check` passed (39 lint warnings, none new; 62/62 tests; build OK).
   Screenshots checked for Today, Explore, Tonight, Build and Profile in both modes;
   pages with real listings (detail, results) not checked here (no database).
