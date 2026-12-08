@@ -101,62 +101,12 @@
 /* Build: nine steps can stay powerful without reminding the user three times
  * that there are nine steps. Keep Step X of 9 + the progress bar.
  */
-.outing-wizard-progress > div:first-child strong,
 [class*="build-outing-experience-module"][class$="__stepDots"] {
   display: none;
 }
 
-.outing-wizard-progress > div:first-child {
-  justify-content: flex-start;
-}
-
-.outing-wizard-progress {
-  margin-bottom: 12px;
-}
-
-.outing-wizard-heading {
-  gap: 7px;
-}
-
-.outing-wizard-heading h1 {
-  margin-top: 1px;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.outing-wizard-heading > p {
-  max-width: 38rem;
-  margin-top: 1px;
-  text-wrap: pretty;
-}
-
 [class*="build-outing-experience-module"][class$="__stepBadge"] {
   margin-bottom: 1px;
-}
-
-.mode-choice-stage {
-  gap: 12px;
-}
-
-.mode-choice-card {
-  border-radius: var(--venture-v1-radius-lg);
-}
-
-.mode-choice-copy {
-  gap: 4px;
-}
-
-.mode-choice-copy small {
-  line-height: 1.42;
-}
-
-.outing-wizard-actions {
-  gap: 10px;
-}
-
-.outing-wizard-next,
-.outing-wizard-back {
-  min-height: var(--venture-v1-control-height);
 }
 
 /* Make the floating nav feel stable on narrow iPhones. */
@@ -186,11 +136,6 @@
 
   [class*="explore-module"][class$="__viewSwitcher"] button {
     flex: 1 1 50%;
-  }
-
-  .planning-mode-illustration {
-    max-height: 178px;
-    overflow: hidden;
   }
 
   .bottom-nav {
