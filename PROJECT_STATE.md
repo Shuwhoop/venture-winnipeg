@@ -11,7 +11,8 @@ Short running log so each session can pick up without rereading old conversation
   bottom-right; "N mapped" pill hidden (the sheet shows the count).
 - List: photo cards (16:9 photo, Save heart on the photo), grouped into
   Events / Open now / More places for the Recommended sort only
-  (`lib/explore-groups.ts`, tested). The per-card "Map" button was removed.
+  (`lib/explore-groups.ts`, tested). A "Show on map" text link (44 px) on each
+  card switches to the map with that listing selected (follow-up PR).
 - Build is a flat labelled tab with a pink pill (no raised button).
   Filters button and Map/List toggle are 44 px tall.
 - `npm run check` passed (39 warnings, none new; 64 tests; build OK). Only the
