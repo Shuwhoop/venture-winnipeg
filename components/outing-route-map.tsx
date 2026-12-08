@@ -20,7 +20,7 @@ import {
 } from "@/lib/venture-map-style";
 
 import {
-  applyVentureMapPalette
+  followVentureMapTheme
 } from "@/lib/venture-map-palette";
 
 import type {
@@ -290,10 +290,10 @@ export function OutingRouteMap({
 
     mapRef.current = map;
 
-    // Venture's calm colours on the base map; no shop icons.
-    map.on("style.load", () =>
-      applyVentureMapPalette(map)
-    );
+    // Venture's calm colours on the base map (night colours in dark
+    // mode, switching live with the theme); no shop icons.
+    const stopFollowingTheme =
+      followVentureMapTheme(map);
 
     map.addControl(
       new maplibregl.NavigationControl({
@@ -528,6 +528,7 @@ export function OutingRouteMap({
         (marker) => marker.remove()
       );
 
+      stopFollowingTheme();
       map.remove();
       mapRef.current = null;
     };
