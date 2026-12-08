@@ -2532,3 +2532,28 @@
   outline: 3px solid var(--v-primary);
   outline-offset: 0;
 }
+
+/* Grouped pins (Dec 2026): one numbered circle for pins that overlap. */
+.clusterMarker {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 3px solid var(--v-base);
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 850;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--v-primary) 22%, transparent),
+    0 3px 10px rgba(30, 27, 46, 0.25);
+  cursor: pointer;
+}
+
+.clusterMarker:focus-visible {
+  outline: 3px solid var(--v-ink);
+  outline-offset: 4px;
+}
