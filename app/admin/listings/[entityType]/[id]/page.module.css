@@ -1,12 +1,12 @@
-﻿.page {
+.page {
   container-type: inline-size;
   min-height: 100vh;
   padding: 24px clamp(14px, 4cqi, 56px) 150px;
   background:
-    radial-gradient(circle at top right, rgba(255, 210, 0, 0.18), transparent 26%),
-    radial-gradient(circle at top left, rgba(109, 40, 217, 0.1), transparent 30%),
-    #f7f7fb;
-  color: #18151f;
+    radial-gradient(circle at top right, color-mix(in srgb, var(--v-accent) 18%, transparent), transparent 26%),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--v-primary) 10%, transparent), transparent 30%),
+    var(--v-surface);
+  color: var(--v-ink);
 }
 
 .header {
@@ -20,7 +20,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #c4161c;
+  color: var(--v-primary);
   font-size: 0.76rem;
   font-weight: 850;
   letter-spacing: 0.14em;
@@ -38,7 +38,7 @@
 .header p:not(.eyebrow) {
   max-width: 720px;
   margin: 14px 0 0;
-  color: #625d6a;
+  color: var(--v-ink-soft);
   line-height: 1.55;
 }
 
@@ -55,11 +55,11 @@
   min-height: 42px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #ddd7e7;
+  border: 1px solid var(--v-line);
   border-radius: 12px;
   padding: 9px 13px;
-  background: white;
-  color: #332a47;
+  background: var(--v-surface);
+  color: var(--v-primary-strong);
   font: inherit;
   font-weight: 760;
   text-decoration: none;
@@ -76,10 +76,10 @@
 .card {
   display: grid;
   gap: 18px;
-  border: 1px solid #e2ddea;
+  border: 1px solid var(--v-line);
   border-radius: 22px;
   padding: clamp(16px, 4cqi, 28px);
-  background: rgba(255, 255, 255, 0.97);
+  background: color-mix(in srgb, var(--v-surface) 97%, transparent);
   box-shadow: 0 18px 44px rgba(38, 28, 64, 0.07);
 }
 
@@ -91,7 +91,7 @@
 }
 
 .sectionHeading span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.72rem;
   font-weight: 850;
   letter-spacing: 0.12em;
@@ -113,7 +113,7 @@
   display: grid;
   min-width: 0;
   gap: 7px;
-  color: #514a5d;
+  color: var(--v-ink-soft);
   font-size: 0.82rem;
   font-weight: 760;
 }
@@ -123,11 +123,11 @@
 .form textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #d8d1e1;
+  border: 1px solid var(--v-line);
   border-radius: 12px;
   padding: 11px 12px;
-  background: #fff;
-  color: #18151f;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-weight: 520;
 }
@@ -145,8 +145,8 @@
 .form input:focus,
 .form select:focus,
 .form textarea:focus {
-  border-color: #dc2f3b;
-  outline: 3px solid rgba(109, 40, 217, 0.13);
+  border-color: var(--v-primary);
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 13%, transparent);
 }
 
 
@@ -154,16 +154,16 @@
 .hoursQuickFill {
   display: grid;
   gap: 14px;
-  border: 1px solid #d9e8f5;
+  border: 1px solid var(--v-line);
   border-radius: 18px;
   padding: 16px;
   background:
     linear-gradient(
       135deg,
-      rgba(109, 40, 217, 0.08),
-      rgba(255, 210, 0, 0.12)
+      color-mix(in srgb, var(--v-primary) 8%, transparent),
+      color-mix(in srgb, var(--v-accent) 12%, transparent)
     ),
-    #fff;
+    var(--v-surface);
 }
 
 .quickFillHeading {
@@ -174,7 +174,7 @@
 }
 
 .quickFillHeading span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.12em;
@@ -189,7 +189,7 @@
 .quickFillHeading p {
   max-width: 410px;
   margin: 0;
-  color: #625d6a;
+  color: var(--v-ink-soft);
   font-size: 0.84rem;
   line-height: 1.45;
 }
@@ -209,11 +209,11 @@
 
 .quickHourActions button {
   min-height: 42px;
-  border: 1px solid #dc2f3b;
+  border: 1px solid var(--v-primary);
   border-radius: 11px;
   padding: 9px 12px;
-  background: #dc2f3b;
-  color: white;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 800;
@@ -225,20 +225,20 @@
 }
 
 .quickHourActions .quietButton {
-  border-color: #d7d0df;
-  background: white;
-  color: #514a5d;
+  border-color: var(--v-line);
+  background: var(--v-surface);
+  color: var(--v-ink-soft);
 }
 
 .individualHours {
-  border-top: 1px solid #ebe6f0;
+  border-top: 1px solid var(--v-line);
   padding-top: 2px;
 }
 
 .individualHours summary {
   min-height: 46px;
   padding: 13px 4px;
-  color: #332a47;
+  color: var(--v-primary-strong);
   font-size: 0.9rem;
   font-weight: 820;
   cursor: pointer;
@@ -259,15 +259,15 @@
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
-  border: 1px solid #e3deea;
+  border: 1px solid var(--v-line);
   border-radius: 15px;
   padding: 12px;
-  background: #faf9fc;
+  background: var(--v-surface);
 }
 
 .hoursGrid legend {
   padding: 0 5px;
-  color: #2f2838;
+  color: var(--v-ink);
   font-size: 0.86rem;
   font-weight: 800;
 }
@@ -296,11 +296,11 @@
 
 .inlineControl button {
   min-height: 44px;
-  border: 1px solid #dc2f3b;
+  border: 1px solid var(--v-primary);
   border-radius: 11px;
   padding: 8px 12px;
-  background: #f3edff;
-  color: #5420ad;
+  background: var(--v-base);
+  color: var(--v-primary);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -314,17 +314,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border: 2px solid #102a4d;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.96);
+  background: color-mix(in srgb, var(--v-surface) 96%, transparent);
   box-shadow: 0 18px 48px rgba(21, 16, 31, 0.18);
   backdrop-filter: blur(12px);
 }
 
 .stickyActions p {
   margin: 0;
-  color: #5e5768;
+  color: var(--v-ink-soft);
   font-size: 0.84rem;
   line-height: 1.35;
 }
@@ -332,15 +332,15 @@
 .stickyActions button {
   min-width: 150px;
   min-height: 48px;
-  border: 2px solid #102a4d;
+  border: 2px solid var(--v-ink);
   border-radius: 13px;
   padding: 10px 18px;
-  background: #e10e17;
-  color: white;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-weight: 850;
   cursor: pointer;
-  box-shadow: 4px 4px 0 #ffd6b3;
+  box-shadow: 4px 4px 0 var(--v-accent-soft);
 }
 
 .stickyActions button:disabled {
@@ -435,10 +435,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border: 1px solid #d9e8f5;
+  border: 1px solid var(--v-line);
   border-radius: 15px;
   padding: 13px 14px;
-  background: #f7faff;
+  background: var(--v-base);
 }
 
 .quickEditBar > div {
@@ -447,13 +447,13 @@
 }
 
 .quickEditBar strong {
-  color: #332a47;
+  color: var(--v-primary-strong);
   font-size: 0.88rem;
 }
 
 .quickEditBar span {
   max-width: 620px;
-  color: #6b6474;
+  color: var(--v-muted);
   font-size: 0.76rem;
   line-height: 1.4;
 }
@@ -461,11 +461,11 @@
 .quickEditBar button,
 .inlineButtonGroup button {
   min-height: 40px;
-  border: 1px solid #dc2f3b;
+  border: 1px solid var(--v-primary);
   border-radius: 10px;
   padding: 8px 11px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.76rem;
   font-weight: 820;
@@ -486,8 +486,8 @@
 
 .inlineButtonGroup button {
   min-width: 48px;
-  background: #f3edff;
-  color: #5420ad;
+  background: var(--v-base);
+  color: var(--v-primary);
 }
 
 @container (max-width: 760px) {
@@ -519,8 +519,8 @@
 }
 
 .secondarySave {
-  background: #ffffff !important;
-  color: #071a33 !important;
+  background: var(--v-surface) !important;
+  color: var(--v-ink) !important;
   box-shadow: none !important;
 }
 
@@ -532,9 +532,9 @@
 
 /* Direct publishing from the full listing editor */
 .publishAction {
-  background: #ffd6b3 !important;
-  color: #071a33 !important;
-  box-shadow: 4px 4px 0 #e10e17 !important;
+  background: var(--v-accent-soft) !important;
+  color: var(--v-ink) !important;
+  box-shadow: 4px 4px 0 var(--v-primary) !important;
 }
 
 .publishAction:hover:not(:disabled) {

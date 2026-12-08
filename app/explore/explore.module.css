@@ -7,12 +7,12 @@
   background:
     radial-gradient(
       circle at 10% 2%,
-      rgba(244, 162, 97, 0.19),
+      color-mix(in srgb, var(--v-accent) 19%, transparent),
       transparent 21%
     ),
     radial-gradient(
       circle at 92% 13%,
-      rgba(124, 58, 237, 0.1),
+      color-mix(in srgb, var(--v-primary) 10%, transparent),
       transparent 24%
     );
 }
@@ -26,15 +26,15 @@
   width: 100%;
   padding: 19px;
   overflow: hidden;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 24px;
   background:
     linear-gradient(
       135deg,
-      #fffdf7 0%,
-      #fff6d0 100%
+      var(--v-base) 0%,
+      var(--v-accent-soft) 100%
     );
-  box-shadow: 5px 5px 0 #dc2f3b;
+  box-shadow: 5px 5px 0 var(--v-primary);
 }
 
 .hero::after {
@@ -43,7 +43,7 @@
   right: 40px;
   width: 110px;
   height: 110px;
-  border: 16px solid rgba(208, 16, 19, 0.08);
+  border: 16px solid color-mix(in srgb, var(--v-primary) 8%, transparent);
   border-radius: 999px;
   content: "";
 }
@@ -57,7 +57,7 @@
 }
 
 .eyebrow {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.66rem;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -65,7 +65,7 @@
 
 .hero h1 {
   margin: 0;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: clamp(2rem, 10cqw, 3.2rem);
   line-height: 0.94;
   letter-spacing: -0.055em;
@@ -75,7 +75,7 @@
 .hero p {
   max-width: 40ch;
   margin: 0;
-  color: #665c5d;
+  color: var(--v-ink-soft);
   font-size: 0.83rem;
   line-height: 1.5;
 }
@@ -89,10 +89,10 @@
   width: 84px;
   min-height: 84px;
   padding: 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 20px;
-  background: #ffd6b3;
-  box-shadow: 3px 3px 0 rgba(208, 16, 19, 0.9);
+  background: var(--v-accent-soft);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--v-primary) 90%, transparent);
   text-align: center;
 }
 
@@ -112,10 +112,10 @@
   gap: 11px;
   width: 100%;
   padding: 14px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 21px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 4px 4px 0 rgba(124, 58, 237, 0.16);
+  background: color-mix(in srgb, var(--v-surface) 96%, transparent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--v-primary) 16%, transparent);
 }
 
 .searchForm {
@@ -126,9 +126,9 @@
   min-width: 0;
   min-height: 54px;
   padding: 5px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 17px;
-  background: #fff7ee;
+  background: var(--v-base);
 }
 
 .searchIcon {
@@ -137,8 +137,8 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: #efe7ff;
-  color: #dc2f3b;
+  background: var(--v-surface-2);
+  color: var(--v-primary);
   font-size: 1.25rem;
   font-weight: 950;
 }
@@ -151,23 +151,23 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #0b2b50;
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.84rem;
 }
 
 .searchForm input::placeholder {
-  color: #807475;
+  color: var(--v-muted);
 }
 
 .searchForm button {
   min-width: 72px;
   min-height: 42px;
   padding: 0 12px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 900;
@@ -180,16 +180,16 @@
   justify-content: space-between;
   gap: 10px;
   padding-inline: 2px;
-  color: #6c6263;
+  color: var(--v-muted);
   font-size: 0.72rem;
 }
 
 .searchSummary strong {
-  color: #0b2b50;
+  color: var(--v-ink);
 }
 
 .searchSummary a {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-weight: 850;
   text-decoration: none;
 }
@@ -217,10 +217,10 @@
   gap: 8px;
   min-height: 42px;
   padding: 9px 11px;
-  border: 1.5px solid #cfc3bc;
+  border: 1.5px solid var(--v-line);
   border-radius: 999px;
-  background: #ffffff;
-  color: #342d2f;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font-size: 0.72rem;
   font-weight: 850;
   text-decoration: none;
@@ -238,18 +238,18 @@
   height: 23px;
   padding-inline: 5px;
   border-radius: 999px;
-  background: #f2eeea;
+  background: var(--v-surface-2);
   font-size: 0.64rem;
 }
 
 .activeFilter {
-  border: 2px solid #0b2b50;
-  background: #ffd6b3;
-  box-shadow: 2px 2px 0 #dc2f3b;
+  border: 2px solid var(--v-ink);
+  background: var(--v-accent-soft);
+  box-shadow: 2px 2px 0 var(--v-primary);
 }
 
 .activeFilter strong {
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .workbench {
@@ -269,9 +269,9 @@
   gap: 10px;
   width: 100%;
   padding: 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
-  background: rgba(255, 250, 242, 0.95);
+  background: color-mix(in srgb, var(--v-base) 95%, transparent);
   box-shadow: 0 7px 22px rgba(36, 31, 32, 0.11);
   backdrop-filter: blur(13px);
 }
@@ -284,7 +284,7 @@
 
 .resultHeading span {
   overflow: hidden;
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.59rem;
   font-weight: 950;
   letter-spacing: 0.09em;
@@ -294,7 +294,7 @@
 
 .resultHeading strong {
   overflow: hidden;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.78rem;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -306,9 +306,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  border: 1.5px solid #d2c6be;
+  border: 1.5px solid var(--v-line);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .viewSwitcher button {
@@ -322,7 +322,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #6b6263;
+  color: var(--v-muted);
   font: inherit;
   font-size: 0.7rem;
   font-weight: 900;
@@ -334,9 +334,9 @@
 }
 
 .viewSwitcher .activeView {
-  background: #0b2b50;
-  color: #ffffff;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
 }
 
 .liveStatus,
@@ -362,10 +362,10 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 23px;
-  background: #e9e3ff;
-  box-shadow: 5px 5px 0 rgba(124, 58, 237, 0.22);
+  background: var(--v-surface-2);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--v-primary) 22%, transparent);
 }
 
 .mapShell {
@@ -390,10 +390,10 @@
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
-  border: 1.5px solid rgba(36, 31, 32, 0.78);
+  border: 1.5px solid color-mix(in srgb, var(--v-ink) 78%, transparent);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.93);
-  color: #443c3d;
+  background: color-mix(in srgb, var(--v-surface) 93%, transparent);
+  color: var(--v-ink-soft);
   font-size: 0.62rem;
   font-weight: 850;
   box-shadow: 0 4px 14px rgba(36, 31, 32, 0.12);
@@ -408,16 +408,16 @@
 .mapLegend i {
   width: 9px;
   height: 9px;
-  border: 1px solid #0b2b50;
+  border: 1px solid var(--v-ink);
   border-radius: 999px;
 }
 
 .legendEvent {
-  background: #dc2f3b;
+  background: var(--v-primary);
 }
 
 .legendPlace {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .fitMapButton {
@@ -430,14 +430,14 @@
   gap: 6px;
   min-height: 39px;
   padding: 8px 10px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #0b2b50;
+  background: color-mix(in srgb, var(--v-surface) 95%, transparent);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.66rem;
   font-weight: 900;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
   cursor: pointer;
 }
 
@@ -451,7 +451,7 @@
   left: 11px;
   bottom: 11px;
   padding: 7px 9px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 10px;
   background: rgba(36, 31, 32, 0.92);
   color: #ffffff;
@@ -466,9 +466,9 @@
   width: 42px;
   height: 42px;
   padding: 0;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 15px 15px 15px 4px;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 1.15rem;
   box-shadow: 3px 4px 0 rgba(36, 31, 32, 0.28);
   cursor: pointer;
@@ -484,11 +484,11 @@
 }
 
 .placeMarker {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .eventMarker {
-  background: #efe5ff;
+  background: var(--v-primary-soft);
 }
 
 .mapMarker:hover,
@@ -496,20 +496,20 @@
 .selectedMarker {
   z-index: 8;
   transform: rotate(-45deg) scale(1.14);
-  box-shadow: 5px 6px 0 rgba(208, 16, 19, 0.52);
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--v-primary) 52%, transparent);
   filter: saturate(1.1);
 }
 
 .mapMarker:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid var(--v-surface);
   outline-offset: 3px;
 }
 
 .mapPopupShell :global(.maplibregl-popup-content) {
   padding: 10px 12px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 15px;
-  box-shadow: 3px 3px 0 #ffd6b3;
+  box-shadow: 3px 3px 0 var(--v-accent-soft);
 }
 
 .mapPopup {
@@ -520,20 +520,20 @@
 }
 
 .mapPopup span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.56rem;
   font-weight: 950;
   letter-spacing: 0.08em;
 }
 
 .mapPopup strong {
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.8rem;
   line-height: 1.16;
 }
 
 .mapPopup small {
-  color: #716768;
+  color: var(--v-muted);
   font-size: 0.66rem;
   line-height: 1.3;
 }
@@ -561,9 +561,9 @@
 
 .listResults :global(.personalization-note) {
   margin-bottom: 12px;
-  border: 1.5px solid #d8caff;
+  border: 1.5px solid var(--v-primary-soft);
   border-radius: 16px;
-  background: #f7f2ff;
+  background: var(--v-base);
 }
 
 .listResults :global(.vertical-list) {
@@ -571,13 +571,13 @@
 }
 
 .listResults :global(.listing-card) {
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   box-shadow: 3px 3px 0 rgba(36, 31, 32, 0.11);
 }
 
 .listResults :global(.listing-card.is-selected) {
-  border-color: #0b2b50;
-  box-shadow: 4px 4px 0 #dc2f3b;
+  border-color: var(--v-ink);
+  box-shadow: 4px 4px 0 var(--v-primary);
 }
 
 .listResults :global(.listing-card-actions > span) {
@@ -589,7 +589,7 @@
   align-items: center;
   min-height: 36px;
   padding: 7px 9px;
-  border: 1px solid #dc2f3b;
+  border: 1px solid var(--v-primary);
   border-radius: 10px;
   text-decoration: none;
 }
@@ -599,9 +599,9 @@
   justify-items: center;
   gap: 8px;
   padding: 36px 20px;
-  border: 2px dashed #b8aaa2;
+  border: 2px dashed var(--v-line-strong);
   border-radius: 22px;
-  background: #fff7ee;
+  background: var(--v-base);
   text-align: center;
 }
 
@@ -610,9 +610,9 @@
   place-items: center;
   width: 54px;
   height: 54px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 17px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   font-size: 1.5rem;
 }
 
@@ -622,13 +622,13 @@
 }
 
 .emptyState h2 {
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 1.25rem;
 }
 
 .emptyState p {
   max-width: 34ch;
-  color: #716768;
+  color: var(--v-muted);
   font-size: 0.79rem;
   line-height: 1.45;
 }
@@ -636,7 +636,7 @@
 .page a:focus-visible,
 .page button:focus-visible,
 .page input:focus-visible {
-  outline: 3px solid #dc2f3b;
+  outline: 3px solid var(--v-primary);
   outline-offset: 3px;
 }
 
@@ -739,11 +739,11 @@
 .missingRequestCompact {
   width: 100%;
   box-sizing: border-box;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 22px;
   background:
-    linear-gradient(180deg, #fffef9 0%, #fff7ec 100%);
-  box-shadow: 5px 5px 0 rgba(124, 58, 237, 0.2);
+    linear-gradient(180deg, var(--v-base) 0%, var(--v-base) 100%);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--v-primary) 20%, transparent);
   overflow: hidden;
 }
 
@@ -752,9 +752,9 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 13px;
   padding: 17px;
-  border-bottom: 1.5px solid #dacdc6;
+  border-bottom: 1.5px solid var(--v-line);
   background:
-    linear-gradient(135deg, #fff4bf, #f3ebff);
+    linear-gradient(135deg, var(--v-accent-soft), var(--v-base));
 }
 
 .missingRequestCard > header > div:first-child {
@@ -762,14 +762,14 @@
   place-items: center;
   width: 50px;
   height: 50px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 16px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   font-size: 1.45rem;
 }
 
 .missingRequestCard header span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.62rem;
   font-weight: 900;
   letter-spacing: 0.09em;
@@ -782,7 +782,7 @@
 
 .missingRequestCard header h2 {
   margin-top: 5px;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 1.38rem;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -790,7 +790,7 @@
 
 .missingRequestCard header p {
   margin-top: 8px;
-  color: #665c5d;
+  color: var(--v-ink-soft);
   font-size: 0.77rem;
   line-height: 1.5;
 }
@@ -815,10 +815,10 @@
   min-width: 0;
   min-height: 48px;
   padding: 9px 10px;
-  border: 1.5px solid #c8bbb4;
+  border: 1.5px solid var(--v-line);
   border-radius: 14px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -834,9 +834,9 @@
 }
 
 .missingRequestTypeGrid button.missingRequestTypeActive {
-  border: 2px solid #0b2b50;
-  background: #ffd6b3;
-  box-shadow: 3px 3px 0 rgba(208, 16, 19, 0.17);
+  border: 2px solid var(--v-ink);
+  background: var(--v-accent-soft);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--v-primary) 17%, transparent);
 }
 
 .missingRequestField {
@@ -845,7 +845,7 @@
 }
 
 .missingRequestField > span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.62rem;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -857,10 +857,10 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1.5px solid #bcaea7;
+  border: 1.5px solid var(--v-line-strong);
   border-radius: 13px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
 }
 
@@ -882,14 +882,14 @@
   gap: 8px;
   width: 100%;
   min-height: 50px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 14px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 900;
-  box-shadow: 3px 3px 0 #dc2f3b;
+  box-shadow: 3px 3px 0 var(--v-primary);
   cursor: pointer;
 }
 
@@ -908,21 +908,21 @@
 
 .missingRequestMessage {
   padding: 10px 11px;
-  border: 1.5px solid #87b9a1;
+  border: 1.5px solid var(--v-open);
   border-radius: 12px;
-  background: #e7f8ef;
-  color: #173f2d;
+  background: var(--v-surface-2);
+  color: var(--v-ink);
   font-weight: 800;
 }
 
 .missingRequestError {
-  border-color: #dc2f3b;
-  background: #ffe7e8;
-  color: #801013;
+  border-color: var(--v-error);
+  background: var(--v-error-soft);
+  color: var(--v-error);
 }
 
 .missingRequestPrivacy {
-  color: #766b6c;
+  color: var(--v-muted);
 }
 
 .missingRequestHoneypot {
@@ -958,9 +958,9 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 11px;
-  background: #fff0a6;
+  background: var(--v-accent);
 }
 
 .missingRequestCompact > summary > span:nth-child(2) {
@@ -973,14 +973,14 @@
 }
 
 .missingRequestCompact summary small {
-  color: #716768;
+  color: var(--v-muted);
   font-size: 0.68rem;
   line-height: 1.35;
 }
 
 .missingRequestCompact[open] > summary {
-  border-bottom: 1.5px solid #dacdc6;
-  background: #fff4c8;
+  border-bottom: 1.5px solid var(--v-line);
+  background: var(--v-accent-soft);
 }
 
 @media (max-width: 390px) {
@@ -1005,7 +1005,7 @@
   min-width: 0;
   min-height: 100%;
   background:
-    linear-gradient(135deg, #edf7ff 0%, #efe9ff 55%, #fff4e8 100%);
+    linear-gradient(135deg, var(--v-base) 0%, var(--v-surface-2) 55%, var(--v-surface-2) 100%);
 }
 
 .cityMap :global(.maplibregl-canvas),
@@ -1021,9 +1021,9 @@
 
 .cityMap :global(.maplibregl-ctrl-group) {
   overflow: hidden;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 12px;
-  box-shadow: 2px 2px 0 rgba(244, 162, 97, 0.85);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--v-accent) 85%, transparent);
 }
 
 .cityMap :global(.maplibregl-ctrl-attrib) {
@@ -1042,8 +1042,8 @@
   gap: 7px;
   padding: 28px;
   background:
-    linear-gradient(135deg, rgba(237, 247, 255, 0.97), rgba(239, 233, 255, 0.97));
-  color: #0b2b50;
+    linear-gradient(135deg, color-mix(in srgb, var(--v-base) 97%, transparent), color-mix(in srgb, var(--v-surface-2) 97%, transparent));
+  color: var(--v-ink);
   text-align: center;
 }
 
@@ -1052,10 +1052,10 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
-  background: #ffd6b3;
-  box-shadow: 3px 3px 0 #dc2f3b;
+  background: var(--v-accent-soft);
+  box-shadow: 3px 3px 0 var(--v-primary);
   font-size: 1.45rem;
   animation: ventureMapPulse 1.35s ease-in-out infinite;
 }
@@ -1066,7 +1066,7 @@
 
 .mapStatus small {
   max-width: 31ch;
-  color: #675d5e;
+  color: var(--v-ink-soft);
   font-size: 0.72rem;
   line-height: 1.45;
 }
@@ -1075,19 +1075,19 @@
   min-height: 42px;
   margin-top: 4px;
   padding: 9px 14px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 13px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.72rem;
   font-weight: 900;
-  box-shadow: 3px 3px 0 #ffd6b3;
+  box-shadow: 3px 3px 0 var(--v-accent-soft);
   cursor: pointer;
 }
 
 .mapStatusError > span {
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .fitMapButton:disabled {
@@ -1145,9 +1145,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 10px;
   padding: 10px;
-  border: 1.5px solid #d9e8f5;
+  border: 1.5px solid var(--v-line);
   border-radius: 16px;
-  background: linear-gradient(135deg, #eef5fb, #fff7ee);
+  background: linear-gradient(135deg, var(--v-base), var(--v-base));
 }
 
 .interpretation > div:first-child {
@@ -1156,7 +1156,7 @@
 }
 
 .interpretation span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.56rem;
   font-weight: 950;
   letter-spacing: 0.1em;
@@ -1164,14 +1164,14 @@
 
 .interpretation p {
   margin: 0;
-  color: #62575e;
+  color: var(--v-ink-soft);
   font-size: 0.67rem;
   line-height: 1.35;
 }
 
 .interpretation > a {
   align-self: start;
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.65rem;
   font-weight: 950;
   text-decoration: none;
@@ -1187,17 +1187,17 @@
 .intentChips b {
   padding: 5px 7px;
   border-radius: 999px;
-  background: #ffffff;
-  color: #493d4f;
+  background: var(--v-surface);
+  color: var(--v-ink-soft);
   font-size: 0.56rem;
   font-weight: 900;
-  box-shadow: inset 0 0 0 1px #ded2ef;
+  box-shadow: inset 0 0 0 1px var(--v-primary-soft);
 }
 
 .resultHeading small {
   display: block;
   margin-top: 2px;
-  color: #7a6d72;
+  color: var(--v-muted);
   font-size: 0.59rem;
   font-weight: 750;
 }
@@ -1218,34 +1218,34 @@
   background:
     radial-gradient(
       circle at 9% 3%,
-      rgba(244, 162, 97, 0.2),
+      color-mix(in srgb, var(--v-accent) 20%, transparent),
       transparent 22%
     ),
     radial-gradient(
       circle at 94% 14%,
-      rgba(208, 16, 19, 0.08),
+      color-mix(in srgb, var(--v-primary) 8%, transparent),
       transparent 24%
     );
 }
 
 .searchIcon {
-  background: #ffd6b3;
-  color: #dc2f3b;
+  background: var(--v-accent-soft);
+  color: var(--v-primary);
 }
 
 .searchSummary a {
-  color: #dc2f3b;
+  color: var(--v-primary);
 }
 
 .viewSwitcher .activeView {
-  background: #dc2f3b;
-  color: #ffffff;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
 }
 
 .mapFrame {
-  background: #fff4bf;
-  box-shadow: 5px 5px 0 #dc2f3b;
+  background: var(--v-accent-soft);
+  box-shadow: 5px 5px 0 var(--v-primary);
 }
 
 .mapShell {
@@ -1256,17 +1256,17 @@
 .mapLegend {
   top: 12px;
   left: 12px;
-  border: 2px solid #0b2b50;
-  background: rgba(255, 250, 242, 0.96);
-  box-shadow: 2px 2px 0 #ffd6b3;
+  border: 2px solid var(--v-ink);
+  background: color-mix(in srgb, var(--v-base) 96%, transparent);
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
 }
 
 .legendEvent {
-  background: #dc2f3b;
+  background: var(--v-primary);
 }
 
 .legendPlace {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .mapControlStack {
@@ -1290,27 +1290,27 @@
   width: fit-content;
   max-width: 100%;
   padding: 8px 11px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: rgba(255, 250, 242, 0.97);
-  color: #0b2b50;
+  background: color-mix(in srgb, var(--v-base) 97%, transparent);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.65rem;
   font-weight: 950;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
   cursor: pointer;
 }
 
 .locateMapButton {
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   box-shadow: 2px 2px 0 #0b2b50;
 }
 
 .locateMapButtonActive {
-  background: #ffd6b3;
-  color: #0b2b50;
-  box-shadow: 2px 2px 0 #dc2f3b;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
+  box-shadow: 2px 2px 0 var(--v-primary);
 }
 
 .fitMapButton:disabled,
@@ -1326,20 +1326,20 @@
   left: 11px;
   max-width: min(220px, calc(100% - 84px));
   padding: 7px 9px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 10px;
-  background: rgba(255, 250, 242, 0.96);
-  color: #4f4647;
+  background: color-mix(in srgb, var(--v-base) 96%, transparent);
+  color: var(--v-ink-soft);
   font-size: 0.6rem;
   font-weight: 800;
   line-height: 1.3;
-  box-shadow: 2px 2px 0 rgba(244, 162, 97, 0.85);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--v-accent) 85%, transparent);
 }
 
 .locationMessageError {
-  background: #fff0ef;
-  color: #a20f12;
-  box-shadow: 2px 2px 0 rgba(208, 16, 19, 0.35);
+  background: var(--v-base);
+  color: var(--v-error);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--v-primary) 35%, transparent);
 }
 
 .userLocationMarker {
@@ -1347,9 +1347,9 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 3px solid #ffffff;
+  border: 3px solid var(--v-surface);
   border-radius: 999px;
-  background: #dc2f3b;
+  background: var(--v-primary);
   box-shadow:
     0 0 0 2px #0b2b50,
     0 5px 14px rgba(36, 31, 32, 0.3);
@@ -1359,15 +1359,15 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .mapMarker {
   width: 40px;
   height: 46px;
-  border: 2.5px solid #0b2b50;
+  border: 2.5px solid var(--v-ink);
   border-radius: 16px 16px 16px 4px;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.86rem;
   font-weight: 950;
   box-shadow: 3px 4px 0 rgba(36, 31, 32, 0.3);
@@ -1378,40 +1378,40 @@
   place-items: center;
   width: 25px;
   height: 25px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--v-surface) 92%, transparent);
   transform: rotate(45deg);
 }
 
 .placeMarker {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .eventMarker {
-  background: #dc2f3b;
-  color: #0b2b50;
+  background: var(--v-primary);
+  color: var(--v-ink);
 }
 
 .eventMarker span {
-  background: #ffffff;
-  color: #dc2f3b;
+  background: var(--v-surface);
+  color: var(--v-primary);
 }
 
 .mapMarker:hover,
 .mapMarker:focus-visible,
 .selectedMarker {
-  box-shadow: 5px 6px 0 rgba(208, 16, 19, 0.48);
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--v-primary) 48%, transparent);
 }
 
 .selectedMarker span {
-  background: #0b2b50;
-  color: #ffd6b3;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
 }
 
 .mapPopupShell :global(.maplibregl-popup-content) {
-  background: #fff7ee;
-  box-shadow: 3px 3px 0 #dc2f3b;
+  background: var(--v-base);
+  box-shadow: 3px 3px 0 var(--v-primary);
 }
 
 .mapPopup small {
@@ -1430,14 +1430,14 @@
   min-height: 43px;
   max-width: calc(100% - 180px);
   padding: 8px 12px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 999px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.69rem;
   font-weight: 950;
-  box-shadow: 3px 3px 0 #ffd6b3;
+  box-shadow: 3px 3px 0 var(--v-accent-soft);
   cursor: pointer;
   transform: translateX(-50%);
 }
@@ -1449,8 +1449,8 @@
   height: 23px;
   padding-inline: 5px;
   border-radius: 999px;
-  background: #ffd6b3;
-  color: #0b2b50;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   font-size: 0.61rem;
 }
 
@@ -1461,14 +1461,14 @@
   top: 64px;
   min-height: 38px;
   padding: 7px 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #fff7ee;
-  color: #dc2f3b;
+  background: var(--v-base);
+  color: var(--v-primary);
   font: inherit;
   font-size: 0.62rem;
   font-weight: 950;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
   cursor: pointer;
 }
 
@@ -1482,10 +1482,10 @@
   align-items: center;
   gap: 10px;
   padding: 13px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
-  background: #fff7ee;
-  box-shadow: 3px 3px 0 #ffd6b3;
+  background: var(--v-base);
+  box-shadow: 3px 3px 0 var(--v-accent-soft);
 }
 
 .mapAreaEmpty > span {
@@ -1493,10 +1493,10 @@
   place-items: center;
   width: 39px;
   height: 39px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: #ffd6b3;
-  color: #dc2f3b;
+  background: var(--v-accent-soft);
+  color: var(--v-primary);
   font-size: 1.1rem;
   font-weight: 950;
 }
@@ -1508,12 +1508,12 @@
 }
 
 .mapAreaEmpty strong {
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.76rem;
 }
 
 .mapAreaEmpty small {
-  color: #6d6263;
+  color: var(--v-muted);
   font-size: 0.63rem;
   line-height: 1.35;
 }
@@ -1522,14 +1522,14 @@
 .emptyShowAllButton {
   min-height: 39px;
   padding: 8px 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.63rem;
   font-weight: 950;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
   cursor: pointer;
 }
 
@@ -1546,23 +1546,23 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #ffd6b3;
-  color: #0b2b50;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   font-size: 0.78rem;
   font-weight: 950;
-  box-shadow: 2px 2px 0 #dc2f3b;
+  box-shadow: 2px 2px 0 var(--v-primary);
   pointer-events: none;
 }
 
 .listResults :global(.listing-card.is-selected) {
-  box-shadow: 4px 4px 0 #dc2f3b;
+  box-shadow: 4px 4px 0 var(--v-primary);
 }
 
 .listResults :global(.listing-card-view-link) {
-  border-color: #dc2f3b;
-  color: #dc2f3b;
+  border-color: var(--v-primary);
+  color: var(--v-primary);
 }
 
 @media (max-width: 430px) {
@@ -1619,10 +1619,10 @@
   align-items: center;
   gap: 12px;
   padding: 14px;
-  border: 2.5px solid #0b2b50;
+  border: 2.5px solid var(--v-ink);
   border-radius: 19px;
-  background: #ffd6b3;
-  box-shadow: 5px 5px 0 #dc2f3b;
+  background: var(--v-accent-soft);
+  box-shadow: 5px 5px 0 var(--v-primary);
 }
 
 .loadMorePanel > div {
@@ -1632,21 +1632,21 @@
 }
 
 .loadMorePanel span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.54rem;
   font-weight: 950;
   letter-spacing: 0.12em;
 }
 
 .loadMorePanel strong {
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.88rem;
   font-weight: 950;
   line-height: 1.05;
 }
 
 .loadMorePanel small {
-  color: #55494b;
+  color: var(--v-ink-soft);
   font-size: 0.61rem;
   line-height: 1.35;
 }
@@ -1658,10 +1658,10 @@
   gap: 7px;
   min-height: 42px;
   padding: 8px 10px 8px 12px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: #fff7ee;
-  color: #0b2b50;
+  background: var(--v-base);
+  color: var(--v-ink);
   font-size: 0.67rem;
   font-weight: 950;
   text-decoration: none;
@@ -1677,8 +1677,8 @@
   width: 23px;
   height: 23px;
   border-radius: 8px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font-size: 0.85rem;
 }
 
@@ -1718,10 +1718,10 @@
   align-items: center;
   gap: 10px;
   padding: 10px 11px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 17px;
-  background: #fff0b3;
-  box-shadow: 3px 4px 0 rgba(208, 16, 19, 0.2);
+  background: var(--v-accent-soft);
+  box-shadow: 3px 4px 0 color-mix(in srgb, var(--v-primary) 20%, transparent);
 }
 
 .nearbyStatus > span {
@@ -1729,10 +1729,10 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #ffd6b3;
-  color: #0b2b50;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   font-size: 1rem;
   font-weight: 950;
 }
@@ -1744,13 +1744,13 @@
 }
 
 .nearbyStatus strong {
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.72rem;
   font-weight: 950;
 }
 
 .nearbyStatus small {
-  color: #655b5c;
+  color: var(--v-ink-soft);
   font-size: 0.62rem;
   font-weight: 750;
   line-height: 1.35;
@@ -1759,10 +1759,10 @@
 .nearbyStatus button {
   min-height: 36px;
   padding: 7px 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.65rem;
   font-weight: 950;
@@ -1809,7 +1809,7 @@
 
 .sortControl > span {
   padding-left: 2px;
-  color: #7a6d72;
+  color: var(--v-muted);
   font-size: 0.52rem;
   font-weight: 950;
   letter-spacing: 0.08em;
@@ -1820,10 +1820,10 @@
   width: 100%;
   min-height: 42px;
   padding: 7px 28px 7px 10px;
-  border: 1.5px solid #d2c6be;
+  border: 1.5px solid var(--v-line);
   border-radius: 12px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.68rem;
   font-weight: 900;
@@ -1843,20 +1843,20 @@
   align-items: center;
   min-height: 38px;
   padding: 8px 10px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font-size: 0.65rem;
   font-weight: 900;
   text-decoration: none;
-  box-shadow: 2px 2px 0 #ffd6b3;
+  box-shadow: 2px 2px 0 var(--v-accent-soft);
 }
 
 .recoveryLinks a:first-child {
-  background: #0b2b50;
-  color: #ffffff;
-  box-shadow: 2px 2px 0 #dc2f3b;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
+  box-shadow: 2px 2px 0 var(--v-primary);
 }
 
 @media (max-width: 560px) {
@@ -1906,18 +1906,18 @@
   z-index: 2;
   gap: 10px;
   padding: 11px;
-  border: 1px solid var(--venture-line, #dce4ec);
+  border: 1px solid var(--venture-line, var(--v-line));
   border-radius: 18px;
-  background: rgba(255, 252, 248, 0.98);
+  background: color-mix(in srgb, var(--v-base) 98%, transparent);
   box-shadow: 0 8px 24px rgba(7, 26, 51, 0.055);
 }
 
 .searchForm {
   min-height: 58px;
-  border-color: var(--venture-navy, #0b2b50);
-  background: #ffffff;
+  border-color: var(--venture-navy, var(--v-ink));
+  background: var(--v-surface);
   box-shadow:
-    3px 4px 0 rgba(220, 47, 59, 0.16);
+    3px 4px 0 color-mix(in srgb, var(--v-primary) 16%, transparent);
 }
 
 .searchForm input {
@@ -1934,26 +1934,26 @@
 
 .viewToolbar {
   top: 8px;
-  border: 1px solid var(--venture-line, #dce4ec);
-  background: rgba(255, 252, 248, 0.97);
+  border: 1px solid var(--venture-line, var(--v-line));
+  background: color-mix(in srgb, var(--v-base) 97%, transparent);
   box-shadow: 0 7px 20px rgba(7, 26, 51, 0.07);
 }
 
 .viewSwitcher {
-  border-color: #ccd7e1;
-  background: #f5f8fb;
+  border-color: var(--v-line);
+  background: var(--v-surface);
 }
 
 .viewSwitcher .activeView {
-  background: var(--venture-navy, #0b2b50);
-  color: #ffffff;
-  box-shadow: 2px 2px 0 var(--venture-red, #dc2f3b);
+  background: var(--venture-navy, var(--v-inverse));
+  color: var(--v-on-inverse);
+  box-shadow: 2px 2px 0 var(--venture-red, var(--v-primary));
 }
 
 .mapFrame {
-  border-color: var(--venture-navy, #0b2b50);
+  border-color: var(--venture-navy, var(--v-ink));
   box-shadow:
-    4px 5px 0 rgba(220, 47, 59, 0.17);
+    4px 5px 0 color-mix(in srgb, var(--v-primary) 17%, transparent);
 }
 
 @media (max-width: 390px) {
@@ -1986,9 +1986,9 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 56px;
   padding: 6px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow: 0 2px 10px rgba(11, 43, 80, 0.07);
 }
 
@@ -1999,7 +1999,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 13px;
-  background: #c94335;
+  background: var(--v-primary);
   font-size: 0.85rem;
   box-shadow: none;
 }
@@ -2009,7 +2009,7 @@
 }
 
 .page.page .searchIcon {
-  background: #fde8e4;
+  background: var(--v-primary-soft);
 }
 
 .activeChips {
@@ -2026,8 +2026,8 @@
   min-height: 34px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #0b2b50;
-  color: #ffffff;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
   font-size: 0.78rem;
   font-weight: 750;
   text-decoration: none;
@@ -2041,7 +2041,7 @@
 
 .page.page .activeChips .clearAll {
   background: none;
-  color: #c94335;
+  color: var(--v-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2050,19 +2050,19 @@
 .page.page .filterRail .filterChip {
   min-height: 38px;
   padding: 7px 14px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   box-shadow: none;
   font-size: 0.78rem;
   font-weight: 750;
 }
 
 .page.page .filterRail .activeFilter {
-  border-color: #0b2b50;
-  background: #0b2b50;
-  color: #ffffff;
+  border-color: var(--v-ink);
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
 }
 
 .page.page .viewToolbar {
@@ -2084,9 +2084,9 @@
   grid-template-columns: 92px minmax(0, 1fr);
   gap: 12px;
   padding: 10px;
-  border: 1px solid #ece4dd;
+  border: 1px solid var(--v-line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .resultRowLink {
@@ -2097,7 +2097,7 @@
 }
 
 .resultRowLink:focus-visible {
-  outline: 3px solid #c94335;
+  outline: 3px solid var(--v-primary);
   outline-offset: 2px;
 }
 
@@ -2119,7 +2119,7 @@
 }
 
 .resultCategory {
-  color: #c94335;
+  color: var(--v-primary);
   font-size: 0.66rem;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -2128,14 +2128,14 @@
 
 .resultText h3 {
   margin: 0;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 1rem;
   line-height: 1.2;
 }
 
 .resultText p {
   margin: 0;
-  color: #6c6265;
+  color: var(--v-muted);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -2153,10 +2153,10 @@
   z-index: 2;
   min-height: 30px;
   padding: 4px 12px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.74rem;
   font-weight: 750;
@@ -2177,12 +2177,12 @@
   min-width: 34px;
   min-height: 34px;
   border: 0;
-  background: #fff4ee;
-  box-shadow: none;  color: #0b2b50;
+  background: var(--v-base);
+  box-shadow: none;  color: var(--v-ink);
 }
 
 .resultSave :global(.save-button.saved) {
-  color: #dc2f3b;
+  color: var(--v-primary);
 }
 
 .page.page .viewToolbar {
@@ -2214,7 +2214,7 @@
   width: auto;
   gap: 2px;
   padding: 3px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 999px;
 }
 
@@ -2242,10 +2242,10 @@
 .page.page .recoveryLinks a {
   min-height: 38px;
   padding: 8px 14px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 999px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   box-shadow: none;
   font-size: 0.8rem;
   font-weight: 750;

@@ -6,8 +6,8 @@
   gap: 10px;
   margin: 0 -1px 14px;
   padding: 10px 12px;
-  border-bottom: 2px solid #071a33;
-  background: rgba(255, 248, 239, 0.97);
+  border-bottom: 2px solid var(--v-ink);
+  background: color-mix(in srgb, var(--v-base) 97%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #071a33;
+  color: var(--v-ink);
   text-decoration: none;
   font-weight: 950;
   min-width: 0;
@@ -35,11 +35,11 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 2px solid #071a33;
+  border: 2px solid var(--v-ink);
   border-radius: 9px;
-  background: #ffd6b3;
-  color: #071a33;
-  box-shadow: 2px 2px 0 #dc2f3b;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
+  box-shadow: 2px 2px 0 var(--v-primary);
   flex: 0 0 auto;
 }
 
@@ -65,11 +65,11 @@
 
 .quickLinks a,
 .menuButton {
-  border: 1.5px solid #cfc1d8;
+  border: 1.5px solid var(--v-line);
   border-radius: 999px;
   padding: 8px 11px;
-  background: #fff;
-  color: #271e30;
+  background: var(--v-surface);
+  color: var(--v-ink);
   text-decoration: none;
   font-size: 0.85rem;
   font-weight: 800;
@@ -77,9 +77,9 @@
 }
 
 .active {
-  background: #dc2f3b !important;
-  border-color: #dc2f3b !important;
-  color: #fff !important;
+  background: var(--v-primary) !important;
+  border-color: var(--v-primary) !important;
+  color: var(--v-on-primary) !important;
 }
 
 .details {
@@ -108,10 +108,10 @@
   display: grid;
   gap: 14px;
   margin-top: 10px;
-  border: 1.5px solid #d8cddd;
+  border: 1.5px solid var(--v-line);
   border-radius: 18px;
   padding: 14px;
-  background: #fff;
+  background: var(--v-surface);
   box-shadow: 0 18px 40px rgba(31, 22, 38, 0.16);
 }
 
@@ -122,7 +122,7 @@
 
 .groupTitle {
   margin: 0;
-  color: #785b80;
+  color: var(--v-muted);
   font-size: 0.65rem;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -139,12 +139,12 @@
   display: grid;
   align-content: center;
   min-height: 44px;
-  border: 1px solid #ddd3e3;
+  border: 1px solid var(--v-line);
   border-radius: 12px;
   padding: 9px 10px;
-  color: #231a2a;
+  color: var(--v-ink);
   text-decoration: none;
-  background: #fbf8ff;
+  background: var(--v-base);
   font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.3;

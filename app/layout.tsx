@@ -13,6 +13,7 @@ import "./styles/venture-city-pulse-theme-v1-1.css";
 import "./styles/venture-dakota-polish.css";
 import "./styles/venture-v1-tighten.css";
 import "./styles/venture-ux.css";
+import "./styles/venture-palette.css";
 
 import {
   AdminRouteChrome,
@@ -30,6 +31,10 @@ import {
 } from "@/components/profile/profile-header-avatar";
 
 import { VentureSupportAccess } from "@/components/venture-support-access";
+import {
+  THEME_INIT_SCRIPT,
+  ThemeToggle
+} from "@/components/theme-toggle";
 export const metadata: Metadata = {
   title: "Venture",
 
@@ -63,8 +68,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor:
-    "#fff7ec",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfaf6" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" }
+  ],
 
   width:
     "device-width",
@@ -82,7 +89,10 @@ export default function RootLayout({
     React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className="venture-body venture-app-first"
         suppressHydrationWarning
@@ -118,6 +128,8 @@ export default function RootLayout({
                 </small>
               </span>
             </Link>
+
+            <ThemeToggle />
 
             <ProfileHeaderAvatar />
           </header>

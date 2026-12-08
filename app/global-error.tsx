@@ -21,7 +21,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#fff8ef", fontFamily: "system-ui, sans-serif" }}>
+      <body style={{ margin: 0, background: "#fdfaf6", fontFamily: "system-ui, sans-serif" }}>
         <main style={{ width: "min(100%, 500px)", minHeight: "100dvh", margin: "0 auto", padding: "24px 18px", boxSizing: "border-box" }}>
           <VentureErrorState
             eyebrow="VENTURE NEEDS A RESTART"

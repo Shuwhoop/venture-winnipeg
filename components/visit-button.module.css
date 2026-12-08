@@ -9,11 +9,11 @@
   min-height: 58px;
   align-items: center;
   gap: 11px;
-  border: 1.5px solid #d8c8e8;
+  border: 1.5px solid var(--v-line);
   border-radius: 18px;
   padding: 10px 13px;
-  background: linear-gradient(145deg, #f5efff, #fff7ee);
-  color: #304c6b;
+  background: linear-gradient(145deg, var(--v-base), var(--v-base));
+  color: var(--v-ink-soft);
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -26,13 +26,13 @@
 }
 
 .button:focus-visible {
-  outline: 3px solid rgba(124, 58, 237, 0.22);
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 22%, transparent);
   outline-offset: 2px;
 }
 
 .visited {
-  border-color: #8fd0ad;
-  background: linear-gradient(145deg, #e8fff1, #fff7ee);
+  border-color: var(--v-open);
+  background: linear-gradient(145deg, var(--v-surface-2), var(--v-base));
 }
 
 .icon {
@@ -42,14 +42,14 @@
   height: 34px;
   place-items: center;
   border-radius: 12px;
-  background: #dc2f3b;
-  color: #fff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font-size: 1rem;
   font-weight: 900;
 }
 
 .visited .icon {
-  background: #0f8a57;
+  background: var(--v-open);
 }
 
 .copy {
@@ -68,7 +68,7 @@
 
 .copy small {
   margin-top: 3px;
-  color: #736878;
+  color: var(--v-muted);
   font-size: 0.66rem;
   line-height: 1.25;
 }
@@ -81,8 +81,8 @@
   max-width: 240px;
   border-radius: 12px;
   padding: 8px 10px;
-  background: #304c6b;
-  color: #fff;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
   box-shadow: 0 12px 28px rgba(43, 31, 50, 0.18);
   font-size: 0.67rem;
   line-height: 1.3;
@@ -109,7 +109,7 @@
 @media (hover: hover) {
   .button:hover {
     transform: translateY(-1px);
-    border-color: #bba2d4;
+    border-color: var(--v-primary);
     box-shadow: 0 8px 18px rgba(50, 34, 61, 0.08);
   }
 }

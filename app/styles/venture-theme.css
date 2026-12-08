@@ -5,20 +5,20 @@
  */
 
 :root {
-  --venture-yellow: #ffd6b3;
-  --venture-yellow-soft: #fff0e2;
-  --venture-gold: #dc2f3b;
-  --venture-red: #dc2f3b;
-  --venture-red-dark: #b51f2b;
-  --venture-ink: #0b2b50;
-  --venture-ink-soft: #294563;
-  --venture-muted: #746c6d;
-  --venture-cream: #fff8ef;
-  --venture-paper: #ffffff;
-  --venture-line: #eadfd7;
-  --venture-line-dark: #d8cbc1;
-  --venture-green: #16834a;
-  --venture-amber: #b96600;
+  --venture-yellow: var(--v-accent-soft);
+  --venture-yellow-soft: var(--v-accent-soft);
+  --venture-gold: var(--v-primary);
+  --venture-red: var(--v-primary);
+  --venture-red-dark: var(--v-primary);
+  --venture-ink: var(--v-ink);
+  --venture-ink-soft: var(--v-ink-soft);
+  --venture-muted: var(--v-muted);
+  --venture-cream: var(--v-base);
+  --venture-paper: var(--v-surface);
+  --venture-line: var(--v-line);
+  --venture-line-dark: var(--v-line);
+  --venture-green: var(--v-open);
+  --venture-amber: var(--v-accent);
 
   --venture-display-font:
     "Segoe UI Variable Display",
@@ -87,12 +87,12 @@ body.venture-body {
   background:
     radial-gradient(
       circle at 12% 3%,
-      rgba(244, 162, 97, 0.26),
+      color-mix(in srgb, var(--v-accent) 26%, transparent),
       transparent 26rem
     ),
     radial-gradient(
       circle at 92% 28%,
-      rgba(208, 16, 19, 0.08),
+      color-mix(in srgb, var(--v-primary) 8%, transparent),
       transparent 25rem
     ),
     var(--venture-cream);
@@ -195,10 +195,10 @@ h4,
 
   border-bottom:
     2px solid
-    rgba(36, 31, 32, 0.08);
+    color-mix(in srgb, var(--v-ink) 8%, transparent);
 
   background:
-    rgba(255, 255, 255, 0.95);
+    color-mix(in srgb, var(--v-surface) 95%, transparent);
 
   backdrop-filter:
     blur(18px);
@@ -287,7 +287,7 @@ h4,
   border-radius: 14px;
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     3px 3px 0
     var(--venture-yellow);
@@ -405,7 +405,7 @@ h4,
 .mode-switcher .active {
   background:
     var(--venture-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
   box-shadow: none;
 }
 
@@ -416,7 +416,7 @@ h4,
     var(--venture-line-dark);
   border-radius: 15px;
   background:
-    #ffffff;
+    var(--v-surface);
   box-shadow:
     0 6px 16px
     rgba(36, 31, 32, 0.04);
@@ -448,7 +448,7 @@ h4,
     var(--venture-red);
   box-shadow:
     0 0 0 3px
-    rgba(208, 16, 19, 0.08);
+    color-mix(in srgb, var(--v-primary) 8%, transparent);
 }
 
 .search-field label {
@@ -477,7 +477,7 @@ h4,
     2px solid
     var(--venture-line-dark);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
   font-size: 0.68rem;
@@ -503,7 +503,7 @@ h4,
     var(--venture-ink);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 /* Listing cards */
@@ -518,7 +518,7 @@ h4,
     2px solid
     var(--venture-line);
   border-radius: 19px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow:
     var(--venture-card-shadow);
 }
@@ -535,7 +535,7 @@ h4,
     var(--venture-red);
   box-shadow:
     0 0 0 4px
-    rgba(208, 16, 19, 0.09),
+    color-mix(in srgb, var(--v-primary) 9%, transparent),
     var(--venture-card-shadow);
 }
 
@@ -560,7 +560,7 @@ h4,
   z-index: 2;
   border:
     2px solid
-    rgba(255, 255, 255, 0.82);
+    color-mix(in srgb, var(--v-surface) 82%, transparent);
   color: #ffffff;
   font-weight: 950;
   letter-spacing: 0.045em;
@@ -589,7 +589,7 @@ h4,
   .save-button.saved {
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
 }
 
 .listing-body {
@@ -646,12 +646,12 @@ h4,
   background:
     radial-gradient(
       circle at 87% 15%,
-      rgba(208, 16, 19, 0.16),
+      color-mix(in srgb, var(--v-primary) 16%, transparent),
       transparent 25%
     ),
     linear-gradient(
       140deg,
-      #ffffff 0%,
+      var(--v-surface) 0%,
       var(--venture-cream) 54%,
       var(--venture-yellow) 100%
     );
@@ -664,7 +664,7 @@ h4,
 
 .outing-builder-glow {
   background:
-    rgba(208, 16, 19, 0.14);
+    color-mix(in srgb, var(--v-primary) 14%, transparent);
 }
 
 .outing-builder-eyebrow {
@@ -691,7 +691,7 @@ h4,
     2px solid
     var(--venture-ink);
   background:
-    #ffffff;
+    var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -702,17 +702,17 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     4px 4px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .outing-builder-secondary {
   border:
     2px solid
     var(--venture-ink);
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -723,7 +723,7 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .outing-builder-preview-heading span {
@@ -758,7 +758,7 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
 }
 
 .pairing-card small {
@@ -779,7 +779,7 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
   box-shadow:
     7px 8px 0
     var(--venture-yellow);
@@ -846,7 +846,7 @@ h4,
 
 .maplibregl-ctrl-group button {
   background:
-    #ffffff !important;
+    var(--v-surface) !important;
 }
 
 .maplibregl-popup-content {
@@ -876,7 +876,7 @@ h4,
   background:
     linear-gradient(
       145deg,
-      #ffffff,
+      var(--v-surface),
       var(--venture-cream)
     );
 }
@@ -892,10 +892,10 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .outing-route-marker {
@@ -922,7 +922,7 @@ h4,
   border-color:
     var(--venture-line-dark);
   background:
-    #ffffff;
+    var(--v-surface);
 }
 
 .outing-plan-summary > div {
@@ -986,7 +986,7 @@ h4,
   border:
     2px solid
     var(--venture-line-dark);
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -1019,7 +1019,7 @@ h4,
     2px solid
     var(--venture-line-dark);
   background:
-    rgba(255, 255, 255, 0.96);
+    color-mix(in srgb, var(--v-surface) 96%, transparent);
 }
 
 .outing-result-actions button,
@@ -1029,17 +1029,17 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .outing-result-actions a {
   border:
     2px solid
     var(--venture-line-dark);
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -1049,7 +1049,7 @@ h4,
   background:
     linear-gradient(
       145deg,
-      #ffffff,
+      var(--v-surface),
       var(--venture-cream)
     );
 }
@@ -1078,14 +1078,14 @@ h4,
     var(--venture-red);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .saved-outing-actions button,
 .saved-outing-detail-actions button {
   border:
     2px solid
-    #efb8b8;
+    var(--v-primary);
   color:
     var(--venture-red-dark);
 }
@@ -1120,7 +1120,7 @@ h4,
   border:
     2px solid
     var(--venture-line-dark);
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .preference-heading > span,
@@ -1144,7 +1144,7 @@ h4,
   border:
     2px solid
     var(--venture-line-dark);
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -1163,7 +1163,7 @@ h4,
     2px solid
     var(--venture-line-dark);
   background:
-    #ffffff;
+    var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -1178,7 +1178,7 @@ h4,
     var(--venture-ink);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .preference-toggle input {
@@ -1196,10 +1196,10 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     3px 3px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .settings-list button {
@@ -1207,7 +1207,7 @@ h4,
     2px solid
     var(--venture-line-dark);
   background:
-    #ffffff;
+    var(--v-surface);
 }
 
 .settings-list button:hover {
@@ -1228,7 +1228,7 @@ h4,
 .detail-hero > span {
   border:
     2px solid
-    #ffffff;
+    var(--v-surface);
   background:
     var(--venture-red);
 }
@@ -1251,7 +1251,7 @@ h4,
 .detail-save-button.saved {
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
 }
 
 .fact-grid div {
@@ -1320,9 +1320,9 @@ h4,
   border-color:
     var(--venture-gold);
   background:
-    #fff8d2;
+    var(--v-warning-soft);
   color:
-    #705300;
+    var(--v-warning);
 }
 
 .outing-loading-spinner {
@@ -1350,7 +1350,7 @@ h4,
 .outing-wizard-progress-track,
 .venture-wizard-progress-track {
   background:
-    #eee5dd;
+    var(--v-surface-2);
 }
 
 .outing-wizard-progress-track span,
@@ -1371,10 +1371,10 @@ h4,
     var(--venture-ink);
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     4px 4px 0
-    var(--venture-ink);
+    var(--v-sticker);
 }
 
 .outing-wizard-back,
@@ -1382,7 +1382,7 @@ h4,
   border:
     2px solid
     var(--venture-line-dark);
-  background: #ffffff;
+  background: var(--v-surface);
   color:
     var(--venture-ink);
 }
@@ -1408,7 +1408,7 @@ h4,
     2px solid
     var(--venture-ink);
   background:
-    rgba(255, 255, 255, 0.97);
+    color-mix(in srgb, var(--v-surface) 97%, transparent);
   box-shadow:
     0 -8px 25px
     rgba(36, 31, 32, 0.08);
@@ -1468,7 +1468,7 @@ h4,
   border-radius: 16px;
   background:
     var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
   box-shadow:
     4px 5px 0
     var(--venture-yellow);
@@ -1630,7 +1630,7 @@ h4,
   background:
     radial-gradient(
       circle at 90% 10%,
-      rgba(244, 162, 97, 0.28),
+      color-mix(in srgb, var(--v-accent) 28%, transparent),
       transparent 35%
     ),
     linear-gradient(
@@ -1639,7 +1639,7 @@ h4,
       var(--venture-red)
     );
 
-  color: #ffffff;
+  color: var(--v-on-primary);
 
   box-shadow:
     6px 7px 0
@@ -1696,7 +1696,7 @@ h4,
   background:
     radial-gradient(
       circle at 92% 15%,
-      rgba(208, 16, 19, 0.24),
+      color-mix(in srgb, var(--v-primary) 24%, transparent),
       transparent 34%
     ),
     linear-gradient(
@@ -1746,7 +1746,7 @@ h4,
     var(--venture-ink);
 
   background:
-    #ffffff;
+    var(--v-surface);
 
   color:
     var(--venture-ink);
@@ -1794,7 +1794,7 @@ h4,
   background:
     linear-gradient(
       145deg,
-      #ffffff,
+      var(--v-surface),
       var(--venture-yellow-soft)
     );
 
@@ -1997,19 +1997,19 @@ h4,
 }
 
 .skin-deep {
-  fill: #74462f;
+  fill: var(--v-accent);
 }
 
 .skin-medium {
-  fill: #bd7956;
+  fill: var(--v-accent);
 }
 
 .skin-light {
-  fill: #efc19d;
+  fill: var(--v-accent);
 }
 
 .skin-warm {
-  fill: #d99570;
+  fill: var(--v-accent);
 }
 
 .hair-dark,
@@ -2019,7 +2019,7 @@ h4,
 }
 
 .hair-brown {
-  fill: #68412d;
+  fill: var(--v-accent-strong);
 }
 
 .shirt-yellow,
@@ -2414,7 +2414,7 @@ h4,
   background:
     var(--venture-red);
 
-  color: #ffffff;
+  color: var(--v-on-primary);
 }
 
 /* Give horizontally scrolling cards room for their borders */
@@ -2470,7 +2470,7 @@ h4,
 
   border-radius: 17px;
 
-  background: #ffffff;
+  background: var(--v-surface);
 
   color:
     var(--venture-ink);
@@ -2513,7 +2513,7 @@ h4,
 /* Shared neighbourhood picker theme */
 .neighbourhood-search-row input:focus {
   border-color: var(--venture-red);
-  outline: 3px solid rgba(208, 16, 19, 0.12);
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 12%, transparent);
 }
 
 .neighbourhood-search-row > button {
@@ -2543,7 +2543,7 @@ html {
 }
 
 .skip-link:focus {
-  outline: 3px solid #ffffff;
+  outline: 3px solid var(--v-surface);
   outline-offset: 2px;
   transform: translate(-50%, 0);
 }

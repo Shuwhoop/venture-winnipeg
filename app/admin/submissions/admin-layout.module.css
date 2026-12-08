@@ -11,10 +11,10 @@
   width: 100%;
   box-sizing: border-box;
   padding: 11px 12px;
-  border-bottom: 2px solid #0b2b50;
+  border-bottom: 2px solid var(--v-ink);
   background:
-    rgba(255, 250, 242, 0.98);
-  color: #0b2b50;
+    color-mix(in srgb, var(--v-base) 98%, transparent);
+  color: var(--v-ink);
   backdrop-filter: blur(12px);
 }
 
@@ -25,7 +25,7 @@
 }
 
 .identity span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.58rem;
   font-weight: 900;
   letter-spacing: 0.11em;
@@ -57,10 +57,10 @@
   min-height: 38px;
   box-sizing: border-box;
   padding: 7px 8px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.69rem;
   font-weight: 900;
@@ -74,7 +74,7 @@
 
 .navigation a:hover,
 .logout button:hover {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .logout {

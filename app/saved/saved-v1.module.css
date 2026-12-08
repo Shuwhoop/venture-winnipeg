@@ -1,17 +1,17 @@
 .page {
-  --saved-ink: #0b2b50;
-  --saved-cream: #fff9eb;
-  --saved-yellow: #ffd6b3;
-  --saved-red: #dc2f3b;
-  --saved-muted: #716769;
+  --saved-ink: var(--v-ink);
+  --saved-cream: var(--v-base);
+  --saved-yellow: var(--v-accent-soft);
+  --saved-red: var(--v-primary);
+  --saved-muted: var(--v-muted);
 
   container-type: inline-size;
   min-height: calc(100dvh - 142px);
   padding: 18px 16px 118px;
   color: var(--saved-ink);
   background:
-    radial-gradient(circle at 95% 0%, rgba(244, 162, 97, 0.22), transparent 29%),
-    linear-gradient(180deg, #fffdf7 0%, #ffffff 38%);
+    radial-gradient(circle at 95% 0%, color-mix(in srgb, var(--v-accent) 22%, transparent), transparent 29%),
+    linear-gradient(180deg, var(--v-base) 0%, var(--v-surface) 38%);
 }
 
 .page,
@@ -85,7 +85,7 @@
   padding: 12px 42px 12px 43px;
   border: 2px solid var(--saved-ink);
   border-radius: 15px;
-  background: #ffffff;
+  background: var(--v-surface);
   color: var(--saved-ink);
   outline: none;
   font-size: 0.9rem;
@@ -109,7 +109,7 @@
   translate: 0 -50%;
   border: 0;
   border-radius: 999px;
-  background: #f2eeee;
+  background: var(--v-surface);
   color: var(--saved-ink);
   font-size: 1rem;
   font-weight: 900;
@@ -122,7 +122,7 @@
   padding: 5px;
   border: 2px solid var(--saved-ink);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .tab {
@@ -172,19 +172,19 @@
 }
 
 .purple {
-  background: #dc2f3b;
+  background: var(--v-primary);
 }
 
 .green {
-  background: #15803d;
+  background: var(--v-open);
 }
 
 .orange {
-  background: #ea580c;
+  background: var(--v-accent);
 }
 
 .amber {
-  background: #b45309;
+  background: var(--v-warning);
 }
 
 .filteredEmpty {
@@ -193,7 +193,7 @@
   gap: 9px;
   margin-top: 26px;
   padding: 30px 20px;
-  border: 2px dashed #a79d9e;
+  border: 2px dashed var(--v-line-strong);
   border-radius: 20px;
   text-align: center;
 }
@@ -351,7 +351,7 @@
 
 .page.page .search input {
   min-height: 50px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(11, 43, 80, 0.06);
   font-weight: 600;
@@ -371,9 +371,9 @@
   flex: 0 0 auto;
   min-height: 38px;
   padding: 8px 16px;
-  border: 1px solid #e4dcd6;
+  border: 1px solid var(--v-line);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--v-surface);
   color: var(--saved-ink);
   font-size: 0.8rem;
   font-weight: 750;
@@ -411,7 +411,7 @@
 .page.page .sectionHeading i {
   flex: 1;
   height: 1px;
-  background: #e8dfd8;
+  background: var(--v-line);
 }
 
 .page.page .sectionHeading > a {
@@ -429,9 +429,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid #ece4dd;
+  border: 1px solid var(--v-line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
   overflow: hidden;
 }
 
@@ -442,7 +442,7 @@
 }
 
 .outingList li + li {
-  border-top: 1px solid #f1ebe5;
+  border-top: 1px solid var(--v-line);
 }
 
 .outingRow {
@@ -461,7 +461,7 @@
   width: 48px;
   height: 52px;
   border-radius: 12px;
-  background: #fff0e2;
+  background: var(--v-accent-soft);
   line-height: 1;
 }
 
@@ -491,7 +491,7 @@
 }
 
 .outingText small {
-  color: #6c6265;
+  color: var(--v-muted);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -512,7 +512,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #fff0f0;
+  background: var(--v-base);
   color: var(--saved-red);
   cursor: pointer;
 }
@@ -535,9 +535,9 @@
   position: relative;
   display: grid;
   overflow: hidden;
-  border: 1px solid #ece4dd;
+  border: 1px solid var(--v-line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .savedCardLink {
@@ -558,7 +558,7 @@
   z-index: 2;
   top: 8px;
   right: 8px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow: 0 2px 6px rgba(11, 43, 80, 0.18);
 }
 
@@ -584,7 +584,7 @@
 
 .savedCardCopy p {
   margin: 0;
-  color: #6c6265;
+  color: var(--v-muted);
   font-size: 0.78rem;
 }
 

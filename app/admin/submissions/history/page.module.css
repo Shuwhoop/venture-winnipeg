@@ -6,7 +6,7 @@
   );
   margin: 0 auto;
   padding: 22px 0 130px;
-  color: #0b2b50;
+  color: var(--v-ink);
 }
 
 .page,
@@ -20,20 +20,20 @@
   grid-template-columns: 1fr;
   gap: 20px;
   padding: 20px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 24px;
   background:
     linear-gradient(
       135deg,
-      #fff4e8,
-      #ffffff 68%
+      var(--v-surface-2),
+      var(--v-surface) 68%
     );
   box-shadow:
-    5px 5px 0 #dc2f3b;
+    5px 5px 0 var(--v-primary);
 }
 
 .heroCopy > span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.64rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -57,7 +57,7 @@
 .hero p {
   max-width: 100%;
   margin: 15px 0 0;
-  color: #675d5e;
+  color: var(--v-ink-soft);
   font-size: 0.9rem;
   line-height: 1.58;
   overflow-wrap: anywhere;
@@ -76,9 +76,9 @@
   place-items: center;
   min-width: 0;
   padding: 14px 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 16px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   text-align: center;
 }
 
@@ -98,9 +98,9 @@
 .controls {
   margin-top: 22px;
   padding: 15px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .searchForm {
@@ -118,7 +118,7 @@
 
 .searchField span,
 .statusField span {
-  color: #5d5354;
+  color: var(--v-ink-soft);
   font-size: 0.67rem;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -133,11 +133,11 @@
   min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1.5px solid #9e9189;
+  border: 1.5px solid var(--v-line-strong);
   border-radius: 12px;
   padding: 10px 11px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.84rem;
 }
@@ -147,7 +147,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   font-weight: 900;
   line-height: 1.15;
   text-align: center;
@@ -158,7 +158,7 @@
 }
 
 .searchForm button {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .clear {
@@ -167,7 +167,7 @@
 
 .resultCount {
   margin: 12px 0 0;
-  color: #6b6162;
+  color: var(--v-muted);
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -181,9 +181,9 @@
 .card {
   width: 100%;
   overflow: hidden;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 21px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow:
     4px 4px 0
     rgba(36, 31, 32, 0.13);
@@ -208,8 +208,8 @@
   grid-template-columns: 1fr;
   gap: 17px;
   padding: 18px;
-  border-bottom: 1px solid #ded4cc;
-  background: #fff7ee;
+  border-bottom: 1px solid var(--v-line);
+  background: var(--v-base);
 }
 
 .badgeRow {
@@ -233,18 +233,18 @@
 }
 
 .approvedBadge {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--v-open-soft);
+  color: var(--v-open);
 }
 
 .rejectedBadge {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
 }
 
 .typeBadge {
-  background: #f2ebe5;
-  color: #554b4c;
+  background: var(--v-surface-2);
+  color: var(--v-ink-soft);
 }
 
 .cardHeader h2 {
@@ -261,7 +261,7 @@
 
 .cardHeader p {
   margin: 7px 0 0;
-  color: #6c6263;
+  color: var(--v-muted);
   font-size: 0.76rem;
   line-height: 1.45;
 }
@@ -279,12 +279,12 @@
   gap: 3px;
   padding: 10px;
   border-radius: 11px;
-  background: #f7f2ed;
+  background: var(--v-surface-2);
 }
 
 .decisionMeta dt,
 .details dt {
-  color: #6a6061;
+  color: var(--v-ink-soft);
   font-size: 0.59rem;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -313,7 +313,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f7f2ed;
+  background: var(--v-surface-2);
 }
 
 .details dd {
@@ -322,7 +322,7 @@
 }
 
 .details a {
-  color: #8a1114;
+  color: var(--v-primary-strong);
 }
 
 .notesGrid {
@@ -335,7 +335,7 @@
 .notesGrid section {
   min-width: 0;
   padding: 13px;
-  border: 1px solid #ded4cc;
+  border: 1px solid var(--v-line);
   border-radius: 13px;
 }
 
@@ -348,7 +348,7 @@
 
 .notesGrid p {
   margin: 7px 0 0;
-  color: #665c5d;
+  color: var(--v-ink-soft);
   font-size: 0.81rem;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -372,7 +372,7 @@
   min-width: 0;
   min-height: 42px;
   padding: 9px 11px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
   font: inherit;
   font-size: 0.75rem;
@@ -386,13 +386,13 @@
 }
 
 .openListing {
-  background: #ffd6b3;
-  color: #0b2b50;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
 }
 
 .sourceLink {
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
 }
 
 .actions form {
@@ -401,15 +401,15 @@
 }
 
 .actions button {
-  background: #fff0df;
-  color: #4f4005;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   cursor: pointer;
 }
 
 .missingLink {
-  border-color: #c8bbb3;
-  background: #f3eeea;
-  color: #756b6c;
+  border-color: var(--v-line);
+  background: var(--v-surface-2);
+  color: var(--v-muted);
 }
 
 .pagination {
@@ -437,18 +437,18 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 10px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font-size: 0.76rem;
   font-weight: 900;
   text-decoration: none;
 }
 
 .pagination span[aria-disabled="true"] {
-  border-color: #c8bbb3;
-  color: #95898a;
+  border-color: var(--v-line);
+  color: var(--v-muted);
 }
 
 .approvedNote {
@@ -457,13 +457,13 @@
   gap: 7px;
   margin-top: 22px;
   padding: 15px 16px;
-  border-left: 5px solid #dc2f3b;
-  background: #fff4e8;
+  border-left: 5px solid var(--v-primary);
+  background: var(--v-surface-2);
 }
 
 .approvedNote p {
   margin: 0;
-  color: #645a5b;
+  color: var(--v-ink-soft);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -474,7 +474,7 @@
   min-height: 240px;
   margin-top: 22px;
   padding: 24px;
-  border: 2px dashed #b7aba4;
+  border: 2px dashed var(--v-line-strong);
   border-radius: 20px;
   text-align: center;
 }
@@ -484,9 +484,9 @@
   place-items: center;
   width: 50px;
   height: 50px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 16px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   font-size: 1.3rem;
   font-weight: 900;
 }
@@ -497,7 +497,7 @@
 
 .empty p {
   margin: 0;
-  color: #6a6061;
+  color: var(--v-ink-soft);
 }
 
 @container (min-width: 520px) {

@@ -4,19 +4,19 @@
   box-sizing: border-box;
   padding: 20px 18px 120px;
   background:
-    radial-gradient(circle at 95% 0%, rgba(111, 42, 229, 0.12), transparent 30%),
-    linear-gradient(180deg, #fff7ee 0%, #f7f1ff 100%);
-  color: #0b2b50;
+    radial-gradient(circle at 95% 0%, color-mix(in srgb, var(--v-primary) 12%, transparent), transparent 30%),
+    linear-gradient(180deg, var(--v-base) 0%, var(--v-base) 100%);
+  color: var(--v-ink);
 }
 
 .header {
   display: grid;
   gap: 18px;
   padding: 24px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 24px;
-  background: #ffffff;
-  box-shadow: 8px 8px 0 #ffd6b3;
+  background: var(--v-surface);
+  box-shadow: 8px 8px 0 var(--v-accent-soft);
 }
 
 .header h1 {
@@ -30,14 +30,14 @@
 .header p:not(.eyebrow) {
   max-width: 680px;
   margin: 0;
-  color: #675d61;
+  color: var(--v-ink-soft);
   font-size: 1rem;
   line-height: 1.65;
 }
 
 .eyebrow {
   margin: 0;
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.7rem;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -60,10 +60,10 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 13px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font-weight: 900;
   text-align: center;
   text-decoration: none;
@@ -71,16 +71,16 @@
 
 .header nav a:first-child,
 .resultActions a:first-child {
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
 }
 
 .sessionNote {
   margin: 22px 0;
   padding: 11px 14px;
-  border-left: 5px solid #dc2f3b;
-  background: rgba(255, 255, 255, 0.78);
-  color: #675d61;
+  border-left: 5px solid var(--v-primary);
+  background: color-mix(in srgb, var(--v-surface) 78%, transparent);
+  color: var(--v-ink-soft);
   font-size: 0.86rem;
 }
 
@@ -91,9 +91,9 @@
 .emptyHistory {
   margin-top: 22px;
   padding: 22px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .instructions {
@@ -114,7 +114,7 @@
 .commitResult p,
 .emptyHistory p {
   margin: 0;
-  color: #675d61;
+  color: var(--v-ink-soft);
   line-height: 1.6;
 }
 
@@ -132,7 +132,7 @@
   min-height: 30px;
   padding: 8px 10px 8px 42px;
   border-radius: 12px;
-  background: #fff6ca;
+  background: var(--v-accent-soft);
   counter-increment: steps;
 }
 
@@ -144,9 +144,9 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 50%;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   content: counter(steps);
   font-size: 0.72rem;
   font-weight: 950;
@@ -162,9 +162,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
   padding: 5px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 16px;
-  background: #f0eaff;
+  background: var(--v-base);
 }
 
 .typePicker button,
@@ -173,30 +173,30 @@
   border: 2px solid transparent;
   border-radius: 11px;
   background: transparent;
-  color: #0b2b50;
+  color: var(--v-ink);
   font: inherit;
   font-weight: 950;
   cursor: pointer;
 }
 
 .typePicker button.activeType {
-  border-color: #0b2b50;
-  background: #ffffff;
-  box-shadow: 3px 3px 0 #dc2f3b;
+  border-color: var(--v-ink);
+  background: var(--v-surface);
+  box-shadow: 3px 3px 0 var(--v-primary);
 }
 
 .templateLink {
   width: 100%;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .filePicker {
   display: grid;
   gap: 8px;
   padding: 18px;
-  border: 2px dashed #dc2f3b;
+  border: 2px dashed var(--v-primary);
   border-radius: 16px;
-  background: #faf8ff;
+  background: var(--v-base);
   cursor: pointer;
 }
 
@@ -217,7 +217,7 @@
 }
 
 .filePicker small {
-  color: #675d61;
+  color: var(--v-ink-soft);
 }
 
 .primaryActions {
@@ -227,13 +227,13 @@
 }
 
 .primaryActions button {
-  border-color: #0b2b50;
-  background: #ffffff;
+  border-color: var(--v-ink);
+  background: var(--v-surface);
 }
 
 .primaryActions .commitButton {
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
 }
 
 .primaryActions button:disabled {
@@ -245,8 +245,8 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #e9fff1;
-  color: #14532d;
+  background: var(--v-surface-2);
+  color: var(--v-open);
   font-weight: 800;
   line-height: 1.45;
 }
@@ -269,13 +269,13 @@
   min-width: 0;
   gap: 5px;
   padding: 13px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 14px;
-  background: #fff7ee;
+  background: var(--v-base);
 }
 
 .previewMetrics span {
-  color: #675d61;
+  color: var(--v-ink-soft);
   font-size: 0.66rem;
   font-weight: 950;
   letter-spacing: 0.06em;
@@ -295,9 +295,9 @@
 .previewRow,
 .historyList article {
   overflow: hidden;
-  border: 2px solid #d9d0df;
+  border: 2px solid var(--v-line);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .previewRow header,
@@ -307,7 +307,7 @@
   gap: 12px;
   align-items: start;
   padding: 15px;
-  background: #f8f4ff;
+  background: var(--v-base);
 }
 
 .previewRow header div {
@@ -318,7 +318,7 @@
 
 .previewRow header span,
 .historyList header span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.63rem;
   font-weight: 950;
   letter-spacing: 0.08em;
@@ -330,7 +330,7 @@
 }
 
 .previewRow header small {
-  color: #675d61;
+  color: var(--v-ink-soft);
 }
 
 .previewRow b {
@@ -341,30 +341,30 @@
 }
 
 .ready {
-  background: #d7f9df;
-  color: #14532d;
+  background: var(--v-open-soft);
+  color: var(--v-open);
 }
 
 .warning {
-  background: #fff1bd;
-  color: #713f12;
+  background: var(--v-warning-soft);
+  color: var(--v-warning);
 }
 
 .duplicate {
-  background: #e8e1f6;
-  color: #8f1621;
+  background: var(--v-surface-2);
+  color: var(--v-primary-strong);
 }
 
 .error {
-  background: #ffd9d9;
-  color: #991b1b;
+  background: var(--v-error-soft);
+  color: var(--v-error);
 }
 
 .previewRow ul,
 .previewRow > p {
   margin: 0;
   padding: 14px 18px 16px 34px;
-  color: #675d61;
+  color: var(--v-ink-soft);
   line-height: 1.45;
 }
 
@@ -373,8 +373,8 @@
 }
 
 .commitResult {
-  background: #fff6ca;
-  box-shadow: 7px 7px 0 #ffd6b3;
+  background: var(--v-accent-soft);
+  box-shadow: 7px 7px 0 var(--v-accent-soft);
 }
 
 .resultActions {
@@ -395,7 +395,7 @@
 }
 
 .historyList time {
-  color: #675d61;
+  color: var(--v-ink-soft);
   font-size: 0.75rem;
   text-align: right;
 }
@@ -412,11 +412,11 @@
   min-width: 0;
   padding: 10px;
   border-radius: 10px;
-  background: #fff7ee;
+  background: var(--v-base);
 }
 
 .historyList dt {
-  color: #675d61;
+  color: var(--v-ink-soft);
   font-size: 0.62rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -434,8 +434,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 12px 14px;
-  border-top: 1px solid #e6dfea;
-  color: #675d61;
+  border-top: 1px solid var(--v-line);
+  color: var(--v-ink-soft);
   font-size: 0.75rem;
 }
 
@@ -445,7 +445,7 @@
 
 .emptyHistory a {
   margin-top: 14px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 @container (min-width: 720px) {
@@ -518,18 +518,18 @@
 .inventoryBrowser {
   margin-top: 22px;
   padding: 22px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .coveragePlan {
   display: grid;
   gap: 18px;
   background:
-    radial-gradient(circle at 95% 15%, rgba(244, 162, 97, 0.28), transparent 28%),
-    linear-gradient(135deg, #fffdf6 0%, #fff5c7 100%);
-  box-shadow: 7px 7px 0 #dc2f3b;
+    radial-gradient(circle at 95% 15%, color-mix(in srgb, var(--v-accent) 28%, transparent), transparent 28%),
+    linear-gradient(135deg, var(--v-base) 0%, var(--v-accent-soft) 100%);
+  box-shadow: 7px 7px 0 var(--v-primary);
 }
 
 .coveragePlan h2,
@@ -544,7 +544,7 @@
 .inventoryBrowser .sectionHeading p {
   max-width: 720px;
   margin: 0;
-  color: #675d61;
+  color: var(--v-ink-soft);
   line-height: 1.58;
 }
 
@@ -556,9 +556,9 @@
 
 .coverageChips span {
   padding: 8px 11px;
-  border: 1.5px solid #0b2b50;
+  border: 1.5px solid var(--v-ink);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--v-surface);
   font-size: 0.74rem;
   font-weight: 900;
 }
@@ -574,7 +574,7 @@
   display: grid;
   gap: 7px;
   min-width: 0;
-  color: #4c4346;
+  color: var(--v-ink-soft);
   font-size: 0.7rem;
   font-weight: 950;
   letter-spacing: 0.06em;
@@ -588,10 +588,10 @@
   min-height: 46px;
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 1.5px solid #bdb0b4;
+  border: 1.5px solid var(--v-line);
   border-radius: 12px;
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   font: inherit;
   font-size: 0.88rem;
   font-weight: 650;
@@ -602,8 +602,8 @@
 .importMetadata select:focus,
 .inventoryFilters input:focus,
 .inventoryFilters select:focus {
-  outline: 3px solid rgba(111, 42, 229, 0.2);
-  border-color: #dc2f3b;
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 20%, transparent);
+  border-color: var(--v-primary);
 }
 
 .templateActions {
@@ -619,10 +619,10 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 13px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
-  background: #f0eaff;
-  color: #0b2b50;
+  background: var(--v-base);
+  color: var(--v-ink);
   font-weight: 900;
   text-align: center;
   text-decoration: none;
@@ -630,8 +630,8 @@
 
 .inventoryBrowser {
   background:
-    radial-gradient(circle at 8% 2%, rgba(111, 42, 229, 0.1), transparent 22%),
-    #ffffff;
+    radial-gradient(circle at 8% 2%, color-mix(in srgb, var(--v-primary) 10%, transparent), transparent 22%),
+    var(--v-surface);
 }
 
 .inventoryBrowser .sectionHeading {
@@ -643,9 +643,9 @@
 
 .inventoryBrowser .sectionHeading > strong {
   padding: 10px 13px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 999px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   font-size: 0.78rem;
   white-space: nowrap;
 }
@@ -656,9 +656,9 @@
   gap: 11px;
   margin-top: 20px;
   padding: 16px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 17px;
-  background: #fff7ee;
+  background: var(--v-base);
 }
 
 .inventoryFilters .searchField {
@@ -680,7 +680,7 @@
   justify-content: center;
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 12px;
   font: inherit;
   font-size: 0.78rem;
@@ -690,13 +690,13 @@
 }
 
 .filterActions button {
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
 }
 
 .filterActions a {
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
 }
 
 .importedList {
@@ -707,9 +707,9 @@
 
 .importedCard {
   overflow: hidden;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow: 4px 4px 0 rgba(36, 31, 32, 0.1);
 }
 
@@ -720,8 +720,8 @@
   align-items: start;
   padding: 16px;
   background:
-    linear-gradient(135deg, rgba(244, 162, 97, 0.16), transparent 50%),
-    #fff7ee;
+    linear-gradient(135deg, color-mix(in srgb, var(--v-accent) 16%, transparent), transparent 50%),
+    var(--v-base);
 }
 
 .importedCard header > div:first-child {
@@ -729,7 +729,7 @@
 }
 
 .importedCard header span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.63rem;
   font-weight: 950;
   letter-spacing: 0.09em;
@@ -744,7 +744,7 @@
 
 .importedCard header p {
   margin: 0;
-  color: #675d61;
+  color: var(--v-ink-soft);
   font-size: 0.79rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -765,19 +765,19 @@
 }
 
 .statusStack small {
-  background: #f0eaff;
-  color: #8f1621;
+  background: var(--v-base);
+  color: var(--v-primary-strong);
   font-weight: 800;
 }
 
 .draft {
-  background: #fff1bd;
-  color: #713f12;
+  background: var(--v-accent-soft);
+  color: var(--v-accent-strong);
 }
 
 .published {
-  background: #d7f9df;
-  color: #14532d;
+  background: var(--v-open-soft);
+  color: var(--v-open);
 }
 
 .importedCard dl {
@@ -792,11 +792,11 @@
   min-width: 0;
   padding: 10px;
   border-radius: 12px;
-  background: #f7faff;
+  background: var(--v-base);
 }
 
 .importedCard dt {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.6rem;
   font-weight: 950;
   letter-spacing: 0.07em;
@@ -817,7 +817,7 @@
   gap: 12px;
   align-items: center;
   padding: 13px 16px 16px;
-  border-top: 1px solid #ded5d8;
+  border-top: 1px solid var(--v-line);
 }
 
 .recordMeta {
@@ -829,8 +829,8 @@
 .recordMeta span {
   padding: 6px 8px;
   border-radius: 999px;
-  background: #fff6ca;
-  color: #5f4d00;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   font-size: 0.65rem;
   font-weight: 850;
 }
@@ -847,9 +847,9 @@
   align-items: center;
   justify-content: center;
   padding: 8px 11px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 11px;
-  color: #0b2b50;
+  color: var(--v-ink);
   font-size: 0.72rem;
   font-weight: 950;
   text-decoration: none;
@@ -857,19 +857,19 @@
 }
 
 .recordActions a:first-child {
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .recordActions a:last-child {
-  background: #ffffff;
+  background: var(--v-surface);
 }
 
 .emptyInventory {
   margin-top: 18px;
   padding: 26px;
-  border: 2px dashed #dc2f3b;
+  border: 2px dashed var(--v-primary);
   border-radius: 17px;
-  background: #faf8ff;
+  background: var(--v-base);
   text-align: center;
 }
 
@@ -879,7 +879,7 @@
 
 .emptyInventory p {
   margin: 0;
-  color: #675d61;
+  color: var(--v-ink-soft);
 }
 
 @container (max-width: 900px) {

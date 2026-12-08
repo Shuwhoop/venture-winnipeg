@@ -7,45 +7,45 @@
  */
 
 :root {
-  --venture-navy-deep: #071a33;
-  --venture-navy: #0b2b50;
-  --venture-navy-mid: #1b4b78;
-  --venture-blue: #4f83b6;
-  --venture-ice: #eaf3fb;
-  --venture-ice-strong: #d9e8f5;
+  --venture-navy-deep: var(--v-inverse);
+  --venture-navy: var(--v-inverse);
+  --venture-navy-mid: var(--v-inverse);
+  --venture-blue: var(--v-accent);
+  --venture-ice: var(--v-base);
+  --venture-ice-strong: var(--v-surface-2);
 
-  --venture-red: #dc2f3b;
-  --venture-red-dark: #b51f2b;
-  --venture-coral: #f05a4f;
+  --venture-red: var(--v-primary);
+  --venture-red-dark: var(--v-primary);
+  --venture-coral: var(--v-primary);
 
   /*
    * Legacy "yellow" token remains for compatibility, but is now
    * a quiet peach highlight rather than a dominant yellow/orange.
    */
-  --venture-yellow: #ffd6b3;
-  --venture-yellow-soft: #fff0e2;
-  --venture-gold: #dc2f3b;
+  --venture-yellow: var(--v-accent-soft);
+  --venture-yellow-soft: var(--v-accent-soft);
+  --venture-gold: var(--v-primary);
 
-  --venture-warm: #f4a261;
-  --venture-warm-soft: #ffe8d3;
+  --venture-warm: var(--v-accent);
+  --venture-warm-soft: var(--v-accent-soft);
 
-  --venture-ink: #0b2b50;
-  --venture-ink-soft: #31516f;
-  --venture-muted: #687789;
+  --venture-ink: var(--v-ink);
+  --venture-ink-soft: var(--v-ink-soft);
+  --venture-muted: var(--v-muted);
 
-  --venture-cream: #fff7ee;
-  --venture-paper: #fffcf8;
-  --venture-line: #dce4ec;
-  --venture-line-dark: #c7d2de;
+  --venture-cream: var(--v-base);
+  --venture-paper: var(--v-base);
+  --venture-line: var(--v-line);
+  --venture-line-dark: var(--v-line);
 
-  --venture-green: #198754;
-  --venture-amber: #b86a19;
+  --venture-green: var(--v-open);
+  --venture-amber: var(--v-accent);
 
   --venture-card-shadow:
     0 13px 32px rgba(7, 26, 51, 0.085);
 
   --venture-strong-shadow:
-    6px 7px 0 rgba(220, 47, 59, 0.13);
+    6px 7px 0 color-mix(in srgb, var(--v-primary) 13%, transparent);
 
   --purple: var(--venture-red);
   --purple-dark: var(--venture-red-dark);
@@ -58,24 +58,24 @@
 }
 
 html {
-  background: #f3eee8;
+  background: var(--v-surface-2);
 }
 
 body.venture-body {
   background:
     radial-gradient(
       circle at 10% 4%,
-      rgba(244, 162, 97, 0.22),
+      color-mix(in srgb, var(--v-accent) 22%, transparent),
       transparent 27rem
     ),
     radial-gradient(
       circle at 92% 5%,
-      rgba(220, 47, 59, 0.085),
+      color-mix(in srgb, var(--v-primary) 8.5%, transparent),
       transparent 24rem
     ),
     radial-gradient(
       circle at 88% 40%,
-      rgba(79, 131, 182, 0.085),
+      color-mix(in srgb, var(--v-accent) 8.5%, transparent),
       transparent 29rem
     ),
     var(--venture-cream);
@@ -88,14 +88,14 @@ body.venture-body {
 }
 
 .app-header {
-  border-bottom-color: rgba(11, 43, 80, 0.085);
-  background: rgba(255, 252, 248, 0.96);
+  border-bottom-color: color-mix(in srgb, var(--v-ink) 8.5%, transparent);
+  background: color-mix(in srgb, var(--v-base) 96%, transparent);
 }
 
 .brand-mark {
   border-color: var(--venture-navy);
   background: var(--venture-navy);
-  color: #ffffff;
+  color: var(--v-on-inverse);
   box-shadow: 4px 4px 0 var(--venture-red);
 }
 
@@ -130,17 +130,17 @@ textarea:focus-visible {
 }
 
 .mode-switcher {
-  background: #eef5fb;
+  background: var(--v-base);
 }
 
 .mode-switcher .active,
 .mode-switcher button.active {
   background: var(--venture-navy);
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .mode-switcher a.active {
-  background: #ffffff;
+  background: var(--v-surface);
   color: var(--venture-red);
 }
 
@@ -154,7 +154,7 @@ textarea {
 .chips button,
 .filter-chip {
   border-color: var(--venture-line-dark);
-  background: #fffdf9;
+  background: var(--v-base);
   color: var(--venture-navy);
 }
 
@@ -165,7 +165,7 @@ textarea {
 .two-buttons .primary {
   border-color: var(--venture-red);
   background: var(--venture-red);
-  color: #ffffff;
+  color: var(--v-on-primary);
 }
 
 .listing-card,
@@ -175,13 +175,13 @@ textarea {
 .fact-grid div,
 .report-panel {
   border-color: var(--venture-line);
-  background: #fffdf9;
+  background: var(--v-base);
   box-shadow: var(--venture-card-shadow);
 }
 
 .pairing-card {
-  border-color: #f3c8c5;
-  background: #fff1ed;
+  border-color: var(--v-primary-soft);
+  background: var(--v-base);
 }
 
 .pairing-icon {
@@ -196,7 +196,7 @@ textarea {
   background:
     radial-gradient(
       circle at 84% 14%,
-      rgba(244, 162, 97, 0.22),
+      color-mix(in srgb, var(--v-accent) 22%, transparent),
       transparent 28%
     ),
     linear-gradient(
@@ -205,7 +205,7 @@ textarea {
       var(--venture-navy) 63%,
       var(--venture-navy-mid)
     );
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .itinerary-hero {
@@ -225,22 +225,22 @@ textarea {
 
 .profile-card {
   border-color: var(--venture-line);
-  background: #f8fbfe;
+  background: var(--v-base);
 }
 
 .profile-card > div {
   background: var(--venture-navy);
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .bottom-nav {
-  border-top-color: rgba(11, 43, 80, 0.10);
-  background: rgba(255, 252, 248, 0.97);
+  border-top-color: color-mix(in srgb, var(--v-ink) 10%, transparent);
+  background: color-mix(in srgb, var(--v-base) 97%, transparent);
   box-shadow: 0 -8px 28px rgba(7, 26, 51, 0.055);
 }
 
 .nav-link {
-  color: #6f7b87;
+  color: var(--v-muted);
 }
 
 .nav-link.active {
@@ -250,7 +250,7 @@ textarea {
 .nav-link.special span {
   border: 2px solid var(--venture-red);
   background: var(--venture-navy);
-  color: #ffffff;
+  color: var(--v-on-inverse);
   box-shadow:
     3px 3px 0 var(--venture-red),
     0 10px 22px rgba(7, 26, 51, 0.20);
@@ -260,18 +260,18 @@ textarea {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 239, 225, 0.14),
+      color-mix(in srgb, var(--v-accent-soft) 14%, transparent),
       transparent 14rem
     );
 }
 
 ::selection {
-  background: rgba(220, 47, 59, 0.17);
+  background: color-mix(in srgb, var(--v-primary) 17%, transparent);
   color: var(--venture-navy-deep);
 }
 
 @media (min-width: 820px) {
   .app-shell {
-    border-color: rgba(11, 43, 80, 0.10);
+    border-color: color-mix(in srgb, var(--v-ink) 10%, transparent);
   }
 }
