@@ -582,6 +582,37 @@ export function ExploreExperience({
       [updateSelection]
     );
 
+  const showListingOnMap =
+    useCallback(
+      (listing: Listing) => {
+        setView("map");
+        selectListing(listing);
+
+        trackBetaEvent({
+          eventName:
+            "discovery_view_changed",
+          pagePath:
+            window.location.pathname,
+          properties: {
+            surface: "explore",
+            view: "map",
+            source:
+              "listing-card-map-action"
+          }
+        });
+
+        window.requestAnimationFrame(
+          () => {
+            workbenchRef.current?.scrollIntoView({
+              behavior: preferredScrollBehavior(),
+              block: "start"
+            });
+          }
+        );
+      },
+      [selectListing]
+    );
+
 
   const synchronizeRailSelection =
     useCallback(() => {
@@ -1389,6 +1420,7 @@ export function ExploreExperience({
                   <ExploreResultRow
                     key={getListingKey(listing)}
                     listing={listing}
+                    onShowOnMap={showListingOnMap}
                   />
                 ))}
               </div>
