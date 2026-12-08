@@ -161,27 +161,29 @@ body.venture-body {
   color: var(--venture-polish-ink);
 }
 
+/* Build is a labelled tab with a filled pill (UX pick 5B, Dec 2026):
+   it stands out without floating over the map or list. */
 .nav-link.special .nav-icon {
-  width: 54px;
-  height: 54px;
-  margin-top: -28px;
-  border: 4px solid var(--v-line);
-  border-radius: 19px;
-  background: linear-gradient(145deg, var(--v-primary), var(--v-primary));
+  width: 48px;
+  height: 32px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-primary);
   color: var(--v-on-primary);
-  box-shadow: 0 7px 0 var(--v-accent-soft), 0 12px 24px color-mix(in srgb, var(--v-primary) 24%, transparent);
+  box-shadow: none;
   transform: none;
 }
 
 .nav-link.special .nav-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   stroke-width: 2.25;
 }
 
 .nav-link.special.active .nav-icon {
-  background: var(--v-primary);
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--v-primary) 34%, transparent);
+  background: var(--v-primary-strong);
+  box-shadow: none;
 }
 
 .saved-count-badge {
@@ -233,8 +235,7 @@ body.venture-body {
 }
 
 .nav-link.special:active .nav-icon {
-  transform: translateY(3px) scale(.94);
-  box-shadow: 0 3px 0 var(--v-accent-soft), 0 6px 14px color-mix(in srgb, var(--v-primary) 20%, transparent);
+  transform: scale(.94);
 }
 
 .page-content :is(a, button):not(:disabled):active {
@@ -281,7 +282,7 @@ body.venture-body {
   }
 
   .nav-link.special:hover .nav-icon {
-    transform: translateY(-3px) rotate(-4deg);
+    transform: translateY(-2px);
   }
 }
 
@@ -293,15 +294,6 @@ body.venture-body {
 
   .brand-copy strong {
     font-size: 1.18rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .nav-link.special .nav-icon {
-    width: 48px;
-    height: 48px;
-    margin-top: -24px;
-    border-width: 3px;
   }
 }
 
