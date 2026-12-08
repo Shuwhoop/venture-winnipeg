@@ -179,6 +179,8 @@ export function ExploreSearchForm({
 
       <input
         id="explore-search"
+        type="search"
+        enterKeyHint="search"
         name="q"
         defaultValue={defaultQuery}
         placeholder="Search food, events, or places"
@@ -251,9 +253,6 @@ export function ExploreSearchForm({
         />
       ) : null}
 
-      <button type="submit">
-        Go
-      </button>
     </form>
   );
 }

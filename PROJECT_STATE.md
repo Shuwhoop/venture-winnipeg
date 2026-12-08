@@ -2,6 +2,22 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 5 (Explore UX picks)
+- Branch `claude/sweet-tesla-es3tbw`. Options canvas: https://claude.ai/artifact/7b51zJCUA8f97SyHfwouX1
+- Prince picked: Map A (bottom sheet), photo cards in groups, 1B 2A 3B 4B 5B 6B.
+- Search: no Go button; Enter (keyboard "Search" key) submits.
+- Map: results sit in a sheet over the bottom of the map; tap its header to
+  expand into a scrolling list. Fit all / My location are round icon buttons
+  bottom-right; "N mapped" pill hidden (the sheet shows the count).
+- List: photo cards (16:9 photo, Save heart on the photo), grouped into
+  Events / Open now / More places for the Recommended sort only
+  (`lib/explore-groups.ts`, tested). The per-card "Map" button was removed.
+- Build is a flat labelled tab with a pink pill (no raised button).
+  Filters button and Map/List toggle are 44 px tall.
+- `npm run check` passed (39 warnings, none new; 64 tests; build OK). Only the
+  empty Explore page could be screenshotted (no database): cards, sheet and
+  map need a check on the Vercel preview.
+
 ## 2026-12-08 — Claude session 4 (Festival Berry + Night Out dark mode)
 - Branch `claude/trusting-dijkstra-54tqnd` (not committed or pushed yet).
 - New `app/styles/venture-palette.css` (imported last): `--v-*` tokens for

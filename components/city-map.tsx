@@ -895,9 +895,12 @@ export function CityMap({
           className={styles.fitMapButton}
           onClick={fitAll}
           disabled={mapStatus !== "ready"}
+          aria-label="Fit all results on the map"
+          title="Fit all"
         >
-          <span aria-hidden="true">⌗</span>
-          Fit all
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+          </svg>
         </button>
 
         <button
@@ -912,13 +915,16 @@ export function CityMap({
             mapStatus !== "ready" ||
             locationStatus === "locating"
           }
+          aria-label={
+            locationStatus === "locating"
+              ? "Finding your location"
+              : "Show my location"
+          }
+          title="My location"
         >
-          <span aria-hidden="true">◎</span>
-          {locationStatus === "locating"
-            ? "Locating"
-            : locationStatus === "ready"
-              ? "Near me"
-              : "Use my location"}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l7 18-7-4-7 4z" transform="rotate(45 12 12)" />
+          </svg>
         </button>
       </div>
 

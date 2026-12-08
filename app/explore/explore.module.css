@@ -2273,3 +2273,227 @@
     min-height: 280px;
   }
 }
+
+/* ===== Explore UX v2 (Dec 2026): picks from the UX options canvas =====
+   Map A: results in a bottom sheet over the map.
+   6B: map controls as round icon buttons, bottom-right, above the sheet.
+   List: photo cards in Events / Open now / More places groups.
+   3B: Save sits on the photo. 2A: toggle stays, sized to 44 px. */
+
+.page.page .viewSwitcher button {
+  min-height: 44px;
+}
+
+.mapMode.mapMode {
+  position: relative;
+  display: block;
+}
+
+.mapShell.mapShell {
+  height: clamp(440px, calc(100svh - 250px), 680px);
+  min-height: 440px;
+}
+
+.mapSheet {
+  position: absolute;
+  z-index: 12;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  max-height: 72%;
+  padding: 0 12px 10px;
+  border-radius: 22px 22px 18px 18px;
+  background: var(--v-base);
+  box-shadow: 0 -6px 24px rgba(30, 27, 46, 0.16);
+}
+
+.mapSheetHeader {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--v-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mapSheetHandle {
+  width: 40px;
+  height: 5px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--v-line-strong, var(--v-line));
+}
+
+.mapSheetHeader strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.mapSheetHeader small {
+  color: var(--v-muted);
+  font-size: 0.72rem;
+}
+
+.mapSheetHeader:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: -3px;
+  border-radius: 18px;
+}
+
+.mapSheet .mapResultRail {
+  width: 100%;
+  margin-right: 0;
+  padding: 2px 2px 4px;
+}
+
+.mapSheetExpanded .mapResultRail {
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: none;
+  overscroll-behavior: contain;
+}
+
+.mapSheetExpanded .mapResultRail > * {
+  flex: 0 0 auto;
+}
+
+.mapCount.mapCount {
+  display: none;
+}
+
+.mapControlStack.mapControlStack {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 196px;
+  gap: 10px;
+}
+
+.fitMapButton.fitMapButton,
+.locateMapButton.locateMapButton {
+  justify-content: center;
+  width: 48px;
+  min-height: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  box-shadow: 0 2px 10px rgba(30, 27, 46, 0.22);
+}
+
+.locateMapButton.locateMapButton {
+  color: var(--v-primary);
+}
+
+.locateMapButtonActive.locateMapButtonActive {
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+.fitMapButton svg,
+.locateMapButton svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.locationMessage.locationMessage {
+  top: auto;
+  left: auto;
+  right: 70px;
+  bottom: 200px;
+}
+
+/* List view: grouped photo cards. */
+.resultGroup + .resultGroup {
+  margin-top: 22px;
+}
+
+.resultGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--v-ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.resultGroupTitle span {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--v-primary-soft);
+  color: var(--v-primary-strong);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.resultList.resultList {
+  gap: 14px;
+}
+
+.resultRow.resultRow {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.resultThumb.resultThumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.resultText.resultText {
+  gap: 4px;
+  padding: 12px 16px 14px;
+}
+
+.resultText.resultText h3 {
+  font-size: 1.08rem;
+}
+
+.resultOpen {
+  color: var(--v-open);
+  font-weight: 700;
+}
+
+.resultSave.resultSave {
+  top: 10px;
+  right: 10px;
+}
+
+.resultSave.resultSave :global(.save-button) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v-base) 92%, transparent);
+  box-shadow: 0 2px 8px rgba(30, 27, 46, 0.18);
+}
+
+@media (min-width: 700px) {
+  .resultList.resultList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

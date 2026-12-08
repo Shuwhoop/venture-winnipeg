@@ -21,15 +21,9 @@ function isKnown(value?: string | null) {
   );
 }
 
-// One Explore result in the app's card style (same family as the Today and
-// Saved cards). Tapping the card opens the listing; "Map" shows it on the map.
-export function ExploreResultRow({
-  listing,
-  onShowOnMap
-}: {
-  listing: Listing;
-  onShowOnMap: (listing: Listing) => void;
-}) {
+// One Explore result as a photo card. Tapping anywhere on the card opens the
+// listing; Save sits on the photo as its own button.
+export function ExploreResultRow({ listing }: { listing: Listing }) {
   const isEvent = listing.type === "event";
   const whereOrWhen = isEvent
     ? listing.timeOrHours
@@ -49,6 +43,7 @@ export function ExploreResultRow({
   ]
     .filter(Boolean)
     .join(" · ");
+  const isOpen = !isEvent && listing.isOpenNow === true;
 
   return (
     <article className={styles.resultRow}>
@@ -90,17 +85,20 @@ export function ExploreResultRow({
           {isEvent ? `Event · ${listing.category}` : listing.category}
         </span>
         <h3>{listing.name}</h3>
-        <p>{whereOrWhen}</p>
-        {secondLine ? <p>{secondLine}</p> : null}
-        <div className={styles.resultFooter}>
-          <button
-            type="button"
-            className={styles.resultMapButton}
-            onClick={() => onShowOnMap(listing)}
-          >
-            Map
-          </button>
-        </div>
+        <p>
+          {isOpen ? (
+            <>
+              <span className={styles.resultOpen}>
+                <span aria-hidden="true">● </span>
+                Open now
+              </span>
+              {listing.neighbourhood ? ` · ${listing.neighbourhood}` : null}
+            </>
+          ) : (
+            whereOrWhen
+          )}
+          {secondLine ? ` · ${secondLine}` : null}
+        </p>
       </div>
 
       <div className={styles.resultSave}>

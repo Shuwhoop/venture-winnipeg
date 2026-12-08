@@ -51,6 +51,11 @@ import type {
   Listing
 } from "@/lib/types";
 
+import {
+  type ExploreGroup,
+  groupExploreListings
+} from "@/lib/explore-groups";
+
 import styles from "@/app/explore/explore.module.css";
 
 type ExploreExperienceProps = {
@@ -202,6 +207,9 @@ export function ExploreExperience({
 
   const [pendingBounds, setPendingBounds] =
     useState<MapBounds | null>(null);
+
+  const [sheetExpanded, setSheetExpanded] =
+    useState(false);
 
   const [activeBounds, setActiveBounds] =
     useState<MapBounds | null>(null);
@@ -445,6 +453,25 @@ export function ExploreExperience({
       resultLimit
     ]);
 
+  // Group the list into Events / Open now / More places only for the
+  // Recommended sort; other sorts keep one list in their own order.
+  const listGroups =
+    useMemo<ExploreGroup[]>(
+      () =>
+        sort === "recommended"
+          ? groupExploreListings(
+              visibleListings
+            )
+          : [
+              {
+                key: "more",
+                title: "Results",
+                listings: visibleListings
+              }
+            ],
+      [sort, visibleListings]
+    );
+
   const pendingAreaCount =
     useMemo(() => {
       if (!pendingBounds) {
@@ -555,36 +582,6 @@ export function ExploreExperience({
       [updateSelection]
     );
 
-  const showListingOnMap =
-    useCallback(
-      (listing: Listing) => {
-        setView("map");
-        selectListing(listing);
-
-        trackBetaEvent({
-          eventName:
-            "discovery_view_changed",
-          pagePath:
-            window.location.pathname,
-          properties: {
-            surface: "explore",
-            view: "map",
-            source:
-              "listing-card-map-action"
-          }
-        });
-
-        window.requestAnimationFrame(
-          () => {
-            workbenchRef.current?.scrollIntoView({
-              behavior: preferredScrollBehavior(),
-              block: "start"
-            });
-          }
-        );
-      },
-      [selectListing]
-    );
 
   const synchronizeRailSelection =
     useCallback(() => {
@@ -1275,6 +1272,44 @@ export function ExploreExperience({
 
           {visibleListings.length > 0 ? (
             <div
+              className={`${styles.mapSheet} ${
+                sheetExpanded
+                  ? styles.mapSheetExpanded
+                  : ""
+              }`}
+            >
+              <button
+                type="button"
+                className={styles.mapSheetHeader}
+                aria-expanded={sheetExpanded}
+                aria-controls="explore-map-sheet-results"
+                onClick={() =>
+                  setSheetExpanded(
+                    (current) => !current
+                  )
+                }
+              >
+                <span
+                  className={styles.mapSheetHandle}
+                  aria-hidden="true"
+                />
+                <strong>
+                  {visibleListings.length}{" "}
+                  {visibleListings.length === 1
+                    ? "result"
+                    : "results"}
+                  {activeBounds
+                    ? " in this area"
+                    : ""}
+                </strong>
+                <small>
+                  {sheetExpanded
+                    ? "Tap to show more map"
+                    : "Tap to see them all"}
+                </small>
+              </button>
+            <div
+              id="explore-map-sheet-results"
               className={styles.mapResultRail}
               ref={resultRailRef}
               role="region"
@@ -1300,6 +1335,7 @@ export function ExploreExperience({
                   />
                 )
               )}
+            </div>
             </div>
           ) : (
             <section className={styles.mapAreaEmpty}>
@@ -1331,15 +1367,33 @@ export function ExploreExperience({
           aria-labelledby="explore-list-tab"
           tabIndex={0}
         >
-          <div className={styles.resultList}>
-            {visibleListings.map((listing) => (
-              <ExploreResultRow
-                key={getListingKey(listing)}
-                listing={listing}
-                onShowOnMap={showListingOnMap}
-              />
-            ))}
-          </div>
+          {listGroups.map((group) => (
+            <section
+              key={group.key}
+              className={styles.resultGroup}
+              aria-label={
+                listGroups.length > 1
+                  ? undefined
+                  : "Results"
+              }
+            >
+              {listGroups.length > 1 ? (
+                <h2 className={styles.resultGroupTitle}>
+                  {group.title}
+                  <span>{group.listings.length}</span>
+                </h2>
+              ) : null}
+
+              <div className={styles.resultList}>
+                {group.listings.map((listing) => (
+                  <ExploreResultRow
+                    key={getListingKey(listing)}
+                    listing={listing}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <section className={styles.emptyState}>
