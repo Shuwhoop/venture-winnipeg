@@ -2,6 +2,24 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-08 — Claude session 4 (Festival Berry + Night Out dark mode)
+- Branch `claude/trusting-dijkstra-54tqnd` (not committed or pushed yet).
+- New `app/styles/venture-palette.css` (imported last): `--v-*` tokens for
+  Festival Berry (light) and Night Out (dark, `html[data-theme="dark"]`). Old
+  variable names (`--purple`, `--venture-*`, `--venture-polish-*`) now point at them.
+- `scripts/theme-tokenize-css.mjs` swapped ~4,750 hard-coded colours in all 65
+  CSS files for tokens (preview by default, `--write` to apply). Kept on purpose:
+  dark shadows, dark see-through scrims over photos, white text on dark artwork.
+  Run it again on new CSS to keep dark mode working.
+- Header sun/moon button (`components/theme-toggle.tsx`) switches themes and saves
+  the choice in localStorage; with no choice it follows the device. A tiny script
+  in `<head>` sets the theme before paint (no flash).
+- Browser theme colour, manifest colours and the route-map line use the new palette.
+  The map tiles themselves stay light in dark mode.
+- `npm run check` passed (39 lint warnings, none new; 62/62 tests; build OK).
+  Screenshots checked for Today, Explore, Tonight, Build and Profile in both modes;
+  pages with real listings (detail, results) not checked here (no database).
+
 ## 2026-12-07 — Claude session 3, part 12 (icons on list rows)
 - Branch `feat/list-card-icons` (not committed or pushed yet).
 - Moved the map card's line icons into a shared `components/line-icon.tsx`.

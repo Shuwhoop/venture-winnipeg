@@ -5,11 +5,11 @@
   gap: 1rem;
   margin: 1.5rem 0;
   padding: 1.25rem;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 1.35rem;
   background:
-    radial-gradient(circle at 92% 12%, rgba(255,255,255,.9) 0 7%, transparent 7.5%),
-    linear-gradient(135deg, #fff3aa 0%, #ffd9bc 54%, #efe5ff 100%);
+    radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--v-surface) 90%, transparent) 0 7%, transparent 7.5%),
+    linear-gradient(135deg, var(--v-accent) 0%, var(--v-accent-soft) 54%, var(--v-primary-soft) 100%);
   box-shadow: 7px 7px 0 rgba(11,43,80,.14);
 }
 
@@ -20,9 +20,9 @@
   top: 16px;
   transform: rotate(7deg);
   padding: 7px 24px;
-  border: 2px solid #0b2b50;
-  background: #dc2f3b;
-  color: #fff;
+  border: 2px solid var(--v-ink);
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font-size: .64rem;
   font-weight: 950;
   letter-spacing: .12em;
@@ -35,7 +35,7 @@
 }
 
 .copy > span {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.68rem;
   font-weight: 950;
   letter-spacing: 0.13em;
@@ -50,7 +50,7 @@
 .copy > p {
   max-width: 62ch;
   margin: 0;
-  color: #5a5152;
+  color: var(--v-ink-soft);
   line-height: 1.55;
 }
 
@@ -67,10 +67,10 @@
   justify-content: center;
   min-height: 2.9rem;
   padding: 0.75rem 1rem;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 999px;
-  background: #0b2b50;
-  color: #fff;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
   font: inherit;
   font-weight: 900;
   text-decoration: none;
@@ -90,23 +90,23 @@
 }
 
 .actions .secondary {
-  background: #fffdf7;
-  color: #0b2b50;
+  background: var(--v-base);
+  color: var(--v-ink);
 }
 
 .notice {
   margin: 0;
   padding: 0.78rem 0.9rem;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 0.85rem;
   font-size: 0.86rem;
   font-weight: 750;
   line-height: 1.45;
 }
 
-.success { background: #dcfce7; }
-.error { background: #fee2e2; color: #8e1114; }
-.info { background: #e6f7ff; }
+.success { background: var(--v-open-soft); }
+.error { background: var(--v-error-soft); color: var(--v-error); }
+.info { background: var(--v-surface-2); }
 
 @media (min-width: 900px) {
   .vault {

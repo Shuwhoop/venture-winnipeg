@@ -9,10 +9,10 @@
   width: min(calc(100vw - 18px), 520px);
   padding: 8px;
   transform: translateX(-50%);
-  border: 2px solid #071a33;
+  border: 2px solid var(--v-ink);
   border-radius: 20px;
-  background: rgba(255, 250, 242, .97);
-  box-shadow: 5px 6px 0 #ffd6b3, 0 18px 46px rgba(23, 19, 29, .22);
+  background: color-mix(in srgb, var(--v-base) 97%, transparent);
+  box-shadow: 5px 6px 0 var(--v-accent-soft), 0 18px 46px rgba(23, 19, 29, .22);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -31,19 +31,19 @@
   place-items: center;
   align-content: center;
   gap: 3px;
-  border: 1.5px solid #071a33;
+  border: 1.5px solid var(--v-ink);
   border-radius: 13px;
-  background: #fff;
-  color: #071a33;
+  background: var(--v-surface);
+  color: var(--v-ink);
   text-decoration: none;
 }
 
 .utilityAction:first-child {
-  background: #fff2af;
+  background: var(--v-accent);
 }
 
 .utilityAction:nth-child(2) {
-  background: #f7eaff;
+  background: var(--v-base);
 }
 
 .utilityAction > span,
@@ -67,7 +67,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #d10c14;
+  color: var(--v-primary);
   box-shadow: none;
 }
 
@@ -77,8 +77,8 @@
 }
 
 .utilityAction :global(.save-button.saved) {
-  background: #d10c14;
-  color: #fff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
 }
 
 .utilityAction :global(button[class*="button"]) {
@@ -102,13 +102,13 @@
 }
 
 .directionsAction {
-  background: #eafff2;
+  background: var(--v-base);
 }
 
 .directionsAction svg {
   width: 23px;
   height: 23px;
-  color: #087a40;
+  color: var(--v-open);
 }
 
 .buildAction {
@@ -119,10 +119,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 9px 10px 9px 13px;
-  border: 2px solid #071a33;
+  border: 2px solid var(--v-ink);
   border-radius: 14px;
-  background: #d10c14;
-  color: #fff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   text-decoration: none;
   box-shadow: 3px 3px 0 #071a33;
 }
@@ -135,7 +135,7 @@
 }
 
 .buildAction small {
-  color: #ffe98a;
+  color: var(--v-accent);
   font-size: .48rem;
   font-weight: 950;
   letter-spacing: .12em;
@@ -153,10 +153,10 @@
   width: 32px;
   height: 32px;
   place-items: center;
-  border: 2px solid #071a33;
+  border: 2px solid var(--v-ink);
   border-radius: 10px;
-  background: #ffd6b3;
-  color: #071a33;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
 }
 
 .buildAction b svg {
@@ -231,10 +231,10 @@
 
   transform: none !important;
 
-  border: 1px solid #d9cfd7 !important;
+  border: 1px solid var(--v-line) !important;
   border-radius: 17px !important;
 
-  background: #fffdfb !important;
+  background: var(--v-surface) !important;
 
   box-shadow:
     0 5px 16px
@@ -257,22 +257,22 @@
 .utilityAction {
   min-height: 58px !important;
 
-  border: 1px solid #d9cfd7 !important;
+  border: 1px solid var(--v-line) !important;
   border-radius: 13px !important;
 
   box-shadow: none !important;
 }
 
 .utilityAction:first-child {
-  background: #fff3bd !important;
+  background: var(--v-accent-soft) !important;
 }
 
 .utilityAction:nth-child(2) {
-  background: #f7edff !important;
+  background: var(--v-base) !important;
 }
 
 .utilityAction > span {
-  color: #0b2b50 !important;
+  color: var(--v-ink) !important;
   font-size: 0.56rem !important;
 }
 
@@ -292,11 +292,11 @@
 .buildAction {
   min-height: 58px !important;
 
-  border: 1.5px solid #0b2b50 !important;
+  border: 1.5px solid var(--v-ink) !important;
   border-radius: 13px !important;
 
-  background: #dc2f3b !important;
-  color: #ffffff !important;
+  background: var(--v-primary) !important;
+  color: var(--v-on-primary) !important;
 
   box-shadow:
     2px 3px 0
@@ -315,10 +315,10 @@
   width: 32px !important;
   height: 32px !important;
 
-  border-color: #0b2b50 !important;
+  border-color: var(--v-ink) !important;
 
-  background: #fff7ee !important;
-  color: #0b2b50 !important;
+  background: var(--v-base) !important;
+  color: var(--v-ink) !important;
 }
 
 @media (max-width: 390px) {

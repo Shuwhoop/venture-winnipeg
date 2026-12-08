@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   margin: 18px 0;
-  border: 1px solid rgba(22, 16, 41, 0.12);
+  border: 1px solid color-mix(in srgb, var(--v-ink) 12%, transparent);
   border-radius: 26px;
   box-shadow: 0 18px 50px rgba(40, 28, 64, 0.1);
 }
@@ -14,8 +14,8 @@
   gap: 16px;
   padding: 22px;
   background:
-    radial-gradient(circle at 92% 0%, rgba(244, 162, 97, 0.42), transparent 32%),
-    linear-gradient(145deg, #fff8dc, #fffdf7 68%);
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--v-accent) 42%, transparent), transparent 32%),
+    linear-gradient(145deg, var(--v-accent-soft), var(--v-base) 68%);
 }
 
 .accountMark {
@@ -25,8 +25,8 @@
   width: 58px;
   height: 58px;
   border-radius: 19px;
-  background: #201432;
-  color: white;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
   font-size: 28px;
   font-weight: 900;
   box-shadow: 0 12px 26px rgba(32, 20, 50, 0.2);
@@ -38,9 +38,9 @@
   bottom: 7px;
   width: 10px;
   height: 10px;
-  border: 2px solid #201432;
+  border: 2px solid var(--v-ink);
   border-radius: 999px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
 }
 
 .guestCopy,
@@ -50,7 +50,7 @@
 
 .guestCopy > span,
 .accountHeader span:first-child {
-  color: #70538f;
+  color: var(--v-primary);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -59,7 +59,7 @@
 .guestCopy h2,
 .accountHeader h2 {
   margin: 5px 0 7px;
-  color: #211630;
+  color: var(--v-ink);
   font-size: clamp(1.35rem, 5vw, 1.75rem);
   line-height: 1.02;
 }
@@ -67,7 +67,7 @@
 .guestCopy p,
 .accountHeader p {
   margin: 0;
-  color: #655c6e;
+  color: var(--v-ink-soft);
   line-height: 1.5;
 }
 
@@ -78,15 +78,15 @@
   justify-content: center;
   min-height: 50px;
   border-radius: 16px;
-  background: #7b46ad;
-  color: white;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font-weight: 900;
   text-decoration: none;
 }
 
 .privacyNote {
   grid-column: 1 / -1;
-  color: #786f7f;
+  color: var(--v-muted);
   text-align: center;
   line-height: 1.4;
 }
@@ -94,8 +94,8 @@
 .accountCard {
   padding: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(138, 85, 190, 0.2), transparent 38%),
-    #fffaf5;
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--v-primary) 20%, transparent), transparent 38%),
+    var(--v-base);
 }
 
 .accountHeader {
@@ -110,26 +110,26 @@
   height: 13px;
   margin-top: 5px;
   border-radius: 999px;
-  background: #9c94a3;
+  background: var(--v-muted);
   box-shadow: 0 0 0 6px rgba(156, 148, 163, 0.14);
 }
 
 .phaseDot.synced,
 .phaseDot.idle {
-  background: #2ea46f;
-  box-shadow: 0 0 0 6px rgba(46, 164, 111, 0.14);
+  background: var(--v-open);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--v-open) 14%, transparent);
 }
 
 .phaseDot.syncing {
-  background: #7b46ad;
-  box-shadow: 0 0 0 6px rgba(123, 70, 173, 0.14);
+  background: var(--v-primary);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--v-primary) 14%, transparent);
   animation: syncPulse 1.25s ease-in-out infinite;
 }
 
 .phaseDot.offline,
 .phaseDot.error {
-  background: #d56d3b;
-  box-shadow: 0 0 0 6px rgba(213, 109, 59, 0.14);
+  background: var(--v-error);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--v-accent) 14%, transparent);
 }
 
 .accountIdentity {
@@ -138,9 +138,9 @@
   gap: 12px;
   margin: 20px 0 14px;
   padding: 13px;
-  border: 1px solid rgba(32, 20, 50, 0.09);
+  border: 1px solid color-mix(in srgb, var(--v-ink) 9%, transparent);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--v-surface) 72%, transparent);
 }
 
 .accountIdentity > div {
@@ -149,8 +149,8 @@
   width: 42px;
   height: 42px;
   border-radius: 14px;
-  background: #ffd6b3;
-  color: #281737;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
   font-weight: 950;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .accountIdentity small {
-  color: #857c8b;
+  color: var(--v-muted);
   font-size: 0.67rem;
   font-weight: 900;
   letter-spacing: 0.09em;
@@ -173,7 +173,7 @@
 .accountIdentity strong {
   overflow: hidden;
   margin-top: 3px;
-  color: #291d34;
+  color: var(--v-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -188,7 +188,7 @@
   min-width: 0;
   padding: 13px 9px;
   border-radius: 16px;
-  background: #f4edf8;
+  background: var(--v-base);
   text-align: center;
 }
 
@@ -198,13 +198,13 @@
 }
 
 .syncStats strong {
-  color: #58317d;
+  color: var(--v-primary-strong);
   font-size: 1.25rem;
 }
 
 .syncStats span {
   margin-top: 3px;
-  color: #756b7d;
+  color: var(--v-muted);
   font-size: 0.68rem;
   line-height: 1.2;
 }
@@ -218,14 +218,14 @@
 }
 
 .syncFooter > span {
-  color: #817787;
+  color: var(--v-muted);
   font-size: 0.72rem;
 }
 
 .syncFooter > span strong {
   display: block;
   margin-top: 3px;
-  color: #35263f;
+  color: var(--v-ink);
   font-size: 0.8rem;
 }
 
@@ -240,8 +240,8 @@
   border: 0;
   border-radius: 13px;
   padding: 0 14px;
-  background: #71409f;
-  color: white;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 900;
@@ -255,8 +255,8 @@
 }
 
 .syncFooter .secondaryAction {
-  background: #ece5ef;
-  color: #473552;
+  background: var(--v-surface-2);
+  color: var(--v-ink-soft);
 }
 
 .savedBanner {
@@ -266,9 +266,9 @@
   gap: 11px;
   margin-bottom: 18px;
   padding: 13px 14px;
-  border: 1px solid rgba(92, 53, 127, 0.12);
+  border: 1px solid color-mix(in srgb, var(--v-primary) 12%, transparent);
   border-radius: 18px;
-  background: #f5eef9;
+  background: var(--v-base);
 }
 
 .savedBanner > span {
@@ -277,8 +277,8 @@
   width: 35px;
   height: 35px;
   border-radius: 12px;
-  background: white;
-  color: #6a3b92;
+  background: var(--v-surface);
+  color: var(--v-primary);
   font-weight: 950;
 }
 
@@ -292,19 +292,19 @@
 }
 
 .savedBanner strong {
-  color: #35203f;
+  color: var(--v-ink);
   font-size: 0.84rem;
 }
 
 .savedBanner small {
   margin-top: 2px;
-  color: #776d7d;
+  color: var(--v-muted);
   font-size: 0.72rem;
   line-height: 1.3;
 }
 
 .savedBanner a {
-  color: #63378d;
+  color: var(--v-primary);
   font-size: 0.78rem;
   font-weight: 900;
   text-decoration: none;
@@ -312,8 +312,8 @@
 }
 
 .bannerError {
-  border-color: rgba(190, 89, 45, 0.2);
-  background: #fff1e8;
+  border-color: color-mix(in srgb, var(--v-error) 20%, transparent);
+  background: var(--v-error-soft);
 }
 
 @keyframes syncPulse {

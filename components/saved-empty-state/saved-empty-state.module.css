@@ -7,7 +7,7 @@
   max-width: 100%;
   padding: 24px 15px 118px;
   overflow: hidden;
-  color: #0b2b50;
+  color: var(--v-ink);
 }
 
 .page,
@@ -43,7 +43,7 @@
   position: absolute;
   content: "";
   border: 1.5px dashed
-    rgba(36, 31, 32, 0.22);
+    color-mix(in srgb, var(--v-ink) 22%, transparent);
   border-radius: 999px;
   pointer-events: none;
 }
@@ -58,7 +58,7 @@
   inset: 54px;
   border-style: solid;
   border-color:
-    rgba(237, 178, 0, 0.28);
+    color-mix(in srgb, var(--v-accent) 28%, transparent);
   animation:
     reverseSpin 18s linear infinite;
 }
@@ -70,9 +70,9 @@
   place-items: center;
   width: 76px;
   height: 76px;
-  border: 3px solid #0b2b50;
+  border: 3px solid var(--v-ink);
   border-radius: 23px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   box-shadow:
     5px 6px 0
     rgba(36, 31, 32, 0.17);
@@ -95,9 +95,9 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--v-surface);
   box-shadow:
     3px 4px 0
     rgba(36, 31, 32, 0.14);
@@ -166,9 +166,9 @@
   z-index: 1;
   width: 8px;
   height: 8px;
-  border: 2px solid #dc2f3b;
+  border: 2px solid var(--v-primary);
   border-radius: 999px;
-  background: #ffd6b3;
+  background: var(--v-accent-soft);
   animation:
     sparkPop 2.6s
     ease-in-out infinite;
@@ -199,7 +199,7 @@
 }
 
 .eyebrow {
-  color: #dc2f3b;
+  color: var(--v-primary);
   font-size: 0.61rem;
   font-weight: 900;
   letter-spacing: 0.11em;
@@ -223,7 +223,7 @@
 .copy p {
   max-width: 320px;
   margin: 12px 0 0;
-  color: #6b6162;
+  color: var(--v-muted);
   font-size: 0.91rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -247,7 +247,7 @@
   min-height: 52px;
   max-width: 100%;
   padding: 11px 14px;
-  border: 2px solid #0b2b50;
+  border: 2px solid var(--v-ink);
   border-radius: 14px;
   font-size: 0.87rem;
   font-weight: 900;
@@ -263,15 +263,15 @@
 }
 
 .primary {
-  background: #dc2f3b;
-  color: #ffffff;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
   box-shadow:
-    4px 4px 0 #dc2f3b;
+    4px 4px 0 var(--v-primary);
 }
 
 .secondary {
-  background: #ffffff;
-  color: #0b2b50;
+  background: var(--v-surface);
+  color: var(--v-ink);
   box-shadow:
     4px 4px 0
     rgba(36, 31, 32, 0.14);
@@ -301,7 +301,7 @@
 .tip {
   max-width: 280px;
   margin: 17px 0 0;
-  color: #887d7e;
+  color: var(--v-muted);
   font-size: 0.72rem;
   line-height: 1.45;
 }

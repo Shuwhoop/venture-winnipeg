@@ -1,0 +1,209 @@
+/* Venture palette: Festival Berry (light) and Night Out (dark).
+ *
+ * Every colour in the app's CSS points at one of these --v-* tokens
+ * (see scripts/theme-tokenize-css.mjs). This file is imported last so its
+ * values win over the older theme layers.
+ *
+ * Theme choice: <html data-theme="light|dark">, set before first paint by the
+ * script in app/layout.tsx. With no saved choice it follows the device.
+ */
+
+:root {
+  color-scheme: light;
+
+  --v-primary: #be185d;
+  --v-primary-strong: #9d174d;
+  --v-on-primary: #ffffff;
+  --v-primary-soft: #fce7f0;
+
+  --v-accent: #854d0e;
+  --v-accent-strong: #6b3d0b;
+  --v-on-accent: #ffffff;
+  --v-accent-soft: #fdf1dc;
+
+  --v-base: #fdfaf6;
+  --v-surface: #ffffff;
+  --v-surface-2: #f6efe8;
+  --v-ink: #1e1b2e;
+  --v-ink-soft: #3a3548;
+  --v-muted: #57534e;
+  --v-line: #ebe3da;
+  --v-line-strong: #d6ccc1;
+
+  /* Dark panel used behind white text (avatars, chips, dark heroes). */
+  --v-inverse: #1e1b2e;
+  --v-on-inverse: #ffffff;
+
+  /* Stays dark in both themes: hero gradients and photo overlays. */
+  --v-deep: #1e1b2e;
+
+  --v-open: #15803d;
+  --v-open-soft: #dcfce7;
+  --v-closed: #57534e;
+  --v-warning: #b45309;
+  --v-warning-soft: #fef3c7;
+  --v-error: #b91c1c;
+  --v-error-soft: #fee2e2;
+
+  --v-shadow-color: 30, 27, 46;
+  --v-sticker: #1e1b2e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --v-primary: #f87171;
+  --v-primary-strong: #fca5a5;
+  --v-on-primary: #121212;
+  --v-primary-soft: #3a2324;
+
+  --v-accent: #fbbf24;
+  --v-accent-strong: #fcd34d;
+  --v-on-accent: #121212;
+  --v-accent-soft: #3a3020;
+
+  --v-base: #121212;
+  --v-surface: #1e1e1e;
+  --v-surface-2: #262626;
+  --v-ink: #f1f5f9;
+  --v-ink-soft: #d6d3d1;
+  --v-muted: #a8a29e;
+  --v-line: #2f2f2f;
+  --v-line-strong: #44403c;
+
+  --v-inverse: #f1f5f9;
+  --v-on-inverse: #121212;
+
+  --v-deep: #0b0b0b;
+
+  --v-open: #4ade80;
+  --v-open-soft: #1c3326;
+  --v-closed: #a8a29e;
+  --v-warning: #fb923c;
+  --v-warning-soft: #3a2a1c;
+  --v-error: #fca5a5;
+  --v-error-soft: #3a2224;
+
+  --v-shadow-color: 0, 0, 0;
+  --v-sticker: #000000;
+}
+
+/* Older theme layers read these names: point them at the palette. */
+:root,
+:root[data-theme="dark"] {
+  --purple: var(--v-primary);
+  --purple-dark: var(--v-primary-strong);
+  --purple-soft: var(--v-primary-soft);
+  --ink: var(--v-ink);
+  --muted: var(--v-muted);
+  --line: var(--v-line);
+  --surface: var(--v-surface);
+  --green: var(--v-open);
+  --amber: var(--v-warning);
+  --shadow: 0 12px 30px rgba(var(--v-shadow-color), .09);
+
+  --venture-navy-deep: var(--v-deep);
+  --venture-navy: var(--v-ink);
+  --venture-navy-mid: var(--v-ink-soft);
+  --venture-blue: var(--v-accent);
+  --venture-ice: var(--v-primary-soft);
+  --venture-ice-strong: var(--v-line);
+  --venture-red: var(--v-primary);
+  --venture-red-dark: var(--v-primary-strong);
+  --venture-coral: var(--v-primary);
+  --venture-yellow: var(--v-accent-soft);
+  --venture-yellow-soft: var(--v-accent-soft);
+  --venture-gold: var(--v-accent);
+  --venture-warm: var(--v-accent);
+  --venture-warm-soft: var(--v-accent-soft);
+  --venture-ink: var(--v-ink);
+  --venture-ink-soft: var(--v-ink-soft);
+  --venture-muted: var(--v-muted);
+  --venture-cream: var(--v-base);
+  --venture-paper: var(--v-surface);
+  --venture-line: var(--v-line);
+  --venture-line-dark: var(--v-line-strong);
+  --venture-green: var(--v-open);
+  --venture-amber: var(--v-warning);
+  --venture-card-shadow: 0 8px 24px rgba(var(--v-shadow-color), .08);
+  --venture-strong-shadow: 0 14px 32px rgba(var(--v-shadow-color), .14);
+
+  --venture-polish-canvas: var(--v-base);
+  --venture-polish-surface: var(--v-surface);
+  --venture-polish-surface-strong: var(--v-surface);
+  --venture-polish-ink: var(--v-ink);
+  --venture-polish-muted: var(--v-muted);
+  --venture-polish-line: var(--v-line);
+  --venture-polish-red: var(--v-primary);
+  --venture-polish-red-soft: var(--v-primary-soft);
+  --venture-polish-blue-soft: var(--v-surface-2);
+  --venture-polish-shadow: 0 8px 24px rgba(var(--v-shadow-color), .08);
+  --venture-polish-shadow-strong: 0 14px 32px rgba(var(--v-shadow-color), .14);
+}
+
+html,
+body {
+  background: var(--v-base);
+  color: var(--v-ink);
+}
+
+.app-shell {
+  background: var(--v-base);
+}
+
+/* Dark mode: keep photos readable and soften pure-white artwork. */
+:root[data-theme="dark"] img {
+  filter: brightness(.94);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group,
+:root[data-theme="dark"] .maplibregl-popup-content {
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--v-line);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+:root[data-theme="dark"] .maplibregl-popup-tip {
+  border-top-color: var(--v-surface);
+  border-bottom-color: var(--v-surface);
+}
+
+/* Header theme switch. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  margin-right: 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.theme-toggle:hover {
+  border-color: var(--v-line-strong);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

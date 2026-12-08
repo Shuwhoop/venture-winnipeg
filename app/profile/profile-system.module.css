@@ -57,7 +57,7 @@
   border: 2px solid var(--venture-ink);
   border-radius: 16px;
   background: var(--venture-red);
-  color: white;
+  color: var(--v-on-primary);
   font-size: 24px;
   font-weight: 900;
 }
@@ -67,7 +67,7 @@
   gap: 14px;
   padding: 24px;
   background:
-    radial-gradient(circle at 92% 10%, rgba(208, 16, 19, 0.14) 0 68px, transparent 69px),
+    radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--v-primary) 14%, transparent) 0 68px, transparent 69px),
     var(--venture-yellow-soft);
 }
 
@@ -116,14 +116,14 @@
   align-items: center;
   justify-content: center;
   padding: 11px 16px;
-  background: white;
+  background: var(--v-surface);
   color: var(--venture-ink);
 }
 
 .dangerButton {
   padding: 11px 16px;
   background: var(--venture-red);
-  color: white;
+  color: var(--v-on-primary);
 }
 
 .primaryButton:disabled,
@@ -152,7 +152,7 @@
 .onboardingCard input:focus-visible,
 .onboardingCard textarea:focus-visible,
 .onboardingCard select:focus-visible {
-  outline: 4px solid rgba(208, 16, 19, 0.25);
+  outline: 4px solid color-mix(in srgb, var(--v-error) 25%, transparent);
   outline-offset: 3px;
 }
 
@@ -164,7 +164,7 @@
   overflow: hidden;
   border: 2px solid var(--venture-ink);
   background: var(--venture-red);
-  color: white;
+  color: var(--v-on-primary);
   font-weight: 900;
   box-shadow: 4px 5px 0 rgba(36, 31, 32, 0.16);
 }
@@ -200,7 +200,7 @@
   border: 2px solid var(--venture-ink);
   border-radius: 18px;
   background: var(--venture-red);
-  color: white;
+  color: var(--v-on-primary);
   text-decoration: none;
   box-shadow: 4px 5px 0 rgba(36, 31, 32, 0.14);
 }
@@ -246,7 +246,7 @@
   padding: 13px;
   border: 2px solid var(--venture-ink);
   border-radius: 18px;
-  background: white;
+  background: var(--v-surface);
   color: var(--venture-ink);
   text-decoration: none;
 }
@@ -303,7 +303,7 @@
   height: 42px;
   min-height: 42px;
   padding: 0;
-  background: white;
+  background: var(--v-surface);
   color: var(--venture-ink);
 }
 
@@ -409,9 +409,9 @@
   min-width: 0;
   min-height: 48px;
   box-sizing: border-box;
-  border: 1.5px solid #9e9189;
+  border: 1.5px solid var(--v-line-strong);
   border-radius: 14px;
-  background: #fffdfa;
+  background: var(--v-surface);
   color: var(--venture-ink);
   font: inherit;
   font-weight: 550;
@@ -446,7 +446,7 @@
 .formCard textarea[aria-invalid="true"],
 .formCard select[aria-invalid="true"] {
   border-color: var(--venture-red);
-  background: #fff4f1;
+  background: var(--v-base);
 }
 
 .formMessage,
@@ -516,7 +516,7 @@
 }
 
 .chip {
-  background: white;
+  background: var(--v-surface);
 }
 
 .chipActive {
@@ -560,7 +560,7 @@
 }
 
 .settingsCard {
-  background: white;
+  background: var(--v-surface);
 }
 
 .settingsCard h2 {
@@ -594,7 +594,7 @@
   overflow: hidden;
   border: 2px solid var(--venture-ink);
   border-radius: 999px;
-  background: white;
+  background: var(--v-surface);
 }
 
 .progressTrack i {
@@ -607,7 +607,7 @@
 .onboardingCard {
   border: 0;
   border-radius: 0;
-  background: white;
+  background: var(--v-surface);
   box-shadow: none;
 }
 
@@ -645,7 +645,7 @@
 
 .menuIconRed {
   background: var(--venture-red);
-  color: white;
+  color: var(--v-on-primary);
 }
 
 .menuIconYellow {
@@ -660,7 +660,7 @@
 
 .menuIconInk {
   background: var(--venture-ink);
-  color: white;
+  color: var(--v-on-inverse);
 }
 
 
@@ -675,9 +675,9 @@
 
 .profileDisclosure {
   overflow: hidden;
-  border: 2px solid #211d24;
+  border: 2px solid var(--v-ink);
   border-radius: 20px;
-  background: #fff;
+  background: var(--v-surface);
 }
 
 .profileDisclosure > summary {
@@ -705,7 +705,7 @@
 }
 
 .profileDisclosure > summary small {
-  color: rgba(33, 29, 36, 0.6);
+  color: color-mix(in srgb, var(--v-ink) 60%, transparent);
   line-height: 1.3;
 }
 
@@ -715,7 +715,7 @@
   height: 30px;
   place-items: center;
   border-radius: 50%;
-  background: #ffca05;
+  background: var(--v-accent);
   font-size: 1.15rem;
   transition: transform 160ms ease;
 }
@@ -725,8 +725,8 @@
 }
 
 .profileDisclosure[open] > summary {
-  border-bottom: 1px solid rgba(33, 29, 36, 0.12);
-  background: #fff7ee;
+  border-bottom: 1px solid color-mix(in srgb, var(--v-ink) 12%, transparent);
+  background: var(--v-base);
 }
 
 .disclosureBody {
@@ -737,7 +737,7 @@
 
 .disclosureBody > p {
   margin: 0;
-  color: rgba(33, 29, 36, 0.68);
+  color: color-mix(in srgb, var(--v-ink) 68%, transparent);
 }
 
 .vibeAccordion .preferenceSection {
@@ -748,32 +748,32 @@
 
 .vibeAccordion .preferenceSection + .preferenceSection {
   padding-top: 16px;
-  border-top: 1px solid rgba(33, 29, 36, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--v-ink) 12%, transparent);
 }
 
 .settingsHint {
   padding: 12px 13px;
   border-radius: 14px;
-  background: #f6f3fa;
+  background: var(--v-base);
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
 .deleteDisclosure {
-  border-color: #dc2f3b;
-  background: #fff8f7;
+  border-color: var(--v-error);
+  background: var(--v-base);
 }
 
 .deleteDisclosure > summary b {
-  color: white;
-  background: #dc2f3b;
+  color: var(--v-on-primary);
+  background: var(--v-error);
 }
 
 .deleteWarning {
   padding: 14px;
   border-radius: 16px;
-  background: #fff0ee;
-  color: #761014;
+  background: var(--v-base);
+  color: var(--v-error);
 }
 
 .deleteWarning p {
@@ -786,7 +786,7 @@
 .guestActions > a { flex:1 1 140px; }
 .guestHero small { color:var(--venture-muted); font-size:.875rem; line-height:1.5; }
 .guestField { display:grid; gap:8px; font-weight:700; }
-.guestField input, .guestField select { width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid var(--venture-line); border-radius:12px; font:inherit; font-size:1rem; background:white; color:var(--venture-ink); }
+.guestField input, .guestField select { width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid var(--venture-line); border-radius:12px; font:inherit; font-size:1rem; background:var(--v-surface); color:var(--venture-ink); }
 .guestFieldset { min-width:0; margin:0; padding:0; border:0; }
 .guestFieldset legend { margin-bottom:12px; font-weight:700; }
 .guestCheck { display:flex; align-items:center; gap:12px; min-height:48px; cursor:pointer; }
@@ -814,6 +814,6 @@
 
 .profileSummary p {
   margin: 4px 0 0;
-  color: rgba(36, 31, 32, 0.68);
+  color: color-mix(in srgb, var(--v-ink) 68%, transparent);
   overflow-wrap: anywhere;
 }
