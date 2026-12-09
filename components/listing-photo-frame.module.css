@@ -114,3 +114,16 @@
     filter: none;
   }
 }
+
+/* Listing page top photo: no frame or offset shadow. */
+.hero {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.hero .photo,
+.hero .placeholder {
+  aspect-ratio: 4 / 3;
+  max-height: 420px;
+}
