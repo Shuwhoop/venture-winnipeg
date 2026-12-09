@@ -18,6 +18,10 @@ import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
 
+import { limitPublicWrite } from "@/lib/api/production-protection";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
+import { getRequestAddress } from "@/lib/server-rate-limit";
+
 
 export const runtime =
   "nodejs";
@@ -30,77 +34,6 @@ type SubscribeBody = {
   source?: unknown;
   website?: unknown;
 };
-
-
-type RateLimitEntry = {
-  count: number;
-  resetAt: number;
-};
-
-
-const rateLimits =
-  new Map<
-    string,
-    RateLimitEntry
-  >();
-
-
-function getClientAddress(
-  request: Request
-): string {
-  return (
-    request.headers
-      .get("x-forwarded-for")
-      ?.split(",")[0]
-      ?.trim() ||
-    request.headers
-      .get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-
-function checkRateLimit(
-  key: string
-): boolean {
-  const now =
-    Date.now();
-
-  const current =
-    rateLimits.get(key);
-
-  if (
-    !current ||
-    current.resetAt < now
-  ) {
-    rateLimits.set(
-      key,
-      {
-        count:
-          1,
-        resetAt:
-          now +
-          60 *
-            60 *
-            1000
-      }
-    );
-
-    return true;
-  }
-
-  if (current.count >= 5) {
-    return false;
-  }
-
-  current.count += 1;
-  rateLimits.set(
-    key,
-    current
-  );
-
-  return true;
-}
 
 
 function isValidEmail(
@@ -134,23 +67,30 @@ function cleanSource(
 export async function POST(
   request: Request
 ) {
-  if (
-    !checkRateLimit(
-      getClientAddress(
-        request
-      )
-    )
-  ) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:
-          "Too many signup attempts. Please try again later."
+          "This signup could not be verified."
       },
       {
         status:
-          429
+          403
       }
     );
+  }
+
+  const limited =
+    await limitPublicWrite(request, {
+      scope: "newsletter-subscribe",
+      limit: 5,
+      windowMs: 60 * 60 * 1000,
+      message:
+        "Too many signup attempts. Please try again later."
+    });
+
+  if (limited) {
+    return limited;
   }
 
   let body:
@@ -439,7 +379,7 @@ export async function POST(
         .insert({
           ...subscriberValues,
           signup_ip:
-            getClientAddress(
+            getRequestAddress(
               request
             ),
           signup_user_agent:
