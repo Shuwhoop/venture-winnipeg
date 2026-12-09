@@ -16,6 +16,9 @@ import {
   ProfileAvatarEditor
 } from "@/components/profile/profile-avatar-editor";
 import {
+  ProfileHome
+} from "@/components/profile/profile-home";
+import {
   useProfileData
 } from "@/components/profile/use-profile-data";
 
@@ -26,7 +29,6 @@ import {
   INTEREST_OPTIONS,
   OUTING_STYLE_OPTIONS,
   dispatchProfileChanged,
-  profileInitials,
   type VentureNotificationPreferences,
   type VentureProfile,
   type VentureUserPreferences
@@ -174,29 +176,6 @@ function GuestProfile() {
   );
 }
 
-function ProfileAvatar({
-  profile,
-  email,
-  size = "large"
-}: {
-  profile: VentureProfile;
-  email: string;
-  size?: "small" | "large";
-}) {
-  return (
-    <div className={size === "large" ? styles.avatarLarge : styles.avatarSmall}>
-      {profile.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={profile.avatarUrl} alt="" />
-      ) : (
-        <span aria-hidden="true">
-          {profileInitials(profile.displayName, email)}
-        </span>
-      )}
-    </div>
-  );
-}
-
 function ProfilePageHeader({
   eyebrow,
   title,
@@ -296,26 +275,6 @@ export function ProfileDashboard() {
     error,
     refresh
   } = useProfileData();
-  const [counts, setCounts] = useState({
-    listings: 0,
-    outings: 0
-  });
-
-  useEffect(() => {
-    const refreshCounts = () => setCounts({
-      listings: getSavedListingReferences().length,
-      outings: getSavedOutings().length
-    });
-    refreshCounts();
-    window.addEventListener(SAVED_LISTINGS_EVENT, refreshCounts);
-    window.addEventListener(SAVED_OUTINGS_EVENT, refreshCounts);
-    window.addEventListener("storage", refreshCounts);
-    return () => {
-      window.removeEventListener(SAVED_LISTINGS_EVENT, refreshCounts);
-      window.removeEventListener(SAVED_OUTINGS_EVENT, refreshCounts);
-      window.removeEventListener("storage", refreshCounts);
-    };
-  }, []);
 
   if (state === "loading") {
     return <LoadingProfile />;
@@ -329,82 +288,12 @@ export function ProfileDashboard() {
     return <GuestProfile />;
   }
 
-  const { profile, preferences, user } = payload;
-  const hasPreferences =
-    preferences.interests.length > 0 ||
-    preferences.outingStyles.length > 0 ||
-    preferences.preferredNeighbourhoods.length > 0;
-
-  const chevron = (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-  );
-
   return (
-    <>
-      <section className={styles.profileSummary} aria-labelledby="venture-profile-name">
-        <ProfileAvatar profile={profile} email={user.email} />
-        <div>
-          <h1 id="venture-profile-name">{profile.displayName}</h1>
-          <p>{user.email}</p>
-        </div>
-      </section>
-
-      {!profile.onboardingCompleted && !hasPreferences ? (
-        <Link className={styles.onboardingBanner} href="/profile/onboarding">
-          <span>
-            <strong>Tell Venture what you like</strong>
-            <small>3 quick questions</small>
-          </span>
-          {chevron}
-        </Link>
-      ) : null}
-
-      <nav className={styles.profileMenu} aria-label="Profile sections">
-        <Link href="/saved">
-          <span className={`${styles.menuIcon} ${styles.menuIconSoft}`} aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M20.5 8.5c0 5.4-8.5 11-8.5 11s-8.5-5.6-8.5-11A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 2.5Z" /></svg>
-          </span>
-          <span>
-            <strong>My saves</strong>
-            <small>{counts.listings + counts.outings} saved</small>
-          </span>
-          {chevron}
-        </Link>
-
-        <Link href="/profile/preferences">
-          <span className={`${styles.menuIcon} ${styles.menuIconYellow}`} aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6" /></svg>
-          </span>
-          <span>
-            <strong>My preferences</strong>
-            <small>What you like, budget, area</small>
-          </span>
-          {chevron}
-        </Link>
-
-        <Link href="/profile/edit">
-          <span className={`${styles.menuIcon} ${styles.menuIconRed}`} aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6" /></svg>
-          </span>
-          <span>
-            <strong>Name & photo</strong>
-            <small>Shown to friends in group plans</small>
-          </span>
-          {chevron}
-        </Link>
-
-        <Link href="/profile/settings">
-          <span className={`${styles.menuIcon} ${styles.menuIconInk}`} aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg>
-          </span>
-          <span>
-            <strong>Account</strong>
-            <small>Email, newsletter, sign out</small>
-          </span>
-          {chevron}
-        </Link>
-      </nav>
-    </>
+    <ProfileHome
+      profile={payload.profile}
+      preferences={payload.preferences}
+      email={payload.user.email}
+    />
   );
 }
 

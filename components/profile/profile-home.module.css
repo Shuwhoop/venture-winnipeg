@@ -1,0 +1,463 @@
+/* Profile page, "Your Winnipeg" design (Dec 2026). */
+
+.page {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px 2px 140px;
+  color: var(--v-ink);
+}
+
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
+.page a {
+  color: inherit;
+}
+
+.chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--v-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font-size: 1.6rem;
+  font-weight: 750;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerText h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.headerText p {
+  margin: 3px 0 0;
+  color: var(--v-muted);
+  font-size: 0.9rem;
+}
+
+.editButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* ---------- Stats ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+  text-align: center;
+  text-decoration: none;
+}
+
+.stat strong {
+  font-size: 1.4rem;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.stat span {
+  color: var(--v-muted);
+  font-size: 0.8rem;
+}
+
+a.stat:hover {
+  background: var(--v-base);
+}
+
+/* ---------- Your Winnipeg ---------- */
+
+.cityCard {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--v-inverse);
+  color: var(--v-on-inverse);
+}
+
+.cityTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cityTop h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.cityTop span {
+  color: color-mix(in srgb, var(--v-on-inverse) 72%, transparent);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v-on-inverse) 16%, transparent);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v-primary) 55%, var(--v-on-inverse));
+}
+
+.areaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areaChips li {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v-on-inverse) 14%, transparent);
+  font-size: 0.8rem;
+}
+
+.cityHint {
+  margin: 0;
+  color: color-mix(in srgb, var(--v-on-inverse) 78%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.page .cityHint a {
+  color: var(--v-on-inverse);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  display: grid;
+  gap: 10px;
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionHead a {
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.sectionNote {
+  margin: -4px 0 0;
+  color: var(--v-muted);
+  font-size: 0.86rem;
+}
+
+/* ---------- Up next ---------- */
+
+.planCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+  text-decoration: none;
+}
+
+.planCard:hover {
+  background: var(--v-base);
+}
+
+.dateBadge {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--v-primary) 12%, var(--v-surface));
+  line-height: 1.05;
+  text-align: center;
+}
+
+.dateBadge small {
+  color: var(--v-primary);
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.dateBadge strong {
+  font-size: 1.25rem;
+}
+
+.dateBadgeEmpty {
+  color: var(--v-primary);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.planText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.planText strong {
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.planText small {
+  color: var(--v-muted);
+  font-size: 0.84rem;
+}
+
+/* ---------- Places you've been ---------- */
+
+.visits {
+  display: flex;
+  gap: 10px;
+  margin: 0 -18px;
+  padding: 0 18px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 18px;
+  scrollbar-width: none;
+}
+
+.visits::-webkit-scrollbar {
+  display: none;
+}
+
+.visits li {
+  flex: none;
+  width: 128px;
+  scroll-snap-align: start;
+}
+
+.visits a {
+  display: grid;
+  gap: 1px;
+  text-decoration: none;
+}
+
+.visitPhoto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--v-accent-soft);
+  color: var(--v-accent);
+  font-size: 1.6rem;
+  font-weight: 750;
+}
+
+.visitPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.goBack {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.goBack svg {
+  width: 11px;
+  height: 11px;
+  fill: var(--v-primary);
+}
+
+.visits strong {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.visits small {
+  color: var(--v-muted);
+  font-size: 0.78rem;
+}
+
+/* ---------- Your taste ---------- */
+
+.tasteChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasteChips li {
+  padding: 8px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.tasteEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  text-decoration: none;
+}
+
+.page .tasteEmpty {
+  color: var(--v-on-primary);
+}
+
+.tasteEmpty span {
+  display: grid;
+  gap: 2px;
+}
+
+.tasteEmpty small {
+  color: color-mix(in srgb, var(--v-on-primary) 82%, transparent);
+}
+
+.tasteEmpty .chevron {
+  stroke: var(--v-on-primary);
+}
+
+/* ---------- Settings ---------- */
+
+.menu {
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 16px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu a + a {
+  border-top: 1px solid var(--v-line);
+}
+
+.menu a:hover {
+  background: var(--v-base);
+}
+
+.page a:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: 2px;
+}
