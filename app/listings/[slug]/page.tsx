@@ -12,8 +12,15 @@ import {
   ListingDetailAnalytics
 } from "@/components/analytics/listing-detail-analytics";
 import {
-  ListingDetailActionDock
-} from "@/components/listing-detail-action-dock";
+  ListingDirectionsLink,
+  ListingPlanLink
+} from "@/components/listing-detail-links";
+import {
+  ListingShareButton
+} from "@/components/listing-share-button";
+import {
+  SaveButton
+} from "@/components/save-button";
 import {
   ListingPhotoFrame
 } from "@/components/listing-photo-frame";
@@ -30,7 +37,7 @@ import {
   type PublicPlaceDetail
 } from "@/lib/data/listing-detail";
 
-import styles from "./page.module.css";
+import styles from "./listing.module.css";
 
 export const dynamic =
   "force-dynamic";
@@ -54,7 +61,10 @@ type IconName =
   | "menu"
   | "mail"
   | "reserve"
-  | "ticket";
+  | "ticket"
+  | "access"
+  | "transit"
+  | "parking";
 
 function Icon({
   name
@@ -124,6 +134,26 @@ function Icon({
       <>
         <path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V7Z" />
         <path d="M12 8.5v7" />
+      </>
+    ),
+    access: (
+      <>
+        <circle cx="12" cy="4.5" r="1.8" />
+        <path d="M12 7.5v5.5h4.5l2 5" />
+        <path d="M12 10H8.5" />
+        <path d="M9.2 12.6a5 5 0 1 0 6.3 6.6" />
+      </>
+    ),
+    transit: (
+      <>
+        <rect x="5" y="3.5" width="14" height="13" rx="2.5" />
+        <path d="M5 10.5h14M8.5 13.8h.01M15.5 13.8h.01M8 20l1.5-3.5M16 20l-1.5-3.5" />
+      </>
+    ),
+    parking: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M10 16.5v-9h3a2.8 2.8 0 0 1 0 5.6h-3" />
       </>
     )
   };
@@ -366,6 +396,16 @@ function getCurrentPlaceStatus(
     : "Closed now";
 }
 
+function hostName(
+  url: string
+): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 function fullAddress(
   detail: PublicListingDetail
 ): string {
@@ -438,28 +478,42 @@ function eventPrice(
 function eventSchedule(
   detail: PublicEventDetail
 ): string {
+  const dayKey = (value: string) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: detail.timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date(value));
   const start = formatDate(
     detail.startAt,
     {
       weekday: "long",
+      year: undefined,
       hour: "numeric",
       minute: "2-digit"
     },
     detail.timezone
   );
 
-  if (!detail.endAt) {
+  if (
+    !detail.endAt ||
+    !Number.isFinite(new Date(detail.startAt).getTime()) ||
+    !Number.isFinite(new Date(detail.endAt).getTime())
+  ) {
     return start;
   }
 
-  return `${start} to ${formatDate(
+  const sameDay = dayKey(detail.startAt) === dayKey(detail.endAt);
+  const end = formatDate(
     detail.endAt,
-    {
-      hour: "numeric",
-      minute: "2-digit"
-    },
+    sameDay
+      ? { month: undefined, day: undefined, year: undefined, hour: "numeric", minute: "2-digit" }
+      : { weekday: "short", year: undefined, hour: "numeric", minute: "2-digit" },
     detail.timezone
-  )}`;
+  );
+
+  return `${start} – ${end}`;
 }
 
 export async function generateMetadata({
@@ -640,6 +694,92 @@ export default async function ListingPage({
     searchTerms: categories
   };
 
+  const isPlace = detail.entityType === "place";
+  const isOpen = isPlace && currentStatus === "Open now";
+  const metaLine = [
+    detail.primaryCategory,
+    detail.neighbourhood || detail.city,
+    isPlace && detail.priceLevel ? placePrice(detail) : null
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const gettingThere = [
+    {
+      key: "accessibility",
+      icon: "access" as const,
+      title: "Accessibility",
+      note: detail.accessibilityNotes
+    },
+    {
+      key: "transit",
+      icon: "transit" as const,
+      title: "Transit",
+      note: detail.transitNotes
+    },
+    {
+      key: "parking",
+      icon: "parking" as const,
+      title: "Parking",
+      note: detail.parkingNotes
+    }
+  ];
+
+  type Action = {
+    key: string;
+    href: string;
+    label: string;
+    icon: IconName;
+    detail: string;
+    external: boolean;
+    ariaLabel?: string;
+  };
+  const actions: Action[] = [
+    listingDirectionsUrl
+      ? { key: "directions", href: listingDirectionsUrl, label: "Directions", icon: "directions", detail: "", external: true }
+      : null,
+    reservationOrTicketUrl
+      ? {
+          key: "book",
+          href: reservationOrTicketUrl,
+          label: isPlace ? "Reserve" : "Tickets",
+          icon: isPlace ? "reserve" : "ticket",
+          detail: isPlace ? "Book a table" : "Buy tickets",
+          external: true
+        }
+      : null,
+    isPlace && detail.officialPhone
+      ? {
+          key: "call",
+          href: `tel:${detail.officialPhone}`,
+          label: "Call",
+          icon: "phone",
+          detail: detail.officialPhone,
+          external: false,
+          ariaLabel: `Call ${detail.officialPhone}`
+        }
+      : null,
+    isPlace && detail.menuUrl
+      ? { key: "menu", href: detail.menuUrl, label: "Menu", icon: "menu", detail: "See the menu", external: true }
+      : null,
+    officialUrl
+      ? { key: "website", href: officialUrl, label: "Website", icon: "globe", detail: hostName(officialUrl), external: true }
+      : null,
+    isPlace && detail.officialEmail
+      ? {
+          key: "email",
+          href: `mailto:${detail.officialEmail}`,
+          label: "Email",
+          icon: "mail",
+          detail: detail.officialEmail,
+          external: false,
+          ariaLabel: `Email ${detail.name}`
+        }
+      : null
+  ].filter((action): action is Action => action !== null);
+  /* Four square tiles fit a phone; the rest become rows in the details list. */
+  const tileActions = actions.slice(0, 4);
+  const rowActions = actions.slice(4).filter((action) => action.key !== "call");
+
   return (
     <main className={styles.page}>
       <ListingDetailAnalytics
@@ -651,381 +791,262 @@ export default async function ListingPage({
         entityType={detail.entityType}
         category={detail.primaryCategory}
         photo={detail.photo}
+        variant="hero"
       />
 
-      <section className={styles.hero}>
-        <div className={styles.heroGlow} aria-hidden="true" />
-        <div className={styles.heroTop}>
-          <div>
-            <p className={styles.eyebrow}>
-              {detail.primaryCategory}
-            </p>
+      <div className={styles.sheet}>
+        <header className={styles.header}>
+          <div className={styles.titleBlock}>
             <h1>{detail.name}</h1>
+            {metaLine ? <p>{metaLine}</p> : null}
           </div>
-
-        </div>
-
-        <p className={styles.shortDescription}>
-          {detail.shortDescription}
-        </p>
-
-        {detail.neighbourhood || address ? (
-          <div className={styles.heroLocation}>
-            <span aria-hidden="true"><Icon name="pin" /></span>
-            <div>
-              <strong>
-                {detail.neighbourhood || detail.city}
-              </strong>
-              {address ? <small>{address}</small> : null}
-            </div>
+          <div className={styles.headerActions}>
+            <ListingShareButton
+              listing={listingSnapshot}
+              source="listing-detail"
+            />
+            <SaveButton listing={listingSnapshot} />
           </div>
-        ) : null}
-      </section>
+        </header>
 
-      <section
-        className={styles.factGrid}
-        aria-label="Listing summary"
-      >
-        <article className={`${styles.fact} ${styles.factStatus}`}>
-          <span className={styles.factIcon}><Icon name="clock" /></span>
-          <div>
-            <strong title={currentStatus}>{currentStatus}</strong>
-            <span>
-              {detail.entityType === "place" ? "Current status" : "Schedule"}
-            </span>
-          </div>
-        </article>
+        <nav
+          className={styles.actions}
+          aria-label="Actions"
+        >
+          {tileActions.map((action) =>
+            action.key === "directions" && listingDirectionsUrl ? (
+              <ListingDirectionsLink
+                key={action.key}
+                className={`${styles.tile} ${styles.tilePrimary}`}
+                listing={listingSnapshot}
+                href={listingDirectionsUrl}
+              >
+                <Icon name="directions" />
+                Directions
+              </ListingDirectionsLink>
+            ) : (
+              <a
+                key={action.key}
+                className={styles.tile}
+                href={action.href}
+                target={action.external ? "_blank" : undefined}
+                rel={action.external ? "noreferrer" : undefined}
+                aria-label={action.ariaLabel}
+              >
+                <Icon name={action.icon} />
+                {action.label}
+              </a>
+            )
+          )}
+        </nav>
 
-        <article className={`${styles.fact} ${styles.factNeighbourhood}`}>
-          <span className={styles.factIcon}><Icon name="pin" /></span>
-          <div>
-            <strong title={detail.neighbourhood || "Winnipeg"}>
-              {detail.neighbourhood || "Winnipeg"}
-            </strong>
-            <span>Neighbourhood</span>
-          </div>
-        </article>
-
-        <article className={`${styles.fact} ${styles.factPrice}`}>
-          <span className={styles.factIcon}><Icon name="price" /></span>
-          <div>
-            <strong>{currentPrice}</strong>
-            <span>Price</span>
-          </div>
-        </article>
-
-        <article className={`${styles.fact} ${styles.factCuisine}`}>
-          <span className={styles.factIcon}><Icon name="spark" /></span>
-          <div>
-            <strong title={cuisineOrVenue || undefined}>
-              {cuisineOrVenue}
-            </strong>
-            <span>
-              {detail.entityType === "place" ? "Cuisine" : "Venue"}
-            </span>
-          </div>
-        </article>
-      </section>
-
-      <section className={styles.actionSection}>
-        <div className={styles.sectionHeadingCompact}>
-          <span>QUICK ACTIONS</span>
-          <h2>Make the next move</h2>
-        </div>
-
-        <div className={styles.primaryActions}>
-          {address ? (
-            <a
-              className={styles.actionPrimary}
-              href={listingDirectionsUrl ?? undefined}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className={styles.actionIcon}><Icon name="directions" /></span>
-              <div>
-                <strong>Directions</strong>
-                <small>{detail.neighbourhood || detail.city}</small>
-              </div>
-            </a>
-          ) : null}
-
-          {reservationOrTicketUrl ? (
-            <a
-              className={styles.actionAccent}
-              href={reservationOrTicketUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className={styles.actionIcon}>
-                <Icon
-                  name={detail.entityType === "place" ? "reserve" : "ticket"}
-                />
-              </span>
-              <div>
-                <strong>
-                  {detail.entityType === "place" ? "Reserve" : "Tickets"}
-                </strong>
-                <small>Open official booking</small>
-              </div>
-            </a>
-          ) : null}
-
-          <VisitButton
-            listing={listingSnapshot}
-          />
-        </div>
-
-        <div className={styles.secondaryActions}>
-          {detail.entityType === "place" && detail.officialPhone ? (
-            <a
-              className={`${styles.secondaryAction} ${styles.secondaryCall}`}
-              href={`tel:${detail.officialPhone}`}
-              aria-label={`Call ${detail.officialPhone}`}
-            >
-              <span className={styles.secondaryActionIcon}><Icon name="phone" /></span>
-              <strong>Call</strong>
-            </a>
-          ) : null}
-
-          {officialUrl ? (
-            <a
-              className={`${styles.secondaryAction} ${styles.secondaryWebsite}`}
-              href={officialUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className={styles.secondaryActionIcon}><Icon name="globe" /></span>
-              <strong>Website</strong>
-            </a>
-          ) : null}
-
-          {detail.entityType === "place" && detail.menuUrl ? (
-            <a
-              className={`${styles.secondaryAction} ${styles.secondaryMenu}`}
-              href={detail.menuUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className={styles.secondaryActionIcon}><Icon name="menu" /></span>
-              <strong>Menu</strong>
-            </a>
-          ) : null}
-
-          {detail.entityType === "place" && detail.officialEmail ? (
-            <a
-              className={`${styles.secondaryAction} ${styles.secondaryEmail}`}
-              href={`mailto:${detail.officialEmail}`}
-              aria-label={`Email ${detail.name}`}
-            >
-              <span className={styles.secondaryActionIcon}><Icon name="mail" /></span>
-              <strong>Email</strong>
-            </a>
+        <div className={styles.about}>
+          <p>{detail.shortDescription}</p>
+          {detail.fullDescription ? (
+            <details>
+              <summary>Read more</summary>
+              <p>{detail.fullDescription}</p>
+            </details>
           ) : null}
         </div>
 
-        <ListingDetailActionDock
-          listing={listingSnapshot}
-          directionsUrl={null}
-        />
-
-        <p className={styles.compassNote}>
-          Directions open in Google Maps.
-        </p>
-      </section>
-
-      {detail.fullDescription ? (
-        <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>ABOUT</span>
-            <h2>Why it is worth knowing</h2>
-          </div>
-          <details className={styles.storyDisclosure}>
-            <summary>
-              <span>Read the full story</span>
-              <b aria-hidden="true">＋</b>
-            </summary>
-            <p className={styles.description}>
-              {detail.fullDescription}
-            </p>
-          </details>
-        </section>
-      ) : null}
-
-      {detail.warningMessage ? (
-        <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>BEFORE YOU GO</span>
-            <h2>Important visitor note</h2>
-          </div>
-          <div className={styles.warning}>
-            <span aria-hidden="true">!</span>
+        {detail.warningMessage ? (
+          <div
+            className={styles.warning}
+            role="note"
+          >
+            <strong>Before you go</strong>
             <p>{detail.warningMessage}</p>
           </div>
-        </section>
-      ) : null}
+        ) : null}
 
-      {detail.entityType === "place" ? (
-        <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>HOURS</span>
-            <h2>When to go</h2>
-          </div>
-
-          <div className={styles.todayHours}>
-            <span>Today</span>
-            <strong>{getDayHours(detail, today)}</strong>
-          </div>
-
-          <details className={styles.disclosure}>
-            <summary>
-              <span>View the full weekly schedule</span>
-              <b aria-hidden="true">⌄</b>
-            </summary>
-            <div className={styles.hours}>
-              {DAY_ORDER.map((day) => (
-                <div
-                  className={`${styles.hourRow} ${
-                    day === today
-                      ? styles.today
-                      : ""
-                  }`}
-                  key={day}
-                >
-                  <strong>{readable(day)}</strong>
-                  <span>{getDayHours(detail, day)}</span>
-                </div>
-              ))}
-            </div>
-          </details>
-        </section>
-      ) : (
-        <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>EVENT DETAILS</span>
-            <h2>Timing and entry</h2>
-          </div>
-          <div className={styles.detailList}>
-            <article className={styles.detailItem}>
-              <strong>Event schedule</strong>
-              <p>{eventSchedule(detail)}</p>
-            </article>
-            {detail.doorsAt ? (
-              <article className={styles.detailItem}>
-                <strong>Doors</strong>
-                <p>
-                  {formatDate(
-                    detail.doorsAt,
-                    {
-                      weekday: "long",
-                      hour: "numeric",
-                      minute: "2-digit"
-                    },
-                    detail.timezone
-                  )}
-                </p>
-              </article>
-            ) : null}
-            <article className={styles.detailItem}>
-              <strong>Entry</strong>
-              <p>
-                {eventPrice(detail)} · {readable(detail.ticketStatus)} · {detail.ageLabel}
-              </p>
-            </article>
-          </div>
-        </section>
-      )}
-
-      <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>PLAN THE VISIT</span>
-            <h2>Getting there and access</h2>
-          </div>
-
-          {address ? (
-            <a
-              className={styles.addressCard}
-              href={listingDirectionsUrl ?? undefined}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span aria-hidden="true">⌖</span>
-              <div>
-                <strong>{address}</strong>
-                <small>Open directions</small>
+        <section
+          className={styles.card}
+          aria-label="Details"
+        >
+          {isPlace ? (
+            <details className={styles.hoursRow}>
+              <summary className={styles.row}>
+                <span className={styles.rowIcon}><Icon name="clock" /></span>
+                <span className={styles.rowText}>
+                  <strong className={isOpen ? styles.open : undefined}>
+                    {currentStatus}
+                  </strong>
+                  <small>
+                    {getDayHours(detail, today) === "Hours not confirmed"
+                      ? "Hours not confirmed yet"
+                      : `Today ${getDayHours(detail, today)}`}
+                  </small>
+                </span>
+                <b className={styles.chevron} aria-hidden="true">›</b>
+              </summary>
+              <div className={styles.hours}>
+                {DAY_ORDER.map((day) => (
+                  <div
+                    className={`${styles.hourRow} ${
+                      day === today ? styles.today : ""
+                    }`}
+                    key={day}
+                  >
+                    <span>{day === today ? "Today" : readable(day)}</span>
+                    <span>{getDayHours(detail, day)}</span>
+                  </div>
+                ))}
               </div>
-              <b aria-hidden="true">↗</b>
+            </details>
+          ) : (
+            <div className={styles.row}>
+              <span className={styles.rowIcon}><Icon name="clock" /></span>
+              <span className={styles.rowText}>
+                <strong>{eventSchedule(detail)}</strong>
+                {detail.doorsAt ? (
+                  <small>
+                    Doors{" "}
+                    {formatDate(
+                      detail.doorsAt,
+                      { month: undefined, day: undefined, year: undefined, hour: "numeric", minute: "2-digit" },
+                      detail.timezone
+                    )}
+                  </small>
+                ) : null}
+              </span>
+            </div>
+          )}
+
+          {address && listingDirectionsUrl ? (
+            <ListingDirectionsLink
+              className={styles.row}
+              listing={listingSnapshot}
+              href={listingDirectionsUrl}
+            >
+              <span className={styles.rowIcon}><Icon name="pin" /></span>
+              <span className={styles.rowText}>
+                <strong>
+                  {!isPlace && detail.venueName
+                    ? detail.venueName
+                    : detail.addressLine1 || address}
+                </strong>
+                <small>
+                  {!isPlace && detail.venueName
+                    ? address
+                    : [detail.addressLine2, detail.neighbourhood || detail.city]
+                        .filter(Boolean)
+                        .join(" · ")}
+                </small>
+              </span>
+              <b className={styles.chevron} aria-hidden="true">›</b>
+            </ListingDirectionsLink>
+          ) : null}
+
+          <div className={styles.row}>
+            <span className={styles.rowIcon}><Icon name="price" /></span>
+            <span className={styles.rowText}>
+              <strong>{currentPrice}</strong>
+              <small>
+                {isPlace
+                  ? cuisineOrVenue || "Price"
+                  : detail.ageLabel || "Price"}
+              </small>
+            </span>
+          </div>
+
+          {isPlace && detail.officialPhone ? (
+            <a
+              className={styles.row}
+              href={`tel:${detail.officialPhone}`}
+            >
+              <span className={styles.rowIcon}><Icon name="phone" /></span>
+              <span className={styles.rowText}>
+                <strong>{detail.officialPhone}</strong>
+                <small>Call</small>
+              </span>
+              <b className={styles.chevron} aria-hidden="true">›</b>
             </a>
           ) : null}
 
-          <div className={styles.visitDisclosures}>
-            <details className={styles.disclosureCard}>
-              <summary>
-                <span aria-hidden="true">♿</span>
-                <strong>Accessibility</strong>
-                <b aria-hidden="true">＋</b>
-              </summary>
-              <p>
-                {detail.accessibilityNotes ||
-                  "Accessibility details have not been confirmed yet."}
-              </p>
-            </details>
-
-            <details className={styles.disclosureCard}>
-              <summary>
-                <span aria-hidden="true">↔</span>
-                <strong>Transit</strong>
-                <b aria-hidden="true">＋</b>
-              </summary>
-              <p>
-                {detail.transitNotes ||
-                  "Transit notes have not been confirmed yet."}
-              </p>
-            </details>
-
-            <details className={styles.disclosureCard}>
-              <summary>
-                <span aria-hidden="true">P</span>
-                <strong>Parking</strong>
-                <b aria-hidden="true">＋</b>
-              </summary>
-              <p>
-                {detail.parkingNotes ||
-                  "Parking information has not been confirmed yet."}
-              </p>
-            </details>
-          </div>
+          {rowActions.map((action) => (
+            <a
+              className={styles.row}
+              href={action.href}
+              target={action.external ? "_blank" : undefined}
+              rel={action.external ? "noreferrer" : undefined}
+              aria-label={action.ariaLabel}
+              key={action.key}
+            >
+              <span className={styles.rowIcon}><Icon name={action.icon} /></span>
+              <span className={styles.rowText}>
+                <strong>{action.label}</strong>
+                <small>{action.detail}</small>
+              </span>
+              <b className={styles.chevron} aria-hidden="true">›</b>
+            </a>
+          ))}
         </section>
 
-      {categories.length > 0 ? (
-        <section className={`${styles.section} ${styles.revealSection}`}>
-          <div className={styles.sectionHeading}>
-            <span>GOOD TO KNOW</span>
-            <h2>Categories and atmosphere</h2>
-          </div>
-          <div className={styles.chips}>
-            {categories.map((category) => (
-              <span key={category}>
-                {readable(category)}
-              </span>
+        <section className={styles.section}>
+          <h2>Getting there</h2>
+          <div className={styles.card}>
+            {gettingThere.map((item) => (
+              <div
+                className={`${styles.row} ${styles.noteRow}`}
+                key={item.key}
+              >
+                <span
+                  className={`${styles.rowIcon} ${styles[`${item.key}Icon`]}`}
+                >
+                  <Icon name={item.icon} />
+                </span>
+                <span className={styles.rowText}>
+                  <strong>{item.title}</strong>
+                  <small className={item.note ? undefined : styles.unconfirmed}>
+                    {item.note || "Not confirmed yet"}
+                  </small>
+                </span>
+              </div>
             ))}
           </div>
         </section>
-      ) : null}
 
-      <section className={styles.communityActions}>
-        {detail.entityType === "place" ? (
-          <ClaimListingForm
-            placeId={detail.id}
-            listingName={detail.name}
-          />
+        {categories.length > 0 ? (
+          <section className={styles.section}>
+            <h2>Good to know</h2>
+            <ul className={styles.chips}>
+              {categories.map((category) => (
+                <li key={category}>{readable(category)}</li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
-        <ReportIssueForm
-          entityId={detail.id}
-          entityType={detail.entityType}
-          listingName={detail.name}
-        />
-      </section>
-</main>
+        <ListingPlanLink
+          className={styles.planCard}
+          listing={listingSnapshot}
+        >
+          <span>
+            <strong>Plan a night around it</strong>
+            <small>Venture adds food, a show or drinks that fit.</small>
+          </span>
+          <b aria-hidden="true">→</b>
+        </ListingPlanLink>
+
+        <div className={styles.visit}>
+          <VisitButton listing={listingSnapshot} />
+        </div>
+
+        <section className={styles.communityActions}>
+          {isPlace ? (
+            <ClaimListingForm
+              placeId={detail.id}
+              listingName={detail.name}
+            />
+          ) : null}
+          <ReportIssueForm
+            entityId={detail.id}
+            entityType={detail.entityType}
+            listingName={detail.name}
+          />
+        </section>
+      </div>
+    </main>
   );
 }

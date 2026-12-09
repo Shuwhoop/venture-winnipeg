@@ -2,6 +2,31 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 11, part 2 (listing page redesign)
+
+- Branch `claude/peaceful-tesla-qmazar` (not committed yet). Design B
+  ("info sheet") from the canvas, with Prince's change: accessibility,
+  transit and parking shown as their own rows.
+- New layout (`app/listings/[slug]/page.tsx` + new `listing.module.css`;
+  old 900-line `page.module.css` deleted): plain rounded photo; name,
+  "Category · Area · $$", share + save; up to 4 square action tiles
+  (Directions, Reserve / Tickets, Call, Menu, Website, Email in that order;
+  any extra become rows in the details list); short description + "Read more";
+  "Before you go" note; detail rows (open status with today's hours that
+  expand to the week, address → directions, price + cuisine/age, phone);
+  "Getting there" (each note or "Not confirmed yet"); "Good to know"
+  chips; "Plan a night around it"; "I went here"; claim/report forms.
+- Removed the old repeated facts (neighbourhood shown 3 times, broken "Open
+  now" tile) and the bottom action dock (`listing-detail-action-dock.*`
+  deleted; its tracking now in `components/listing-detail-links.tsx`).
+- Event times: "Friday, Dec 11, 8:30 p.m. – 11:00 p.m." (no year; end shows
+  only the time on the same day).
+- `ListingPhotoFrame` has `variant="hero"` (no border/offset shadow).
+- Not built yet: small map, "More in St. James" (need new queries).
+- Check: lint 31 warnings, 105 tests, build OK. Screenshots of a sample place
+  and event (light + dark) with temporary data, since the database isn't
+  reachable from cloud sessions. **Check real listings on the preview.**
+
 ## 2026-12-09 — Claude session 11 (home page: weather + ready made plans)
 
 - Branch `claude/peaceful-tesla-qmazar` (not committed yet). Designed with

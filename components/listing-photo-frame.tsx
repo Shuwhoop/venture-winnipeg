@@ -9,6 +9,8 @@ type ListingPhotoFrameProps = {
   entityType: "place" | "event";
   category: string;
   photo: PublicListingPhoto | null;
+  /** "hero": the plain photo at the top of the listing page. */
+  variant?: "card" | "hero";
 };
 
 type IllustrationKind =
@@ -159,7 +161,8 @@ export function ListingPhotoFrame({
   name,
   entityType,
   category,
-  photo
+  photo,
+  variant = "card"
 }: ListingPhotoFrameProps) {
   const kind = illustrationKind(
     entityType,
@@ -168,7 +171,7 @@ export function ListingPhotoFrame({
 
   return (
     <figure
-      className={`${styles.frame} ${styles[kind]}`}
+      className={`${styles.frame} ${styles[kind]} ${variant === "hero" ? styles.hero : ""}`}
     >
       {photo ? (
         <img
