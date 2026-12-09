@@ -6,6 +6,7 @@ import {
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic =
   "force-dynamic";
@@ -44,20 +45,6 @@ function stringValue(
     : "";
 }
 
-function isSameOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  return origin ===
-    new URL(request.url).origin;
-}
-
 function validHttpUrl(
   value: string
 ): boolean {
@@ -87,7 +74,7 @@ export async function POST(
     return limited;
   }
 
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:

@@ -6,6 +6,7 @@ import {
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 const allowedReasons = new Set([
   "cancelled",
@@ -33,20 +34,6 @@ type ReportRequestBody = {
   sourceUrl?: string;
   website?: string;
 };
-
-function isSameOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  return origin ===
-    new URL(request.url).origin;
-}
 
 function validOptionalUrl(
   value: string
@@ -81,7 +68,7 @@ export async function POST(
     return limited;
   }
 
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:

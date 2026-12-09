@@ -14,6 +14,7 @@ import {
   publishListingPhoto,
   setPrimaryListingPhoto
 } from "@/lib/media/listing-photo-server";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic =
   "force-dynamic";
@@ -37,17 +38,6 @@ const RIGHTS_BASES =
 type EntityType =
   | "place"
   | "event";
-
-function sameOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  return !origin ||
-    origin ===
-      new URL(request.url).origin;
-}
 
 function numberField(
   formData: FormData,
@@ -208,7 +198,7 @@ export async function POST(
     );
   }
 
-  if (!sameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:
@@ -394,7 +384,7 @@ export async function PATCH(
     );
   }
 
-  if (!sameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:
@@ -493,7 +483,7 @@ export async function DELETE(
     );
   }
 
-  if (!sameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:

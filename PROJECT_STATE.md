@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 7 (one same-site check)
+
+- The "did this request come from our own site?" check was copied into 10
+  API routes, plus two more versions in `lib/beta/server.ts` and
+  `lib/server-rate-limit.ts`. All now use `isSameOriginRequest` in
+  `lib/api/same-origin.ts` (tests: `tests/same-origin.test.mjs`).
+- It accepts the address the request was sent to or `NEXT_PUBLIC_APP_URL`.
+  Before, profile and outing routes used only the app URL when it was set,
+  which would block them on Vercel preview links. Other sites are still blocked.
+- Error messages per route are unchanged.
+- Still to do from that review: the newsletter and support forms keep their
+  own old in-memory rate limiters (`limitPublicWrite` now covers them).
+- Check: lint 31 warnings, 95 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 6 (outing builder clean-up)
 
 - **One copy of the planning helpers.** Add-a-stop and replace-a-stop each

@@ -8,6 +8,7 @@ import {
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic =
   "force-dynamic";
@@ -21,16 +22,6 @@ const ALLOWED_STATUS = new Set([
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function sameOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  return !origin ||
-    origin === new URL(request.url).origin;
-}
 
 export async function PATCH(
   request: Request,
@@ -55,7 +46,7 @@ export async function PATCH(
     );
   }
 
-  if (!sameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:

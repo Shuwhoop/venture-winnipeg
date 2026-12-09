@@ -10,17 +10,17 @@ import {
   cleanPagePath,
   cleanRating,
   cleanSessionId,
-  getClientAddress,
-  isAllowedBetaOrigin
+  getClientAddress
 } from "@/lib/beta/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(
   request: Request
 ) {
-  if (!isAllowedBetaOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { error: "This feedback request was rejected." },
       { status: 403 }

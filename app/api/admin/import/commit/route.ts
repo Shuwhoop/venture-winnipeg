@@ -3,13 +3,9 @@ import { NextResponse } from "next/server";
 import { commitInventoryImport } from "@/lib/admin/inventory-import";
 import type { InventoryImportEntityType } from "@/lib/admin/inventory-import-types";
 import { getVentureAdmin } from "@/lib/auth/admin";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic = "force-dynamic";
-
-function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
-}
 
 function parseEntityType(value: unknown): InventoryImportEntityType | null {
   return value === "place" || value === "event" ? value : null;
@@ -25,7 +21,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { error: "The import request did not come from Venture." },
       { status: 403 }

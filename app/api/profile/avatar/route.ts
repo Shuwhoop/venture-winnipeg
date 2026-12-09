@@ -9,9 +9,9 @@ import {
 import {
   consumeRateLimit,
   getRequestAddress,
-  isSameOriginRequest,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const runtime = "nodejs";
 
