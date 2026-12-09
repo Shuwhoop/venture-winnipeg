@@ -123,10 +123,8 @@ export function ListingShareButton({
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <path d="m8.6 10.6 6.8-4.1M8.6 13.4l6.8 4.1" />
+          <path d="M12 3.5v11M8 7.5l4-4 4 4" />
+          <path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5" />
         </svg>
       </button>
 

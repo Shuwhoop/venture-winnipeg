@@ -10,7 +10,6 @@ import {
 } from "@/components/analytics/listing-detail-analytics";
 import {
   ListingAbout,
-  ListingBackButton,
   ListingDirectionsLink,
   ListingPlanLink
 } from "@/components/listing-detail-links";
@@ -781,9 +780,17 @@ export default async function ListingPage({
   /* Four square tiles fit a phone; anything left (like email) becomes a row. */
   const tileActions = actions.slice(0, 4);
   const rowActions = actions.slice(4);
-  const nearby = detail.neighbourhood
-    ? await getNearbyPlaceListings(detail.neighbourhood, detail.id)
-    : [];
+  const nearbyResult = await getNearbyPlaceListings({
+    neighbourhood: detail.neighbourhood,
+    latitude: detail.latitude,
+    longitude: detail.longitude,
+    excludeId: detail.id
+  });
+  const nearby = nearbyResult.places;
+  const nearbyTitle =
+    nearbyResult.source === "area" && detail.neighbourhood
+      ? `More in ${detail.neighbourhood}`
+      : "More nearby";
 
   return (
     <main className={styles.page}>
@@ -799,7 +806,6 @@ export default async function ListingPage({
           photo={detail.photo}
           variant="hero"
         />
-        <ListingBackButton className={styles.back} />
       </div>
 
       <div className={styles.sheet}>
@@ -1012,7 +1018,7 @@ export default async function ListingPage({
 
         {nearby.length > 0 ? (
           <section className={styles.section}>
-            <h2>More in {detail.neighbourhood}</h2>
+            <h2>{nearbyTitle}</h2>
             <ul className={styles.nearby}>
               {nearby.map((place) => (
                 <li key={place.id}>

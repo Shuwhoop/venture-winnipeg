@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 import { trackBetaEvent } from "@/lib/beta/client";
@@ -69,37 +68,6 @@ export function ListingPlanLink({
     >
       {children}
     </Link>
-  );
-}
-
-/** Back to wherever the visitor came from inside Venture, else Explore. */
-export function ListingBackButton({
-  className
-}: {
-  className?: string;
-}) {
-  const router = useRouter();
-
-  return (
-    <button
-      type="button"
-      className={className}
-      aria-label="Back"
-      onClick={() => {
-        const cameFromVenture =
-          document.referrer.startsWith(window.location.origin);
-
-        if (cameFromVenture && window.history.length > 1) {
-          router.back();
-        } else {
-          router.push("/explore");
-        }
-      }}
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </button>
   );
 }
 
