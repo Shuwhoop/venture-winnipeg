@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 14 (new top header)
+
+- Header redone like the big social apps: profile picture on the left,
+  "Venture" centred (logo mark dropped), search icon on the right
+  (`components/app-header.tsx`, styles in `app/styles/venture-header.css`).
+  The search icon is hidden on Explore, which has its own search bar; from
+  other pages it opens Explore with the cursor in the search box.
+- Scrolling down slides the header away; scrolling up brings it back
+  (`lib/header-scroll.ts`, +4 tests). Slow scrolls add up. It stays put while
+  the profile menu is open. Phones set to "reduce motion" get a fade, no slide.
+- Dark mode moved out of the header into the profile menu: tap the picture
+  for "Your profile" (or "Sign in") and Appearance: Light / Dark / Match my
+  device (`components/theme-toggle.tsx` now holds `AppearanceChoice`).
+- Checks: `npm run check` lint 30 warnings / 0 errors, typecheck, 119/119
+  tests, build. Browser check at 390 px, light and dark, menu open,
+  hide/show, reduced motion. Not committed yet.
+
 ## 2026-12-09 — Claude session 13 (Prince's polish list)
 
 - Outing builder ✕ now returns to the page you opened it from (with its
