@@ -1,3 +1,4 @@
+import { limitPublicWrite } from "@/lib/api/production-protection";
 import { NextRequest, NextResponse } from "next/server";
 
 type SupportBody = { name?: unknown; email?: unknown; category?: unknown; message?: unknown; website?: unknown };
@@ -13,6 +14,17 @@ function requestKey(request: NextRequest) { return request.headers.get("x-forwar
 function allowMessage(key: string) { const now=Date.now(); const current=rateState.get(key); if(!current||current.resetAt<=now){rateState.set(key,{count:1,resetAt:now+WINDOW_MS}); return true;} if(current.count>=MAX_MESSAGES)return false; current.count+=1; rateState.set(key,current); return true; }
 
 export async function POST(request: NextRequest) {
+  const limited = await limitPublicWrite(request, {
+    scope: "support",
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    message: "You have sent several messages in a short time. Try again later."
+  });
+
+  if (limited) {
+    return limited;
+  }
+
   const origin=request.headers.get("origin");
   if(origin && origin !== new URL(request.url).origin) return NextResponse.json({ok:false,message:"This request could not be verified."},{status:403});
   let body: SupportBody;

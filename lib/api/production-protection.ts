@@ -3,7 +3,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   isSameOriginRequest,
   rateLimitHeaders
@@ -32,10 +32,10 @@ function bodyLengthFromHeader(request: Request): number | null {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-export function protectMutationRequest(
+export async function protectMutationRequest(
   request: Request,
   policy: MutationPolicy
-): NextResponse | null {
+): Promise<NextResponse | null> {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { error: "This request came from an untrusted origin." },
@@ -58,7 +58,7 @@ export function protectMutationRequest(
     );
   }
 
-  const result = consumeRateLimit({
+  const result = await consumeSharedRateLimit({
     key: `${policy.scope}:${getRequestAddress(request)}`,
     limit: policy.limit,
     windowMs: policy.windowMs
@@ -221,6 +221,34 @@ export function unexpectedApiError(
       headers: {
         "Cache-Control": "private, no-store",
         "X-Request-Id": requestId
+      }
+    }
+  );
+}
+
+// Rate limit only, for public forms that already check their own origin and
+// size. The reply carries `error` and `message` so every form can show it.
+export async function limitPublicWrite(
+  request: Request,
+  policy: { scope: string; limit: number; windowMs: number; message: string }
+): Promise<NextResponse | null> {
+  const result = await consumeSharedRateLimit({
+    key: `${policy.scope}:${getRequestAddress(request)}`,
+    limit: policy.limit,
+    windowMs: policy.windowMs
+  });
+
+  if (result.allowed) {
+    return null;
+  }
+
+  return NextResponse.json(
+    { ok: false, error: policy.message, message: policy.message },
+    {
+      status: 429,
+      headers: {
+        ...rateLimitHeaders(result),
+        "Cache-Control": "private, no-store"
       }
     }
   );
