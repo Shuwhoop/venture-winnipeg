@@ -123,7 +123,6 @@ textarea:focus-visible {
 
 .section-heading span,
 .page-heading span,
-.profile-card > span,
 .eyebrow,
 .kicker {
   color: var(--venture-red);
@@ -192,16 +191,6 @@ textarea {
       var(--venture-navy) 52%,
       var(--venture-red)
     );
-}
-
-.profile-card {
-  border-color: var(--venture-line);
-  background: var(--v-base);
-}
-
-.profile-card > div {
-  background: var(--venture-navy);
-  color: var(--v-on-inverse);
 }
 
 .bottom-nav {

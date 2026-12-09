@@ -104,7 +104,6 @@ textarea:focus-visible {
 
 .section-heading span,
 .page-heading span,
-.profile-card > span,
 .eyebrow,
 .kicker {
   color: var(--venture-red);
@@ -188,16 +187,6 @@ textarea {
 .empty-icon {
   background: var(--venture-ice);
   color: var(--venture-navy);
-}
-
-.profile-card {
-  border-color: var(--venture-line);
-  background: var(--v-base);
-}
-
-.profile-card > div {
-  background: var(--venture-navy);
-  color: var(--v-on-inverse);
 }
 
 .detail-hero::after {
