@@ -4,7 +4,6 @@ import type {
   Viewport
 } from "next";
 
-import Link from "next/link";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
@@ -15,6 +14,7 @@ import "./styles/venture-dakota-polish.css";
 import "./styles/venture-v1-tighten.css";
 import "./styles/venture-ux.css";
 import "./styles/venture-palette.css";
+import "./styles/venture-header.css";
 
 import {
   AdminRouteChrome,
@@ -27,9 +27,7 @@ import {
 import {
   RouteAccessibilityRuntime
 } from "@/components/accessibility/route-accessibility";
-import {
-  ProfileHeaderAvatar
-} from "@/components/profile/profile-header-avatar";
+import { AppHeader } from "@/components/app-header";
 
 import {
   RouteScrollReset
@@ -37,10 +35,7 @@ import {
 import { ReturnPathTracker } from "@/components/return-path-tracker";
 
 import { VentureSupportAccess } from "@/components/venture-support-access";
-import {
-  THEME_INIT_SCRIPT,
-  ThemeToggle
-} from "@/components/theme-toggle";
+import { THEME_INIT_SCRIPT } from "@/components/theme-toggle";
 export const metadata: Metadata = {
   title: "Venture",
 
@@ -117,32 +112,7 @@ export default function RootLayout({
         </Suspense>
 
         <div className="app-shell">
-          <header className="app-header">
-            <Link
-              className="brand"
-              href="/"
-              aria-label="Venture by Boogie Bangers home"
-            >
-              <span className="brand-mark">
-                <span>V</span>
-                <i aria-hidden="true" />
-              </span>
-
-              <span className="brand-copy">
-                <strong>
-                  Venture
-                </strong>
-
-                <small>
-                  Discover Your City.
-                </small>
-              </span>
-            </Link>
-
-            <ThemeToggle />
-
-            <ProfileHeaderAvatar />
-          </header>
+          <AppHeader />
 
           <AdminRouteChrome />
 

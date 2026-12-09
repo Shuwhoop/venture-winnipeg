@@ -116,6 +116,11 @@ export function ExploreSearchForm({
     setRecentSearches(
       loadRecentSearches()
     );
+
+    // Arrived from the header's search button: put the cursor in the box.
+    if (window.location.hash === "#explore-search") {
+      document.getElementById("explore-search")?.focus();
+    }
   }, []);
 
   const searchOptions = useMemo(

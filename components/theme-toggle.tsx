@@ -1,69 +1,95 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 export const THEME_STORAGE_KEY = "venture-theme";
 
 type Theme = "light" | "dark";
+export type ThemeChoice = Theme | "system";
 
 // Runs in <head> before first paint so the page never flashes the wrong theme.
 // Saved choice wins; otherwise follow the device setting.
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})();`;
 
-function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+function deviceTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null);
+function readChoice(): ThemeChoice {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Storage blocked: fall through to the device setting.
+  }
+  return "system";
+}
+
+function applyChoice(choice: ThemeChoice) {
+  document.documentElement.dataset.theme = choice === "system" ? deviceTheme() : choice;
+}
+
+const OPTIONS: { value: ThemeChoice; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "Match my device" }
+];
+
+const CHOICE_EVENT = "venture:theme-choice";
+
+function subscribeChoice(onChange: () => void) {
+  window.addEventListener(CHOICE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CHOICE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+// Light / Dark / Match my device, shown inside the profile menu.
+export function AppearanceChoice() {
+  const choice = useSyncExternalStore<ThemeChoice>(
+    subscribeChoice,
+    readChoice,
+    () => "system"
+  );
 
   useEffect(() => {
-    setTheme(readTheme());
-
-    // Follow device changes until the person picks a theme themselves.
+    // While on "Match my device", follow the device when it changes.
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (event: MediaQueryListEvent) => {
-      if (window.localStorage.getItem(THEME_STORAGE_KEY)) return;
-      const next: Theme = event.matches ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      setTheme(next);
+    const onChange = () => {
+      if (readChoice() === "system") applyChoice("system");
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
 
-  function toggle() {
-    const next: Theme = readTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+  function choose(next: ThemeChoice) {
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      if (next === "system") window.localStorage.removeItem(THEME_STORAGE_KEY);
+      else window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Private mode: the choice lasts for this page only.
     }
-    setTheme(next);
+    applyChoice(next);
+    window.dispatchEvent(new Event(CHOICE_EVENT));
   }
 
-  const dark = theme === "dark";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
-
   return (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={toggle}
-      aria-label={label}
-      title={label}
-    >
-      {dark ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
-        </svg>
-      )}
-    </button>
+    <fieldset className="appearance-choice">
+      <legend>Appearance</legend>
+      {OPTIONS.map((option) => (
+        <label key={option.value}>
+          <input
+            type="radio"
+            name="venture-appearance"
+            value={option.value}
+            checked={choice === option.value}
+            onChange={() => choose(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

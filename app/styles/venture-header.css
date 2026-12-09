@@ -1,0 +1,175 @@
+/* Top header: profile menu left, Venture centred, search right.
+   Slides away on scroll down, returns on scroll up (see components/app-header.tsx).
+   Loaded last so it settles the older header rules. */
+
+.app-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-content: initial;
+  transition: transform 220ms ease, opacity 220ms ease;
+  will-change: transform;
+}
+
+.app-header[data-hidden="true"] {
+  transform: translateY(-100%);
+}
+
+/* Keep it in view while the menu is open or something in it has keyboard focus. */
+.app-header[data-hidden="true"]:focus-within,
+.app-header[data-hidden="true"]:has([aria-expanded="true"]) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sliding: a quick fade instead. */
+  .app-header {
+    transition: opacity 150ms linear;
+  }
+
+  .app-header[data-hidden="true"] {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app-header[data-hidden="true"]:focus-within,
+  .app-header[data-hidden="true"]:has([aria-expanded="true"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.app-header-side {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.app-header-side-end {
+  justify-content: flex-end;
+}
+
+.app-header .brand {
+  justify-self: center;
+  gap: 0;
+}
+
+.app-header .brand-copy strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+
+.app-header-search {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--v-ink);
+}
+
+.app-header-search:hover {
+  background: var(--v-surface);
+}
+
+.app-header-search:focus-visible,
+.app-header .profile-header-avatar:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: 2px;
+}
+
+.app-header-search svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+/* Profile menu */
+.profile-menu {
+  position: relative;
+}
+
+.app-header .profile-header-avatar {
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.app-header .profile-header-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 10px;
+  width: min(240px, calc(100vw - 28px));
+  padding: 10px;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.profile-menu-panel[hidden] {
+  display: none;
+}
+
+.profile-menu-link {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.profile-menu-link:hover,
+.profile-menu-link:focus-visible {
+  background: var(--v-surface);
+}
+
+.appearance-choice {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  /* A shadow, not a border, so the legend doesn't cut a gap in the line. */
+  box-shadow: inset 0 1px 0 var(--v-line);
+}
+
+.appearance-choice legend {
+  padding: 8px 12px 4px;
+  color: var(--v-muted, var(--v-ink));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.appearance-choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.appearance-choice label:hover {
+  background: var(--v-surface);
+}
+
+.appearance-choice input {
+  accent-color: var(--v-primary);
+  margin: 0;
+}
