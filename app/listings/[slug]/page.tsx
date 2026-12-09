@@ -6,12 +6,11 @@ import {
 } from "next/navigation";
 
 import {
-  ClaimListingForm
-} from "@/components/claim-listing-form";
-import {
   ListingDetailAnalytics
 } from "@/components/analytics/listing-detail-analytics";
 import {
+  ListingAbout,
+  ListingBackButton,
   ListingDirectionsLink,
   ListingPlanLink
 } from "@/components/listing-detail-links";
@@ -28,14 +27,14 @@ import {
   ReportIssueForm
 } from "@/components/report-issue-form";
 import {
-  VisitButton
-} from "@/components/visit-button";
-import {
   getPublishedListingDetailBySlug,
   type PublicEventDetail,
   type PublicListingDetail,
   type PublicPlaceDetail
 } from "@/lib/data/listing-detail";
+import {
+  getNearbyPlaceListings
+} from "@/lib/data/places";
 
 import styles from "./listing.module.css";
 
@@ -138,22 +137,21 @@ function Icon({
     ),
     access: (
       <>
-        <circle cx="12" cy="4.5" r="1.8" />
-        <path d="M12 7.5v5.5h4.5l2 5" />
-        <path d="M12 10H8.5" />
-        <path d="M9.2 12.6a5 5 0 1 0 6.3 6.6" />
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="7.6" r="1.2" />
+        <path d="M7.5 10.2 12 11l4.5-.8M12 11v3.2M12 14.2 9.8 18M12 14.2l2.2 3.8" />
       </>
     ),
     transit: (
       <>
-        <rect x="5" y="3.5" width="14" height="13" rx="2.5" />
-        <path d="M5 10.5h14M8.5 13.8h.01M15.5 13.8h.01M8 20l1.5-3.5M16 20l-1.5-3.5" />
+        <rect x="6" y="3.5" width="12" height="13.5" rx="3" />
+        <path d="M6 11h12M9 14.2h.01M15 14.2h.01M8.5 20.5 10 17M15.5 20.5 14 17" />
       </>
     ),
     parking: (
       <>
-        <rect x="4" y="4" width="16" height="16" rx="3" />
-        <path d="M10 16.5v-9h3a2.8 2.8 0 0 1 0 5.6h-3" />
+        <rect x="4.5" y="4.5" width="15" height="15" rx="3.5" />
+        <path d="M10 16V8h2.8a2.4 2.4 0 0 1 0 4.8H10" />
       </>
     )
   };
@@ -440,6 +438,13 @@ function placePrice(
     : "Price not listed";
 }
 
+const PRICE_WORDS: Record<number, string> = {
+  1: "Inexpensive",
+  2: "Moderately priced",
+  3: "Pricey",
+  4: "Splurge"
+};
+
 function eventPrice(
   detail: PublicEventDetail
 ): string {
@@ -590,10 +595,10 @@ export default async function ListingPage({
         detail.primaryCategory
       : detail.venueName ||
         detail.organizerName;
-  const reservationOrTicketUrl =
-    detail.entityType === "place"
-      ? detail.reservationUrl
-      : detail.ticketUrl;
+  const ticketUrl =
+    detail.entityType === "event"
+      ? detail.ticketUrl
+      : null;
   const listingDirectionsUrl = address
     ? directionsUrl(detail)
     : null;
@@ -697,7 +702,7 @@ export default async function ListingPage({
   const isPlace = detail.entityType === "place";
   const isOpen = isPlace && currentStatus === "Open now";
   const metaLine = [
-    detail.primaryCategory,
+    readable(detail.primaryCategory),
     detail.neighbourhood || detail.city,
     isPlace && detail.priceLevel ? placePrice(detail) : null
   ]
@@ -737,15 +742,12 @@ export default async function ListingPage({
     listingDirectionsUrl
       ? { key: "directions", href: listingDirectionsUrl, label: "Directions", icon: "directions", detail: "", external: true }
       : null,
-    reservationOrTicketUrl
-      ? {
-          key: "book",
-          href: reservationOrTicketUrl,
-          label: isPlace ? "Reserve" : "Tickets",
-          icon: isPlace ? "reserve" : "ticket",
-          detail: isPlace ? "Book a table" : "Buy tickets",
-          external: true
-        }
+    /* Places: no separate Reserve button; booking happens on the website. */
+    isPlace && officialUrl
+      ? { key: "website", href: officialUrl, label: "Website", icon: "globe", detail: hostName(officialUrl), external: true }
+      : null,
+    ticketUrl
+      ? { key: "book", href: ticketUrl, label: "Tickets", icon: "ticket", detail: "Buy tickets", external: true }
       : null,
     isPlace && detail.officialPhone
       ? {
@@ -761,7 +763,7 @@ export default async function ListingPage({
     isPlace && detail.menuUrl
       ? { key: "menu", href: detail.menuUrl, label: "Menu", icon: "menu", detail: "See the menu", external: true }
       : null,
-    officialUrl
+    !isPlace && officialUrl
       ? { key: "website", href: officialUrl, label: "Website", icon: "globe", detail: hostName(officialUrl), external: true }
       : null,
     isPlace && detail.officialEmail
@@ -776,9 +778,12 @@ export default async function ListingPage({
         }
       : null
   ].filter((action): action is Action => action !== null);
-  /* Four square tiles fit a phone; the rest become rows in the details list. */
+  /* Four square tiles fit a phone; anything left (like email) becomes a row. */
   const tileActions = actions.slice(0, 4);
-  const rowActions = actions.slice(4).filter((action) => action.key !== "call");
+  const rowActions = actions.slice(4);
+  const nearby = detail.neighbourhood
+    ? await getNearbyPlaceListings(detail.neighbourhood, detail.id)
+    : [];
 
   return (
     <main className={styles.page}>
@@ -786,13 +791,16 @@ export default async function ListingPage({
         listing={listingSnapshot}
       />
 
-      <ListingPhotoFrame
-        name={detail.name}
-        entityType={detail.entityType}
-        category={detail.primaryCategory}
-        photo={detail.photo}
-        variant="hero"
-      />
+      <div className={styles.hero}>
+        <ListingPhotoFrame
+          name={detail.name}
+          entityType={detail.entityType}
+          category={detail.primaryCategory}
+          photo={detail.photo}
+          variant="hero"
+        />
+        <ListingBackButton className={styles.back} />
+      </div>
 
       <div className={styles.sheet}>
         <header className={styles.header}>
@@ -840,25 +848,12 @@ export default async function ListingPage({
           )}
         </nav>
 
-        <div className={styles.about}>
-          <p>{detail.shortDescription}</p>
-          {detail.fullDescription ? (
-            <details>
-              <summary>Read more</summary>
-              <p>{detail.fullDescription}</p>
-            </details>
-          ) : null}
-        </div>
-
-        {detail.warningMessage ? (
-          <div
-            className={styles.warning}
-            role="note"
-          >
-            <strong>Before you go</strong>
-            <p>{detail.warningMessage}</p>
-          </div>
-        ) : null}
+        <ListingAbout
+          className={styles.about}
+          toggleClassName={styles.moreToggle}
+          short={detail.shortDescription}
+          full={detail.fullDescription}
+        />
 
         <section
           className={styles.card}
@@ -938,30 +933,29 @@ export default async function ListingPage({
             </ListingDirectionsLink>
           ) : null}
 
-          <div className={styles.row}>
-            <span className={styles.rowIcon}><Icon name="price" /></span>
-            <span className={styles.rowText}>
-              <strong>{currentPrice}</strong>
-              <small>
-                {isPlace
-                  ? cuisineOrVenue || "Price"
-                  : detail.ageLabel || "Price"}
-              </small>
-            </span>
-          </div>
-
-          {isPlace && detail.officialPhone ? (
-            <a
-              className={styles.row}
-              href={`tel:${detail.officialPhone}`}
-            >
-              <span className={styles.rowIcon}><Icon name="phone" /></span>
+          {isPlace && detail.priceLevel ? (
+            <div className={styles.row}>
+              <span className={styles.rowIcon}><Icon name="price" /></span>
               <span className={styles.rowText}>
-                <strong>{detail.officialPhone}</strong>
-                <small>Call</small>
+                <strong>
+                  <span className={styles.priceScale} aria-label={`Price level ${detail.priceLevel} of 4`}>
+                    <span aria-hidden="true">{"$".repeat(detail.priceLevel)}</span>
+                    <span aria-hidden="true" className={styles.priceDim}>{"$".repeat(4 - detail.priceLevel)}</span>
+                  </span>
+                  {" · "}
+                  {PRICE_WORDS[detail.priceLevel] ?? ""}
+                </strong>
+                {cuisineOrVenue ? <small>{readable(cuisineOrVenue)}</small> : null}
               </span>
-              <b className={styles.chevron} aria-hidden="true">›</b>
-            </a>
+            </div>
+          ) : !isPlace ? (
+            <div className={styles.row}>
+              <span className={styles.rowIcon}><Icon name="price" /></span>
+              <span className={styles.rowText}>
+                <strong>{currentPrice}</strong>
+                {detail.ageLabel ? <small>{detail.ageLabel}</small> : null}
+              </span>
+            </div>
           ) : null}
 
           {rowActions.map((action) => (
@@ -991,9 +985,7 @@ export default async function ListingPage({
                 className={`${styles.row} ${styles.noteRow}`}
                 key={item.key}
               >
-                <span
-                  className={`${styles.rowIcon} ${styles[`${item.key}Icon`]}`}
-                >
+                <span className={styles.rowIcon}>
                   <Icon name={item.icon} />
                 </span>
                 <span className={styles.rowText}>
@@ -1007,17 +999,6 @@ export default async function ListingPage({
           </div>
         </section>
 
-        {categories.length > 0 ? (
-          <section className={styles.section}>
-            <h2>Good to know</h2>
-            <ul className={styles.chips}>
-              {categories.map((category) => (
-                <li key={category}>{readable(category)}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
         <ListingPlanLink
           className={styles.planCard}
           listing={listingSnapshot}
@@ -1029,17 +1010,31 @@ export default async function ListingPage({
           <b aria-hidden="true">→</b>
         </ListingPlanLink>
 
-        <div className={styles.visit}>
-          <VisitButton listing={listingSnapshot} />
-        </div>
+        {nearby.length > 0 ? (
+          <section className={styles.section}>
+            <h2>More in {detail.neighbourhood}</h2>
+            <ul className={styles.nearby}>
+              {nearby.map((place) => (
+                <li key={place.id}>
+                  <a href={`/listings/${place.slug}`}>
+                    {place.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={place.imageUrl} alt="" loading="lazy" />
+                    ) : (
+                      <span className={styles.nearbyBlank} aria-hidden="true">
+                        {place.name.charAt(0)}
+                      </span>
+                    )}
+                    <strong>{place.name}</strong>
+                    <small>{place.subtitle}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className={styles.communityActions}>
-          {isPlace ? (
-            <ClaimListingForm
-              placeId={detail.id}
-              listingName={detail.name}
-            />
-          ) : null}
           <ReportIssueForm
             entityId={detail.id}
             entityType={detail.entityType}

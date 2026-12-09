@@ -118,12 +118,13 @@
 /* Listing page top photo: no frame or offset shadow. */
 .hero {
   border: 0;
-  border-radius: 20px;
+  border-radius: 0;
   box-shadow: none;
 }
 
 .hero .photo,
 .hero .placeholder {
-  aspect-ratio: 4 / 3;
-  max-height: 420px;
+  height: clamp(260px, 78vw, 420px);
+  min-height: 0;
+  aspect-ratio: auto;
 }

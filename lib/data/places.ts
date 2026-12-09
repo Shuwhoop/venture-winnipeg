@@ -477,3 +477,30 @@ export async function getPublishedPlaceListingBySlug(
 
   return convertPlaceToListing(data as unknown as PlaceRow);
 }
+
+/** Other published places in the same neighbourhood, photos first. */
+export async function getNearbyPlaceListings(
+  neighbourhood: string,
+  excludeId: string,
+  limit = 8,
+): Promise<Listing[]> {
+  const supabase = getPublicSupabaseClient();
+
+  const { data, error } = await supabase
+    .from("places")
+    .select(placeFields)
+    .eq("status", "published")
+    .eq("neighbourhood", neighbourhood)
+    .neq("id", excludeId)
+    .order("image_url", { ascending: true, nullsFirst: false })
+    .order("published_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    reportDataAccessError("Unable to load nearby Venture places", error);
+
+    return [];
+  }
+
+  return ((data ?? []) as unknown as PlaceRow[]).map(convertPlaceToListing);
+}
