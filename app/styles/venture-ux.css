@@ -13,20 +13,6 @@
 .bottom-nav { bottom:calc(10px + env(safe-area-inset-bottom)); }
 .save-button { min-width:44px; min-height:44px; }
 
-/* Profile keeps optional identity details separate from useful planning controls. */
-[class*="profile-system-module"][class$="__guestHero"] h1 { font-size:clamp(1.75rem,7vw,2.5rem); line-height:1.15; }
-[class*="profile-system-module"][class$="__guestHero"] { padding:24px 20px; }
-[class*="profile-system-module"][class$="__formCard"] { gap:20px; padding:24px 20px; }
-[class*="profile-system-module"][class$="__formCard"] h2 { margin:8px 0; font-size:1.3rem; line-height:1.3; }
-[class*="profile-system-module"][class$="__formCard"] p { font-size:1rem; line-height:1.6; }
-[class*="profile-system-module"][class$="__settingsCard"] { display:grid; gap:16px; }
-[class*="profile-system-module"]:is([class$="__chip"],[class$="__chipActive"]) { min-height:44px; padding:10px 12px; font-size:.875rem; line-height:1.4; white-space:normal; }
-[class*="profile-system-module"][class$="__profileMenu"] a { min-height:76px; padding:16px 12px; }
-[class*="profile-system-module"][class$="__profileMenu"] strong { font-size:1rem; line-height:1.4; }
-[class*="profile-system-module"][class$="__profileMenu"] small { font-size:.875rem; line-height:1.5; }
-[class*="profile-system-module"][class$="__passIdentityCopy"] { min-width:0; }
-[class*="profile-system-module"][class$="__passIdentityCopy"] h1 { font-size:clamp(1.5rem,6vw,2rem); line-height:1.2; white-space:normal; }
-[class*="profile-system-module"][class$="__collectionSummary"] { min-height:48px; border-radius:10px; }
 @media (prefers-reduced-motion:reduce) {
   .page-content *, .page-content *::before, .page-content *::after {
     scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;

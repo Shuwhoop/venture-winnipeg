@@ -314,7 +314,6 @@ h4,
 
 .page-heading > span,
 .section-heading span,
-.profile-card > span,
 .saved-outing-detail-heading > span,
 .venture-wizard-heading > span {
   color:
@@ -842,29 +841,6 @@ h4,
 
 /* Profile and forms */
 
-.profile-card {
-  overflow: hidden;
-  border:
-    2px solid
-    var(--venture-ink);
-  background:
-    var(--venture-yellow-soft);
-  box-shadow:
-    5px 6px 0
-    rgba(36, 31, 32, 0.11);
-}
-
-.profile-card > div {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-red);
-  box-shadow:
-    3px 3px 0
-    var(--venture-yellow);
-}
-
 .report-panel {
   border:
     2px solid
@@ -878,13 +854,6 @@ h4,
     var(--venture-red);
 }
 
-.profile-field {
-  color:
-    var(--venture-ink);
-}
-
-.profile-field input,
-.profile-field select,
 .report-form select,
 .report-form textarea,
 .report-form input {
@@ -896,8 +865,6 @@ h4,
     var(--venture-ink);
 }
 
-.profile-field input:focus,
-.profile-field select:focus,
 .report-form select:focus,
 .report-form textarea:focus,
 .report-form input:focus {
@@ -905,7 +872,6 @@ h4,
     var(--venture-red);
 }
 
-.profile-actions .primary,
 .primary-action,
 .empty-action,
 .empty-state a,

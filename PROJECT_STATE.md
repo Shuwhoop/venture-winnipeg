@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 9 (style cleanup: Profile page)
+
+- Branch `refactor/profile-styles` (not committed yet). First page of the
+  global style file cleanup, one page at a time.
+- Deleted dead global `profile-*` rules (`profile-card`, `-field`, `-actions`,
+  `-status`, `-defaults-note`, `-default-strip`, `-default-row`; no page uses
+  them) from `globals.css`, `venture-theme.css` and both city-pulse files.
+- Moved the Profile overrides out of `venture-ux.css` (they reached into the
+  page's module by class-name matching) into the end of
+  `profile-system.module.css`. Two unused ones were dropped.
+- Checked: computed styles of every element on the 5 Profile pages (phone +
+  desktop, light + dark) are identical before and after. The signed-in
+  Profile menu could not be shown here; checked by hand.
+- Check: lint 31 warnings, 95 tests pass, build OK.
+- Next pages: Explore (24 class-matching overrides in `venture-v1-tighten.css`
+  and `venture-dakota-polish.css`), then the rest.
+
 ## 2026-12-09 — Claude session 8, part 9 (calmer home page, outing photo fix)
 
 - **Home page** (`components/today-page.module.css`): toned down. Smaller,
