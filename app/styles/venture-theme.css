@@ -315,7 +315,6 @@ h4,
 .page-heading > span,
 .section-heading span,
 .profile-card > span,
-.outing-results-heading > span,
 .saved-outing-detail-heading > span,
 .venture-wizard-heading > span {
   color:
@@ -815,7 +814,6 @@ h4,
     var(--venture-ink);
 }
 
-.outing-result-actions,
 .saved-outing-detail-actions {
   border:
     2px solid
@@ -824,7 +822,6 @@ h4,
     color-mix(in srgb, var(--v-surface) 96%, transparent);
 }
 
-.outing-result-actions button,
 .saved-outing-detail-actions a {
   border:
     2px solid
@@ -835,15 +832,6 @@ h4,
   box-shadow:
     3px 3px 0
     var(--v-sticker);
-}
-
-.outing-result-actions a {
-  border:
-    2px solid
-    var(--venture-line-dark);
-  background: var(--v-surface);
-  color:
-    var(--venture-ink);
 }
 
 .saved-outing-card {
@@ -1086,8 +1074,7 @@ h4,
     var(--venture-red);
 }
 
-.listing-warning,
-.outing-warning-list p {
+.listing-warning {
   border-color:
     var(--venture-gold);
   background:
@@ -1106,7 +1093,6 @@ h4,
 /* Outing wizard integration */
 
 .venture-wizard-heading h1,
-.outing-results-heading h1,
 .saved-outing-detail-heading h1 {
   color:
     var(--venture-ink);

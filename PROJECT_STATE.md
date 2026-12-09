@@ -47,9 +47,11 @@ Short running log so each session can pick up without rereading old conversation
   in `results-helpers.ts`.
 - `npm run check` passed (37 warnings, 80 tests, build). Checked with phone
   screenshots in light and dark mode, including the menu, details and reorder.
-- Follow-up: many classes in `results-refresh.module.css` and the old
-  `outing-results-hero-v3` / `outing-action-dock` global styles are now
-  unused and can be deleted.
+- Merged as PR #47.
+- Cleanup (same day): deleted ~5,000 lines of results CSS the redesign left
+  unused (old hero, action dock, quick route, add-stop panel, status cards,
+  snapshot styles) from `results-refresh.module.css`, `app/globals.css` and
+  `app/styles/*.css`. Before/after phone screenshots match.
 
 ## 2026-12-08 — Claude session 8 (new 4-step outing builder)
 - Canvas with the picks: https://claude.ai/artifact/AQMhB6cPqZGxmFgpH5gw7p
