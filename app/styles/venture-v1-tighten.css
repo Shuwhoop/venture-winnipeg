@@ -19,85 +19,6 @@
   padding-inline: clamp(13px, 4vw, 17px);
 }
 
-/* Rails should feel intentionally swipeable rather than like clipped rows. */
-[class*="explore-module"][class$="__mapResultRail"] {
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  overscroll-behavior-inline: contain;
-}
-
-[class*="explore-module"][class$="__mapResultRail"]::-webkit-scrollbar {
-  display: none;
-}
-
-/* Explore: surface the fast decisions and leave deeper taxonomy in Filters. */
-[class*="explore-module"][class$="__filterRail"] a[href*="filter=activities"],
-[class*="explore-module"][class$="__filterRail"] a[href*="filter=nightlife"],
-[class*="explore-module"][class$="__filterRail"] a[href*="filter=attractions"] {
-  display: none;
-}
-
-[class*="explore-module"][class$="__discoveryControls"] {
-  gap: 10px;
-}
-
-[class*="explore-module"][class$="__searchForm"] {
-  min-height: var(--venture-v1-control-height);
-  border-radius: var(--venture-v1-radius-md);
-}
-
-[class*="explore-module"][class$="__filterActionRow"] {
-  gap: 8px;
-}
-
-[class*="explore-module"][class$="__filterRail"] {
-  gap: 7px;
-  scrollbar-width: none;
-}
-
-[class*="explore-module"][class$="__filterRail"]::-webkit-scrollbar {
-  display: none;
-}
-
-[class*="explore-module"][class$="__filterChip"] {
-  min-height: 40px;
-  padding-inline: 12px;
-  white-space: nowrap;
-}
-
-[class*="explore-module"][class$="__viewToolbar"] {
-  gap: 9px;
-}
-
-[class*="explore-module"][class$="__resultHeading"] strong {
-  letter-spacing: -0.025em;
-}
-
-[class*="explore-module"][class$="__viewSwitcher"] button,
-[class*="explore-module"][class$="__sortControl"] select {
-  min-height: 40px;
-}
-
-/* The map cards had three utility actions plus two primary actions.
- * Keep save/share here and reserve visit logging for the detail view.
- */
-[class*="explore-module"][class$="__mapResultUtilityActions"]
-  [class*="visit-button-module"] {
-  display: none;
-}
-
-[class*="explore-module"][class$="__mapResultUtilityActions"] {
-  gap: 5px;
-}
-
-[class*="explore-module"][class$="__mapResultPrimaryActions"] {
-  gap: 7px;
-}
-
-[class*="explore-module"][class$="__mapResultPrimaryActions"] a {
-  min-height: 40px;
-}
-
 /* Build: nine steps can stay powerful without reminding the user three times
  * that there are nine steps. Keep Step X of 9 + the progress bar.
  */
@@ -121,23 +42,6 @@
 }
 
 @media (max-width: 420px) {
-  [class*="explore-module"][class$="__viewToolbar"] {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  [class*="explore-module"][class$="__sortControl"] {
-    display: none;
-  }
-
-  [class*="explore-module"][class$="__viewSwitcher"] {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  [class*="explore-module"][class$="__viewSwitcher"] button {
-    flex: 1 1 50%;
-  }
-
   .bottom-nav {
     min-height: 68px;
     border-radius: 22px;
@@ -155,11 +59,5 @@
 
   .nav-link small {
     font-size: 0.58rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [class*="explore-module"][class$="__mapResultRail"] {
-    scroll-behavior: auto;
   }
 }

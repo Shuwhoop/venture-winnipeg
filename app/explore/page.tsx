@@ -35,6 +35,14 @@ export const dynamic = "force-dynamic";
 const EXPLORE_PAGE_SIZE = 24;
 const MAX_LOADED_RESULTS = 480;
 
+// The quick-filter rail keeps the fast picks; these live in Filters only.
+const railHiddenFilters = new Set([
+  "all",
+  "activities",
+  "nightlife",
+  "attractions"
+]);
+
 type ExplorePageProps = {
   searchParams: Promise<{
     q?: string;
@@ -617,7 +625,10 @@ export default async function ExplorePage({
             </Link>
 
             {filters
-              .filter((filter) => filter.value !== "all")
+              .filter(
+                (filter) =>
+                  !railHiddenFilters.has(filter.value)
+              )
               .map((filter) => (
               <Link
                 className={`${styles.filterChip} ${
