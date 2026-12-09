@@ -1,0 +1,635 @@
+/* Results page, 5A layout: title, plan card, one timeline, sticky Share / Save. */
+
+/* Doubled class beats the old .outing-results-v3 wrapper styles. */
+.page.page {
+  display: block;
+  padding: 12px 16px 0;
+  background: none;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--v-primary);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 7vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--v-ink);
+}
+
+.heroNote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--v-muted);
+}
+
+.heroNote a {
+  color: var(--v-primary);
+  font-weight: 700;
+}
+
+/* Warnings and the timing check */
+
+.notes {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.notes p {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--v-warning-soft);
+  color: var(--v-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notes p span {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--v-warning);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.check {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--v-warning);
+  border-radius: 16px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.check > strong {
+  font-size: 15px;
+}
+
+.check ul {
+  margin: 8px 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--v-muted);
+}
+
+.check li b {
+  color: var(--v-ink);
+}
+
+.check li.critical b {
+  color: var(--v-error, #b91c1c);
+}
+
+.checkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkActions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--v-line-strong);
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkActions button:first-child {
+  border-color: var(--v-primary);
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+/* Stops */
+
+.route {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.toolbar h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+
+.toolButton {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--v-line-strong);
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toolButton[aria-pressed="true"],
+.toolButton[aria-expanded="true"] {
+  border-color: var(--v-primary);
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
+}
+
+.map {
+  margin-bottom: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.editNotice {
+  margin: 0 0 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--v-primary-soft);
+  color: var(--v-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.editNotice span {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--v-primary);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop {
+  animation: stopIn 360ms ease both;
+}
+
+@keyframes stopIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.leg {
+  margin: 0;
+  padding: 4px 0 8px 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v-muted);
+}
+
+.leg span {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.leg span svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stopRow {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.rail {
+  width: 28px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rail span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.rail i {
+  flex: 1;
+  width: 2px;
+  margin-top: 4px;
+  background: var(--v-line);
+}
+
+.stop:last-child .rail i {
+  display: none;
+}
+
+.card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 4px;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+  overflow: hidden;
+}
+
+.media {
+  height: 84px;
+  display: grid;
+  place-items: center;
+  background: var(--v-surface-2);
+  color: var(--v-primary);
+}
+
+.kind-food .media { background: #fdf1dc; color: #b45309; }
+.kind-event .media { background: var(--v-primary-soft); color: var(--v-primary); }
+.kind-drinks .media { background: #ede9fe; color: #6d28d9; }
+
+:global(html[data-theme="dark"]) .kind-food .media { background: #3a2f1c; color: #fbbf24; }
+:global(html[data-theme="dark"]) .kind-drinks .media { background: #2c2540; color: #c4b5fd; }
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media span {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+}
+
+.media span svg {
+  width: 100%;
+  height: 100%;
+}
+
+.body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.when {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v-primary);
+}
+
+.menuButton {
+  width: 40px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--v-muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.menuButton[aria-expanded="true"] {
+  background: var(--v-surface-2);
+  color: var(--v-ink);
+}
+
+.name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--v-ink);
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--v-muted);
+}
+
+.detailsToggle {
+  align-self: flex-start;
+  margin-top: 6px;
+  min-height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--v-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detailsToggle i {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.detailsToggle i svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Add a stop */
+
+.addStop {
+  margin: 14px 0 0 40px;
+  padding: 12px;
+  border: 1.5px dashed var(--v-line-strong);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.addStop > strong {
+  font-size: 14px;
+  color: var(--v-ink);
+}
+
+.addStop > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.addStop button {
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--v-line-strong);
+  border-radius: 999px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.addStop button span {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  color: var(--v-primary);
+}
+
+.addStop button span svg {
+  width: 100%;
+  height: 100%;
+}
+
+.addStop button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* More options */
+
+.more {
+  margin: 22px 0 0;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+  overflow: hidden;
+}
+
+.more button {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-top: 1px solid var(--v-line);
+  background: transparent;
+  color: var(--v-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more button:first-child {
+  border-top: 0;
+}
+
+.more button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.more button > span:first-child {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
+  font-size: 18px;
+}
+
+.more button > span:first-child svg {
+  width: 20px;
+  height: 20px;
+}
+
+.more button > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.more strong {
+  font-size: 15px;
+}
+
+.more small {
+  font-size: 13px;
+  color: var(--v-muted);
+}
+
+.fine {
+  margin: 14px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+
+/* Sticky Share / Save bar, sits above the app's bottom navigation. */
+
+.bar {
+  position: sticky;
+  z-index: 20;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  margin: 16px -16px 0;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--v-line);
+  background: var(--v-base);
+}
+
+.share,
+.save {
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share span,
+.save span {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.share span svg,
+.save span svg {
+  width: 100%;
+  height: 100%;
+}
+
+.share {
+  border: 1px solid var(--v-line-strong);
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.save {
+  border: 0;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+.saved {
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
+}
+
+.share:disabled {
+  opacity: 0.6;
+}
+
+:is(.toolButton, .detailsToggle, .menuButton, .addStop button, .more button, .share, .save, .checkActions button):focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop {
+    animation: none;
+  }
+}
+
+/* Details panel: reuses the old controls, sized for the new compact card. */
+
+.body :global(.outing-stop-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.body :global(.outing-stop-controls button) {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.body :global(.outing-stop-controls button span) {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.body :global(.outing-stop-controls button span svg) {
+  width: 16px;
+  height: 16px;
+}
