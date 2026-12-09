@@ -196,7 +196,7 @@
 
 .filterRail {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   width: calc(100% + 14px);
   margin-right: -14px;
   padding: 2px 14px 4px 0;
@@ -488,7 +488,7 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
 }
 
 .mapResultRail::-webkit-scrollbar {
@@ -1144,10 +1144,6 @@
 }
 
 @media (max-width: 360px) {
-  .filterActionRow {
-    gap: 6px;
-  }
-
   .interpretation {
     padding: 9px;
   }

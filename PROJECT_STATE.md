@@ -2,6 +2,28 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 10 (style cleanup: Explore page)
+
+- Not committed yet. Removed all 24 `explore-module` class-matching rules
+  from `venture-v1-tighten.css`. Most were already overridden by Explore's
+  own module; the 3 that still mattered now live in `explore.module.css`
+  (quick-filter rail gap 7px, filter row gap 8px on small phones, map card
+  rail snaps "proximity"). Rules for map card actions that no longer exist
+  were dropped.
+- Activities / Nightlife / Attractions chips were hidden with CSS by
+  matching their links; they're now simply not rendered in the quick-filter
+  rail (still in Filters). This also fixes a bug: on `?filter=activities`
+  (or nightlife/attractions) the CSS hid almost every chip, because their
+  links carried that filter too.
+- Checked: computed styles of every element on Explore (4 URLs, 340/390/1280
+  wide, light + dark, reduced motion on/off) are identical apart from the
+  removed chips. The map card rail needs real results, so it was checked by
+  reading the cascade, not by screenshot.
+- Check: lint 31 warnings, 95 tests pass.
+- Next pages: the remaining class-matching overrides (Build outing step dots
+  in `venture-v1-tighten.css`, beta feedback launcher in
+  `venture-dakota-polish.css`, then the rest).
+
 ## 2026-12-09 — Claude session 9 (style cleanup: Profile page)
 
 - Branch `refactor/profile-styles` (not committed yet). First page of the
