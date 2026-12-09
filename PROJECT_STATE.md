@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 11 (home page: weather + ready made plans)
+
+- Branch `claude/peaceful-tesla-qmazar` (not committed yet). Designed with
+  Prince on a canvas first (Today page redesigns artifact).
+- **Weather**: small "cloud 2° feels −5°" at the top right, beside the date.
+  From Environment Canada (`api.weather.gc.ca`, city page mb-38, Open
+  Government Licence, no key), cached 10 min on the server
+  (`lib/data/weather.ts`, parsing in `lib/weather.ts`). "Feels" shows only
+  when EC reports wind chill/humidex. Hidden if the feed fails or is >3 h old.
+- **Summary line removed** ("3 things on today and 5 places open now").
+- **Chips**: "Open now" has a green dot instead of the clock; "Near me" has
+  no icon.
+- **Ready made plans for you** (after This week): Date night, Friends night
+  out, Cozy and cheap. Each card saves a builder draft and opens
+  `/build-outing/results`, so the real generator picks the stops. Starts
+  6 p.m. tonight (or ~45 min from now in the evening; tomorrow 6 p.m. after
+  9:30 p.m.). Presets + draft in `lib/ready-plans.ts`. Uses the profile's
+  interests, areas and alcohol-free setting.
+- Tests: `tests/home-ready-plans-weather.test.mjs` (10). Check: lint 31
+  warnings, 105 tests pass, build OK. Checked in a browser at phone width
+  (real weather, card tap lands on results with the draft).
+- **To check on the preview**: plans with real listings (a plan's results
+  when nothing is on tonight), weather on Vercel.
+
 ## 2026-12-09 — Claude session 10, part 3 (style cleanup: beta feedback)
 
 - Moved the beta feedback launcher rule out of `venture-dakota-polish.css`

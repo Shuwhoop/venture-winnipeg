@@ -26,6 +26,14 @@
   gap: 16px;
 }
 
+.topLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
 .dateLine {
   margin: 0;
   color: var(--red);
@@ -35,6 +43,40 @@
   text-transform: uppercase;
 }
 
+.dateLine {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.weather svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weather strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .greeting h1 {
   margin: 0;
   font-size: clamp(1.7rem, 7vw, 2.15rem);
@@ -42,14 +84,6 @@
   line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
-}
-
-.summary {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 500;
-  line-height: 1.4;
 }
 
 .search {
@@ -159,18 +193,11 @@
   opacity: 0.72;
 }
 
-.chipIcon {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.chipIcon[data-kind="open"] {
-  stroke: var(--green);
+.openDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--green);
 }
 
 .locationMessage {
@@ -799,4 +826,89 @@
   .dayButton {
     transition: none;
   }
+}
+
+/* ---------- Ready made plans ---------- */
+
+.planList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planCard {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 14px 12px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.planCard:hover:not(:disabled) {
+  background: var(--v-base);
+}
+
+.planCard:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.planCard:disabled {
+  cursor: wait;
+}
+
+.planArt {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.planArt svg {
+  width: 44px;
+  height: 44px;
+}
+
+.planCopy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.planCopy strong {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.planCopy span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.planCopy small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.planError {
+  margin: 0;
+  color: var(--v-error);
+  font-size: 0.875rem;
+  font-weight: 600;
 }

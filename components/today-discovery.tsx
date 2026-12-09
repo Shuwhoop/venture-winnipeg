@@ -27,10 +27,30 @@ import type { Listing } from "@/lib/types";
 import styles from "./today-page.module.css";
 
 import { HomeSubmitLast } from "@/components/home-submit-last";
+import { OccasionArt } from "@/app/build-outing/occasion-art";
+import {
+  getTodayInputValue,
+  getWinnipegNowMinutes
+} from "@/app/build-outing/builder-model";
+import { OUTING_DRAFT_KEY } from "@/lib/outings/outing-draft";
+import {
+  buildReadyPlanDraft,
+  describeReadyPlan,
+  getReadyPlanStart,
+  READY_PLANS,
+  type ReadyPlan,
+  type ReadyPlanStart
+} from "@/lib/ready-plans";
+import {
+  getVisitedEventOccurrenceKeys,
+  getVisitedListingKeys
+} from "@/lib/visit-history";
+import { formatDegrees, type HomeWeather } from "@/lib/weather";
 
 type TodayDiscoveryProps = {
   events: Listing[];
   places: Listing[];
+  weather: HomeWeather | null;
 };
 
 type HomeListingSource =
@@ -302,38 +322,6 @@ function SectionHeading({
   );
 }
 
-function FilterIcon({
-  type
-}: {
-  type: "open" | "location";
-}) {
-  if (type === "open") {
-    return (
-      <svg
-        className={styles.chipIcon}
-        data-kind="open"
-        viewBox="0 0 20 20"
-        aria-hidden="true"
-      >
-        <circle cx="10" cy="10" r="6.4" />
-        <path d="M10 6.6v3.7l2.5 1.5" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      className={styles.chipIcon}
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-    >
-      <circle cx="10" cy="10" r="4.2" />
-      <circle cx="10" cy="10" r="1.15" />
-      <path d="M10 2.7v2M10 15.3v2M2.7 10h2M15.3 10h2" />
-    </svg>
-  );
-}
-
 function DayPicker({
   days,
   selectedKey,
@@ -549,16 +537,53 @@ function getOpenLine(listing: Listing) {
     .join(" · ");
 }
 
+function ReadyPlanCard({
+  plan,
+  start,
+  onStart
+}: {
+  plan: ReadyPlan;
+  start: ReadyPlanStart | null;
+  onStart: (plan: ReadyPlan) => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className={styles.planCard}
+        onClick={() => onStart(plan)}
+        disabled={!start}
+      >
+        <span className={styles.planArt}>
+          <OccasionArt id={plan.art} />
+        </span>
+        <span className={styles.planCopy}>
+          <strong>{plan.title}</strong>
+          <span>{plan.stopsLine}</span>
+          <small>
+            {start ? `${describeReadyPlan(start)} · ` : ""}
+            {plan.budgetLabel}
+          </small>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function TodayDiscovery({
   events,
-  places
+  places,
+  weather
 }: TodayDiscoveryProps) {
   const router = useRouter();
   const [daypart, setDaypart] = useState<Daypart | null>(null);
   const [displayName, setDisplayName] = useState("");
+  const [planStart, setPlanStart] = useState<ReadyPlanStart | null>(null);
+  const [planError, setPlanError] = useState("");
   useEffect(() => {
     const refresh = () => {
       setDaypart(getDaypart());
+      setPlanStart(getReadyPlanStart(getTodayInputValue(), getWinnipegNowMinutes()));
       const name = loadPreferences().displayName.trim();
       setDisplayName(name && name !== "Guest" ? name.split(/\s+/)[0] : "");
     };
@@ -600,12 +625,6 @@ export function TodayDiscovery({
     () => [...places, ...events],
     [events, places]
   );
-
-  const openNowCount = useMemo(
-    () => places.filter((listing) => listing.isOpenNow === true).length,
-    [places]
-  );
-  const todayCount = week[0]?.events.length ?? 0;
 
   // The pick is a place (events already have their own section).
   const featured = useMemo(() => {
@@ -662,6 +681,37 @@ export function TodayDiscovery({
       }
     });
     router.push(query ? `/explore?q=${encodeURIComponent(query)}` : "/explore");
+  }
+
+  function startReadyPlan(plan: ReadyPlan) {
+    const start = getReadyPlanStart(getTodayInputValue(), getWinnipegNowMinutes());
+    const preferences = loadPreferences();
+    const draft = buildReadyPlanDraft(plan, {
+      start,
+      interests: preferences.interests,
+      neighbourhoods: preferences.neighbourhoods,
+      alcoholFree: preferences.alcoholFree,
+      visitedListingKeys: getVisitedListingKeys(),
+      visitedEventOccurrenceKeys: getVisitedEventOccurrenceKeys(),
+      createdAt: new Date().toISOString()
+    });
+
+    try {
+      window.localStorage.setItem(OUTING_DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      setPlanError("Your browser couldn't save this plan. Allow site storage, then try again.");
+      return;
+    }
+
+    trackBetaEvent({
+      eventName: "outing_builder_opened",
+      pagePath: window.location.pathname,
+      properties: {
+        source: "home-ready-plan",
+        plan: plan.id
+      }
+    });
+    window.location.assign("/build-outing/results");
   }
 
   function findNearby() {
@@ -739,15 +789,6 @@ export function TodayDiscovery({
     );
   }
 
-  const summaryParts = [
-    todayCount > 0
-      ? `${todayCount} ${todayCount === 1 ? "thing" : "things"} on today`
-      : null,
-    openNowCount > 0
-      ? `${openNowCount} ${openNowCount === 1 ? "place" : "places"} open now`
-      : null
-  ].filter(Boolean);
-
   const selectedEvents = selectedDay?.events ?? [];
   const dayName =
     selectedDay?.label === "Today" || selectedDay?.label === "Tomorrow"
@@ -758,20 +799,31 @@ export function TodayDiscovery({
     <main className={styles.page}>
       <HomeSubmitLast />
       <section className={styles.hero}>
-        <p className={styles.dateLine}>
-          WINNIPEG{daypart ? ` · ${daypart.dateLabel}` : ""}
-        </p>
+        <div className={styles.topLine}>
+          <p className={styles.dateLine}>
+            WINNIPEG{daypart ? ` · ${daypart.dateLabel}` : ""}
+          </p>
+          {weather ? (
+            <p
+              className={styles.weather}
+              title={weather.condition ?? undefined}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z" />
+              </svg>
+              <strong>{formatDegrees(weather.temperature)}</strong>
+              {weather.feelsLike !== null ? (
+                <span>feels {formatDegrees(weather.feelsLike)}</span>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
 
         <div className={styles.greeting}>
           <h1>
             {daypart?.greeting ?? "Discover Winnipeg"}
             {displayName ? `, ${displayName}` : ""}
           </h1>
-          <p className={styles.summary}>
-            {summaryParts.length > 0
-              ? `${summaryParts.join(" and ")}.`
-              : "Here's what's good in Winnipeg."}
-          </p>
         </div>
 
         <form
@@ -821,7 +873,7 @@ export function TodayDiscovery({
             href="/explore?when=open"
             onClick={() => trackQuickFilter("open-now")}
           >
-            <FilterIcon type="open" />
+            <span className={styles.openDot} aria-hidden="true" />
             Open now
           </Link>
 
@@ -838,7 +890,6 @@ export function TodayDiscovery({
             disabled={locationState === "locating"}
             aria-busy={locationState === "locating"}
           >
-            <FilterIcon type="location" />
             {locationState === "locating" ? "Finding…" : "Near me"}
           </button>
         </nav>
@@ -912,6 +963,23 @@ export function TodayDiscovery({
           )}
         </section>
       ) : null}
+
+      <section className={styles.section}>
+        <SectionHeading title="Ready made plans for you" />
+        <ul className={styles.planList}>
+          {READY_PLANS.map((plan) => (
+            <ReadyPlanCard
+              key={plan.id}
+              plan={plan}
+              start={planStart}
+              onStart={startReadyPlan}
+            />
+          ))}
+        </ul>
+        {planError ? (
+          <p className={styles.planError} role="alert">{planError}</p>
+        ) : null}
+      </section>
 
       {featured ? <FeaturedCard listing={featured} /> : null}
 
