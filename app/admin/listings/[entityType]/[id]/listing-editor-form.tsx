@@ -20,7 +20,7 @@ import {
   WINNIPEG_NEIGHBOURHOODS
 } from "@/lib/winnipeg-neighbourhoods";
 
-import { ListingPhotoEditor } from "@/components/admin/listing-photo-editor";
+import { ListingPhotosPanel } from "@/components/admin/listing-photos-panel";
 
 import styles from "./page.module.css";
 
@@ -1300,16 +1300,23 @@ export default function ListingEditorForm({
         </label>
       </section>
 
-      <ListingPhotoEditor
-        entityType={record.entityType}
-        entityId={record.id}
-        listingName={
-          record.entityType === "place"
-            ? record.name
-            : record.title
-        }
-        publicPath={publicPath}
-      />
+      <section className={styles.card}>
+        <div className={styles.sectionHeading}>
+          <div>
+            <span>PHOTOS</span>
+            <h2>Listing photos</h2>
+          </div>
+        </div>
+        <ListingPhotosPanel
+          entityType={record.entityType}
+          entityId={record.id}
+          listingName={
+            record.entityType === "place"
+              ? record.name
+              : record.title
+          }
+        />
+      </section>
 
       {record.entityType === "place" ? (
         <>

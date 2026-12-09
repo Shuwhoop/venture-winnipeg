@@ -49,6 +49,18 @@ function sameOrigin(
       new URL(request.url).origin;
 }
 
+function numberField(
+  formData: FormData,
+  key: string
+): number | null {
+  const value =
+    Number(formData.get(key));
+
+  return Number.isFinite(value)
+    ? value
+    : null;
+}
+
 function textField(
   formData: FormData,
   key: string,
@@ -266,6 +278,12 @@ export async function POST(
     "false";
   const photo =
     formData.get("photo");
+  const originalPath =
+    textField(
+      formData,
+      "originalPath",
+      300
+    );
 
   if (
     !validEntityType(entityType) ||
@@ -309,7 +327,16 @@ export async function POST(
           rightsNotes || null,
         actorId:
           admin.id,
-        makePrimary
+        makePrimary,
+        original:
+          originalPath
+            ? {
+                path: originalPath,
+                width: numberField(formData, "originalWidth"),
+                height: numberField(formData, "originalHeight"),
+                bytes: numberField(formData, "originalBytes")
+              }
+            : null
       });
 
     revalidatePhotoPaths({

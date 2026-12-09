@@ -368,7 +368,7 @@ export default async function ModerationPage() {
             Places and events sent in by
             the public. Imported places
             and draft events are in{" "}
-            <Link href="/admin/data-health?status=draft">
+            <Link href="/admin/listings?tab=drafts">
               Listings (Draft)
             </Link>
             .

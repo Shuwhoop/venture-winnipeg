@@ -18,6 +18,136 @@ type EntityType =
   | "place"
   | "event";
 
+// Full-size originals go straight from the browser to this private bucket
+// (a signed upload link), so they skip the 4.5 MB server request limit.
+export const LISTING_ORIGINALS_BUCKET =
+  "listing-originals";
+
+export const LISTING_ORIGINAL_MAX_BYTES =
+  30 * 1024 * 1024;
+
+const ORIGINAL_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif"
+};
+
+const ORIGINAL_PATH_PATTERN =
+  /^(place|event)\/[0-9a-f-]{8,64}\/\d+-[0-9a-f-]{36}\.(jpg|png|webp|heic|heif)$/;
+
+export type ListingPhotoOriginal = {
+  path: string;
+  width: number | null;
+  height: number | null;
+  bytes: number | null;
+};
+
+export async function createListingOriginalUploadUrl({
+  entityType,
+  entityId,
+  mimeType,
+  size
+}: {
+  entityType: EntityType;
+  entityId: string;
+  mimeType: string;
+  size: number;
+}): Promise<{
+  path: string;
+  token: string;
+}> {
+  const extension =
+    ORIGINAL_EXTENSIONS[mimeType];
+
+  if (!extension) {
+    throw new Error(
+      "Use a JPEG, PNG, WebP or iPhone HEIC photo."
+    );
+  }
+
+  if (
+    !Number.isFinite(size) ||
+    size <= 0 ||
+    size > LISTING_ORIGINAL_MAX_BYTES
+  ) {
+    throw new Error(
+      "Each photo must be smaller than 30 MB."
+    );
+  }
+
+  await listingIdentity(
+    entityType,
+    entityId
+  );
+
+  const path =
+    `${entityType}/${entityId.toLowerCase()}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+  const result =
+    await getSupabaseAdminClient()
+      .storage
+      .from(LISTING_ORIGINALS_BUCKET)
+      .createSignedUploadUrl(path);
+
+  if (result.error || !result.data) {
+    throw new Error(
+      `Full-size storage is not ready: ${result.error?.message ?? "no upload link"}`
+    );
+  }
+
+  return {
+    path,
+    token:
+      result.data.token
+  };
+}
+
+async function checkOriginal(
+  entityType: EntityType,
+  entityId: string,
+  original: ListingPhotoOriginal
+): Promise<ListingPhotoOriginal> {
+  if (
+    !ORIGINAL_PATH_PATTERN.test(original.path) ||
+    !original.path.startsWith(
+      `${entityType}/${entityId.toLowerCase()}/`
+    )
+  ) {
+    throw new Error(
+      "The full-size photo link does not match this listing."
+    );
+  }
+
+  const exists =
+    await getSupabaseAdminClient()
+      .storage
+      .from(LISTING_ORIGINALS_BUCKET)
+      .createSignedUrl(original.path, 60);
+
+  if (exists.error) {
+    throw new Error(
+      "The full-size photo did not finish uploading. Try again."
+    );
+  }
+
+  const whole = (value: number | null) =>
+    value !== null &&
+    Number.isInteger(value) &&
+    value > 0 &&
+    value < 100_000_000_000
+      ? value
+      : null;
+
+  return {
+    path: original.path,
+    width: whole(original.width),
+    height: whole(original.height),
+    bytes: whole(original.bytes)
+  };
+}
+
 type RightsBasis =
   | "venture_owned"
   | "business_permission"
@@ -261,11 +391,13 @@ export async function publishListingPhoto({
   rightsNotes,
   actorId,
   sourceSubmissionId = null,
-  makePrimary = true
+  makePrimary = true,
+  original = null
 }: {
   entityType: EntityType;
   entityId: string;
   file: File;
+  original?: ListingPhotoOriginal | null;
   altText: string;
   caption?: string | null;
   rightsBasis: RightsBasis;
@@ -308,6 +440,15 @@ export async function publishListingPhoto({
 
   const bytes =
     await readPhotoBytes(file);
+
+  const checkedOriginal =
+    original
+      ? await checkOriginal(
+          entityType,
+          entityId,
+          original
+        )
+      : null;
 
   const extension =
     extensionForMime(file.type);
@@ -419,7 +560,19 @@ export async function publishListingPhoto({
           is_primary:
             false,
           status:
-            "active"
+            "active",
+          ...(checkedOriginal
+            ? {
+                original_storage_path:
+                  checkedOriginal.path,
+                original_width:
+                  checkedOriginal.width,
+                original_height:
+                  checkedOriginal.height,
+                original_bytes:
+                  checkedOriginal.bytes
+              }
+            : {})
         })
         .select("id")
         .single();

@@ -14,7 +14,7 @@ const GROUPS = [
     title: "Everyday",
     links: [
       ["/admin/import", "Add events and places"],
-      ["/admin/data-health", "Listings"],
+      ["/admin/listings", "Listings"],
       ["/admin/submissions", "Submissions"],
       ["/admin/reports", "Reports"],
       ["/admin/beta", "Tester feedback"],
@@ -25,6 +25,7 @@ const GROUPS = [
     title: "Other tools",
     links: [
       ["/admin/newsletter", "Subscribers"],
+      ["/admin/data-health", "Data health"],
       ["/admin/claims", "Business claims"],
       ["/admin/analytics", "Analytics"],
       ["/", "View public site"]
@@ -34,7 +35,7 @@ const GROUPS = [
 
 const QUICK_LINKS = [
   ["/admin/import", "Add"],
-  ["/admin/data-health", "Listings"],
+  ["/admin/listings", "Listings"],
   ["/admin/submissions", "Submissions"],
   ["/admin/reports", "Reports"],
   ["/admin/newsletter/studio", "Newsletter"]

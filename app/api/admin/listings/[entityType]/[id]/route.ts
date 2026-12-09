@@ -6,6 +6,7 @@ import {
   getVentureAdmin
 } from "@/lib/auth/admin";
 import {
+  getAdminListingEditorData,
   updateAdminListing
 } from "@/lib/admin/listing-editor";
 import type {
@@ -46,6 +47,58 @@ function isSameOrigin(
 
   return origin ===
     new URL(request.url).origin;
+}
+
+const NO_STORE = {
+  "Cache-Control": "private, no-store"
+};
+
+// Loads one listing for the Listings hub side panel.
+export async function GET(
+  _request: Request,
+  context: RouteContext
+) {
+  const admin = await getVentureAdmin();
+
+  if (!admin) {
+    return NextResponse.json(
+      { error: "Administrator access is required." },
+      { status: 401, headers: NO_STORE }
+    );
+  }
+
+  const { entityType, id } = await context.params;
+
+  if (!isEntityType(entityType) || !id) {
+    return NextResponse.json(
+      { error: "The listing address is invalid." },
+      { status: 400, headers: NO_STORE }
+    );
+  }
+
+  try {
+    const data = await getAdminListingEditorData(entityType, id);
+
+    if (!data) {
+      return NextResponse.json(
+        { error: "This listing no longer exists." },
+        { status: 404, headers: NO_STORE }
+      );
+    }
+
+    return NextResponse.json(data, { headers: NO_STORE });
+  } catch (error) {
+    console.error("Admin listing load failed", {
+      entityType,
+      id,
+      message: error instanceof Error ? error.message : String(error)
+    });
+
+    return NextResponse.json(
+      { error: "Venture could not load this listing." },
+      { status: 500, headers: NO_STORE }
+    );
+  }
 }
 
 export async function PATCH(

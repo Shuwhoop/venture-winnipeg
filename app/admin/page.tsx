@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 // The everyday beta jobs. Every other admin tool is in the top menu.
 const JOBS: readonly (readonly [href: string, title: string, description: string])[] = [
   ["/admin/import", "Add events and places", "Fill in a form or upload a CSV. Saved as drafts."],
-  ["/admin/data-health", "Listings", "Find any place or event to edit, publish or hide."],
+  ["/admin/listings", "Listings", "Publish, fix, photograph or hide any place or event."],
   ["/admin/submissions", "Submissions", "Places and events people suggested."],
   ["/admin/reports", "Reports", "Corrections people flagged."],
   ["/admin/beta", "Tester feedback", "What beta testers said."],

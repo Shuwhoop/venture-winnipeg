@@ -61,7 +61,7 @@ function safeReturnTo(
     !raw.startsWith("/admin/") ||
     raw.startsWith("//")
   ) {
-    return "/admin/data-health";
+    return "/admin/listings";
   }
 
   return raw;
