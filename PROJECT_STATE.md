@@ -2,6 +2,28 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 11, part 3 (listing page closer to design B)
+
+Prince's phone review of the merged listing page (PR #61). Changes:
+- Photo now runs edge to edge at the top (the shell padding is removed on
+  this page only), with a round Back button on it and the sheet overlapping
+  the photo with rounded corners. On wide screens it stays a rounded card.
+- Place buttons: Directions, Website, Call, Menu. No Reserve button (people
+  book on the website). Events: Directions, Tickets, Website.
+- "More" now toggles to "Less" (new `ListingAbout` client component).
+- Removed: yellow "Before you go" box, Good to know chips, "I went there"
+  button and the claim form (components kept for later). The Call and
+  Website rows are gone because the buttons cover them; Email stays as a row.
+- Price row reads "$$ · Moderately priced" with the unused $ greyed out,
+  plus the cuisine. Getting there icons redrawn and given one colour.
+- New "More in <neighbourhood>" strip: up to 8 published places in the same
+  area, photos first (`getNearbyPlaceListings` in `lib/data/places.ts`).
+- Report form is now just "Report a problem".
+- Note: with the "I went there" button gone, nothing records visits, which
+  the profile design A idea relies on.
+- Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 105/105
+  tests, build. Browser check at 390 px, light and dark, with sample data.
+
 ## 2026-12-09 — Claude session 11, part 2 (listing page redesign)
 
 - Branch `claude/peaceful-tesla-qmazar` (not committed yet). Design B

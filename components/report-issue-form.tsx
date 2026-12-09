@@ -128,13 +128,7 @@ export function ReportIssueForm({
         <span>!</span>
 
         <div>
-          <strong>
-            Report incorrect information
-          </strong>
-
-          <small>
-            Help Venture keep {listingName} accurate and current.
-          </small>
+          <strong>Report a problem</strong>
         </div>
 
         <b>{isOpen ? "−" : "+"}</b>
