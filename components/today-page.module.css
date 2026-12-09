@@ -156,6 +156,7 @@
   margin: 0 -20px;
   padding: 2px 20px 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 

@@ -30,6 +30,10 @@ import {
   ProfileHeaderAvatar
 } from "@/components/profile/profile-header-avatar";
 
+import {
+  RouteScrollReset
+} from "@/components/route-scroll-reset";
+
 import { VentureSupportAccess } from "@/components/venture-support-access";
 import {
   THEME_INIT_SCRIPT,
@@ -105,6 +109,7 @@ export default function RootLayout({
         </a>
 
         <RouteAccessibilityRuntime />
+        <RouteScrollReset />
 
         <div className="app-shell">
           <header className="app-header">

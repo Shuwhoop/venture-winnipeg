@@ -216,8 +216,10 @@
   transition: transform 160ms ease, background-color 160ms ease;
 }
 
-.save :global(.save-button):hover {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .save :global(.save-button):hover {
+    transform: scale(1.06);
+  }
 }
 
 .save :global(.save-button):active {

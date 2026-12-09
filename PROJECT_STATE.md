@@ -2,6 +2,31 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 12 (mobile feel: scrolling, touch, stability)
+
+Audited the app at 390 px with simulated scroll gestures and taps, using
+a local fake data server. Layout was already stable (no sideways
+overflow, no jumps from images, 16 px inputs so iOS doesn't zoom). Fixed:
+- Filter sheet and the full-screen phone map: the page behind could still
+  scroll (swipes on the sheet header, dimmed area or map search bar).
+  Now locked with CSS (`html:has(...)`), scroll position kept.
+- New screens sometimes opened part-way down (e.g. Today → listing opened
+  175 px down, Saved 42 px). `components/route-scroll-reset.tsx` puts new
+  screens at the top; Back/Forward still restore where you were.
+- Tapping a listing gave no response until the server answered (3+ s on a
+  slow line). New `app/listings/[slug]/loading.tsx` skeleton shows at once
+  in the same shape as the page.
+- Hover lifts (save hearts, share, outing stop cards, empty-state buttons,
+  newsletter button, map pin dot) stuck "lifted" after a tap on phones;
+  now only on devices that can hover.
+- Sideways rails (chips, More nearby, saved/profile/outing rails) no
+  longer pass the swipe on to the page or browser back gesture.
+- Bottom nav hides while typing in a text field on touch screens, so it
+  never sits on the keyboard.
+- Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 112/112
+  tests, build. Not checked on a real phone: map tiles and real photos are
+  blocked in the cloud session, and the iOS keyboard can't be simulated.
+
 ## 2026-12-09 — Claude session 11, part 5 (profile page: "Your Winnipeg", design A)
 
 Signed-in profile page rebuilt to canvas design A

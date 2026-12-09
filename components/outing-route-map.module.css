@@ -68,6 +68,7 @@
   margin: 0;
   padding: 0 0 2px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
   scrollbar-width: none;
 }

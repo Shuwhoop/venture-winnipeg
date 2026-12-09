@@ -302,6 +302,7 @@ a.stat:hover {
   margin: 0 -18px;
   padding: 0 18px 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 18px;

@@ -354,6 +354,7 @@ a.row:hover,
   margin: 0 -20px;
   padding: 0 20px 4px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 20px;
@@ -450,4 +451,85 @@ a.row:hover,
   border-radius: 18px;
   background: var(--v-surface);
   box-shadow: none;
+}
+
+/* ---------- Loading skeleton (loading.tsx) ---------- */
+
+.skeletonHero,
+.skeletonTitle i,
+.skeletonRound,
+.skeletonTile,
+.skeletonText i {
+  display: block;
+  background: linear-gradient(
+    100deg,
+    var(--v-surface-2) 30%,
+    var(--v-surface) 50%,
+    var(--v-surface-2) 70%
+  );
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+}
+
+.skeletonHero {
+  height: clamp(260px, 78vw, 420px);
+}
+
+.skeletonTitle {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.skeletonTitle i {
+  width: 72%;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.skeletonTitle i + i {
+  width: 52%;
+  height: 16px;
+  border-radius: 8px;
+}
+
+.skeletonRound {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.skeletonTile {
+  min-height: 68px;
+  border-radius: 14px;
+}
+
+.skeletonText {
+  display: grid;
+  gap: 10px;
+}
+
+.skeletonText i {
+  height: 15px;
+  border-radius: 8px;
+}
+
+.skeletonText i:last-child {
+  width: 64%;
+}
+
+@keyframes skeletonShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonHero,
+  .skeletonTitle i,
+  .skeletonRound,
+  .skeletonTile,
+  .skeletonText i {
+    animation: none;
+  }
 }
