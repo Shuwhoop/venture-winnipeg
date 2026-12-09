@@ -1369,134 +1369,6 @@ button { cursor: pointer; }
 
 /* Generated outing route map */
 
-.outing-route-panel {
-  margin: 16px 0 20px;
-  padding: 16px;
-  border: 1px solid var(--v-line);
-  border-radius: 20px;
-  background:
-    linear-gradient(
-      145deg,
-      var(--v-surface),
-      var(--v-base)
-    );
-}
-
-.outing-route-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 13px;
-}
-
-.outing-route-heading > div > span {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--v-primary);
-  font-size: 0.58rem;
-  font-weight: 900;
-  letter-spacing: 0.11em;
-}
-
-.outing-route-heading h2 {
-  margin: 0;
-  color: var(--v-ink);
-  font-size: 1rem;
-}
-
-.outing-route-heading p {
-  margin: 4px 0 0;
-  color: var(--v-muted);
-  font-size: 0.67rem;
-}
-
-.outing-route-heading > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 0 0 auto;
-  padding: 9px 11px;
-  border-radius: 11px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font-size: 0.64rem;
-  font-weight: 900;
-  text-decoration: none;
-}
-
-.outing-route-map {
-  width: 100%;
-  height: 285px;
-  min-height: 285px;
-  overflow: hidden;
-  border: 1px solid var(--v-line);
-  border-radius: 17px;
-  background: var(--v-base);
-}
-
-.outing-route-marker {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 3px solid var(--v-surface);
-  border-radius: 999px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  box-shadow:
-    0 6px 14px
-    color-mix(in srgb, var(--v-primary) 30%, transparent);
-  font-size: 0.72rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.outing-route-marker:hover {
-  transform: scale(1.08);
-}
-
-.outing-route-unavailable {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 16px;
-  border: 1px dashed var(--v-line-strong);
-  border-radius: 15px;
-  background: var(--v-base);
-}
-
-.outing-route-unavailable > span {
-  color: var(--v-primary);
-  font-size: 1.2rem;
-}
-
-.outing-route-unavailable p {
-  margin: 0;
-  color: var(--v-muted);
-  font-size: 0.7rem;
-  line-height: 1.45;
-}
-
-.outing-route-note {
-  margin: 9px 0 0;
-  color: var(--v-muted);
-  font-size: 0.61rem;
-  line-height: 1.45;
-}
-
-@media (max-width: 520px) {
-  .outing-route-heading {
-    flex-direction: column;
-  }
-
-  .outing-route-heading > a {
-    width: 100%;
-  }
-}
-
 /* Venture one-screen outing wizard */
 
 :root {
@@ -2297,114 +2169,6 @@ button { cursor: pointer; }
     );
 }
 
-.outing-route-panel-featured {
-  width: 100%;
-  margin: 0;
-  overflow: hidden;
-  border: 2px solid var(--v-ink);
-  border-radius: 23px;
-  background: var(--v-surface);
-  box-shadow: 5px 5px 0 var(--v-primary);
-}
-
-.outing-route-panel-featured .outing-route-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 16px;
-  border-bottom: 1px solid var(--v-line);
-  background:
-    linear-gradient(
-      135deg,
-      var(--v-accent-soft),
-      var(--v-accent-soft)
-    );
-}
-
-.outing-route-panel-featured .outing-route-heading > div {
-  display: grid;
-  gap: 3px;
-}
-
-.outing-route-panel-featured .outing-route-heading span {
-  color: var(--v-primary-strong);
-  font-size: 0.58rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-}
-
-.outing-route-panel-featured .outing-route-heading h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.outing-route-panel-featured .outing-route-heading a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 2px solid var(--v-ink);
-  border-radius: 11px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font-size: 0.66rem;
-  font-weight: 900;
-  text-align: center;
-  text-decoration: none;
-}
-
-.outing-map-stop-strip {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  padding: 11px 12px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--v-line);
-  background: var(--v-base);
-  scrollbar-width: thin;
-}
-
-.outing-map-stop-strip > div {
-  display: grid;
-  grid-template-columns: auto minmax(90px, 1fr);
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  max-width: 170px;
-  padding: 7px 9px;
-  border: 1.5px solid var(--v-line);
-  border-radius: 11px;
-  background: var(--v-surface);
-}
-
-.outing-map-stop-strip b {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--v-ink);
-  border-radius: 999px;
-  background: var(--v-accent-soft);
-  font-size: 0.61rem;
-}
-
-.outing-map-stop-strip span {
-  overflow: hidden;
-  font-size: 0.65rem;
-  font-weight: 800;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.outing-route-map-featured {
-  min-height: 330px;
-  width: 100%;
-}
-
 .outing-stop-wrapper {
   display: grid;
   gap: 9px;
@@ -2564,17 +2328,11 @@ button { cursor: pointer; }
     padding-inline: 10px;
   }
 
-  .outing-route-panel-featured .outing-route-heading {
-    grid-template-columns: 1fr;
-  }
+  
 
-  .outing-route-panel-featured .outing-route-heading a {
-    width: 100%;
-  }
+  
 
-  .outing-route-map-featured {
-    min-height: 290px;
-  }
+  
 
   .outing-stop-details,
   .outing-stop-controls {
@@ -2638,108 +2396,6 @@ button { cursor: pointer; }
 
 /* Results hero and map section */
 
-.outing-route-panel-featured {
-  box-shadow: 6px 6px 0 var(--v-primary);
-}
-
-.outing-route-panel-featured .outing-route-heading {
-  gap: 14px;
-}
-
-.outing-route-panel-featured .outing-route-heading h2 {
-  text-wrap: balance;
-}
-
-.outing-map-stop-strip {
-  gap: 10px;
-  padding: 12px;
-  scroll-snap-type: x proximity;
-}
-
-.outing-map-stop-pill {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  flex: 0 0 auto;
-  width: min(230px, calc(100vw - 88px));
-  min-width: 170px;
-  padding: 10px 11px;
-  border: 2px solid var(--v-ink);
-  border-radius: 15px;
-  background: var(--v-surface);
-  box-shadow: 3px 3px 0 rgba(36, 31, 32, 0.12);
-  scroll-snap-align: start;
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease,
-    background 150ms ease;
-}
-
-.outing-map-stop-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 4px 4px 0 rgba(36, 31, 32, 0.18);
-}
-
-.outing-map-stop-pill-food {
-  background: linear-gradient(135deg, var(--v-base), var(--v-surface) 72%);
-}
-
-.outing-map-stop-pill-event {
-  background: linear-gradient(135deg, var(--v-base), var(--v-surface) 72%);
-}
-
-.outing-map-stop-pill-drinks {
-  background: linear-gradient(135deg, var(--v-base), var(--v-surface) 72%);
-}
-
-.outing-map-stop-pill b {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--v-ink);
-  border-radius: 999px;
-  background: var(--v-accent-soft);
-  font-size: 0.66rem;
-  font-weight: 900;
-}
-
-.outing-map-stop-pill i {
-  margin-top: 2px;
-  font-size: 0.98rem;
-  font-style: normal;
-}
-
-.outing-map-stop-pill > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.outing-map-stop-pill strong {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--v-ink);
-  font-size: 0.82rem;
-  font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
-}
-
-.outing-map-stop-pill small {
-  color: var(--v-ink-soft);
-  font-size: 0.62rem;
-  line-height: 1.3;
-}
-
-.outing-route-map-featured {
-  min-height: 340px;
-}
-
 /* Actions and summary: cleaner and more polished */
 
 .outing-stop-card-v3 {
@@ -2754,8 +2410,7 @@ button { cursor: pointer; }
 }
 
 .outing-stop-link,
-.outing-stop-controls button,
-.outing-route-panel-featured .outing-route-heading a {
+.outing-stop-controls button {
   transition:
     transform 150ms ease,
     box-shadow 150ms ease,
@@ -2763,17 +2418,9 @@ button { cursor: pointer; }
 }
 
 .outing-stop-link:hover,
-.outing-stop-controls button:hover:not(:disabled),
-.outing-route-panel-featured .outing-route-heading a:hover {
+.outing-stop-controls button:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: saturate(1.05);
-}
-
-@container (max-width: 390px) {
-
-  .outing-map-stop-pill {
-    width: min(220px, calc(100vw - 76px));
-  }
 }
 
 /* =========================================================
@@ -2805,106 +2452,6 @@ button { cursor: pointer; }
    Venture outing map reliability patch v0.1
    ========================================================= */
 
-.outing-route-map-shell {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 18px;
-  background:
-    linear-gradient(135deg, var(--v-base) 0%, var(--v-surface-2) 58%, var(--v-surface-2) 100%);
-}
-
-.outing-route-map-featured {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  min-height: 340px;
-  background: transparent;
-}
-
-.outing-route-map-featured .maplibregl-canvas,
-.outing-route-map-featured .maplibregl-canvas-container {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.outing-route-map-featured .maplibregl-ctrl-top-right {
-  top: 10px;
-  right: 10px;
-}
-
-.outing-route-map-featured .maplibregl-ctrl-group {
-  overflow: hidden;
-  border: 1.5px solid var(--v-ink);
-  border-radius: 12px;
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--v-accent) 85%, transparent);
-}
-
-.outing-route-map-featured .maplibregl-ctrl-attrib {
-  max-width: calc(100% - 24px);
-  border-radius: 9px 0 0 0;
-  font-size: 9px;
-}
-
-.outing-route-map-status {
-  position: absolute;
-  z-index: 8;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 7px;
-  padding: 28px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--v-base) 97%, transparent), color-mix(in srgb, var(--v-surface-2) 97%, transparent));
-  color: var(--v-ink);
-  text-align: center;
-}
-
-.outing-route-map-status > span {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 2px solid var(--v-ink);
-  border-radius: 18px;
-  background: var(--v-accent-soft);
-  box-shadow: 3px 3px 0 var(--v-primary);
-  font-size: 1.45rem;
-  animation: ventureOutingMapPulse 1.35s ease-in-out infinite;
-}
-
-.outing-route-map-status strong {
-  font-size: 0.96rem;
-}
-
-.outing-route-map-status small {
-  max-width: 31ch;
-  color: var(--v-ink-soft);
-  font-size: 0.72rem;
-  line-height: 1.45;
-}
-
-.outing-route-map-status button {
-  min-height: 42px;
-  margin-top: 4px;
-  padding: 9px 14px;
-  border: 2px solid var(--v-ink);
-  border-radius: 13px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font: inherit;
-  font-size: 0.72rem;
-  font-weight: 900;
-  box-shadow: 3px 3px 0 var(--v-accent-soft);
-  cursor: pointer;
-}
-
-.outing-route-map-status.error > span {
-  background: var(--v-surface);
-}
-
 @keyframes ventureOutingMapPulse {
   0%, 100% {
     transform: translateY(0) scale(1);
@@ -2914,27 +2461,6 @@ button { cursor: pointer; }
   }
 }
 
-@media (max-width: 420px) {
-  .outing-route-map-featured {
-    min-height: 300px;
-  }
-
-  .outing-route-map-status {
-    padding: 20px;
-  }
-
-  .outing-route-map-status > span {
-    width: 46px;
-    height: 46px;
-    font-size: 1.25rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .outing-route-map-status > span {
-    animation: none;
-  }
-}
 /* MapLibre updates marker coordinates through an inline transform while the map moves.
    Never animate that transform, or pins visually trail behind their real locations. */
 .maplibregl-marker {
@@ -2951,7 +2477,6 @@ button { cursor: pointer; }
   user-select: none;
   -webkit-user-drag: none;
 }
-
 
 /* Outing builder: a focused task, so the app header and tabs step aside. */
 body.venture-builder-route .app-header,

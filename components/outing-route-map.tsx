@@ -27,6 +27,13 @@ import type {
   GeneratedOutingPlan
 } from "@/lib/saved-outings";
 
+import {
+  LineIcon,
+  type LineIconName
+} from "@/components/line-icon";
+
+import styles from "./outing-route-map.module.css";
+
 type OutingRouteMapProps = {
   plan: GeneratedOutingPlan;
 };
@@ -113,43 +120,7 @@ function createPopupContent(
 function getStopIcon(
   stop:
     GeneratedOutingPlan["stops"][number]
-): string {
-  if (
-    stop.kind === "event" ||
-    stop.listing.type === "event"
-  ) {
-    return "🎟";
-  }
-
-  if (stop.kind === "drinks") {
-    return "🍸";
-  }
-
-  return "🍽";
-}
-
-function getStopKindLabel(
-  stop:
-    GeneratedOutingPlan["stops"][number]
-): string {
-  if (
-    stop.kind === "event" ||
-    stop.listing.type === "event"
-  ) {
-    return "Event";
-  }
-
-  if (stop.kind === "drinks") {
-    return "Drinks";
-  }
-
-  return "Food";
-}
-
-function getStopKindClassName(
-  stop:
-    GeneratedOutingPlan["stops"][number]
-): string {
+): LineIconName {
   if (
     stop.kind === "event" ||
     stop.listing.type === "event"
@@ -157,11 +128,9 @@ function getStopKindClassName(
     return "event";
   }
 
-  if (stop.kind === "drinks") {
-    return "drinks";
-  }
-
-  return "food";
+  return stop.kind === "drinks"
+    ? "drinks"
+    : "food";
 }
 
 export function OutingRouteMap({
@@ -186,6 +155,16 @@ export function OutingRouteMap({
     retryVersion,
     setRetryVersion
   ] = useState(0);
+
+  const [
+    activeOrder,
+    setActiveOrder
+  ] = useState<number | null>(null);
+
+  const markersRef =
+    useRef(
+      new Map<number, maplibregl.Marker>()
+    );
 
   const orderedStops =
     useMemo(
@@ -260,6 +239,9 @@ export function OutingRouteMap({
 
     setMapStatus("loading");
 
+    const markerByOrder =
+      markersRef.current;
+
     const mapConfiguration =
       getVentureMapConfiguration();
 
@@ -328,7 +310,7 @@ export function OutingRouteMap({
       element.type = "button";
       element.draggable = false;
       element.className =
-        "outing-route-marker";
+        styles.marker;
 
       element.textContent =
         String(
@@ -342,7 +324,7 @@ export function OutingRouteMap({
 
       const popup =
         new maplibregl.Popup({
-          offset: 24,
+          offset: 20,
           closeButton: false,
           closeOnClick: true
         }).setDOMContent(
@@ -354,7 +336,7 @@ export function OutingRouteMap({
       const marker =
         new maplibregl.Marker({
           element,
-          anchor: "bottom",
+          anchor: "center",
           draggable: false
         })
           .setLngLat([
@@ -365,6 +347,18 @@ export function OutingRouteMap({
           .addTo(map);
 
       markers.push(marker);
+      markerByOrder.set(
+        coordinateStop.stop.order,
+        marker
+      );
+
+      element.addEventListener(
+        "click",
+        () =>
+          setActiveOrder(
+            coordinateStop.stop.order
+          )
+      );
 
       bounds.extend([
         coordinateStop.longitude,
@@ -408,6 +402,21 @@ export function OutingRouteMap({
       });
     };
 
+    // Route line in the app's own colours (coral on a base-colour halo),
+    // read from the theme so light and dark mode both match.
+    const themeStyles =
+      getComputedStyle(container);
+    const routeColors = {
+      line:
+        themeStyles
+          .getPropertyValue("--v-primary")
+          .trim() || "#e5484d",
+      halo:
+        themeStyles
+          .getPropertyValue("--v-base")
+          .trim() || "#ffffff"
+    };
+
     const handleLoad = () => {
       mapReady = true;
       window.clearTimeout(
@@ -449,9 +458,9 @@ export function OutingRouteMap({
             "line-join": "round"
           },
           paint: {
-            "line-color": "#fce7f0",
-            "line-width": 10,
-            "line-opacity": 0.82
+            "line-color": routeColors.halo,
+            "line-width": 9,
+            "line-opacity": 0.9
           }
         });
 
@@ -466,7 +475,7 @@ export function OutingRouteMap({
             "line-join": "round"
           },
           paint: {
-            "line-color": "#be185d",
+            "line-color": routeColors.line,
             "line-width": 4,
             "line-opacity": 0.96,
             "line-dasharray": [
@@ -527,6 +536,7 @@ export function OutingRouteMap({
       markers.forEach(
         (marker) => marker.remove()
       );
+      markerByOrder.clear();
 
       stopFollowingTheme();
       map.remove();
@@ -537,107 +547,138 @@ export function OutingRouteMap({
     retryVersion
   ]);
 
+  function focusStop(
+    order: number
+  ) {
+    setActiveOrder(order);
+
+    const map = mapRef.current;
+    const marker =
+      markersRef.current.get(order);
+
+    if (!map || !marker) {
+      return;
+    }
+
+    markersRef.current.forEach(
+      (other) => {
+        if (
+          other !== marker &&
+          other.getPopup()?.isOpen()
+        ) {
+          other.togglePopup();
+        }
+      }
+    );
+
+    map.easeTo({
+      center: marker.getLngLat(),
+      zoom: Math.max(map.getZoom(), 14),
+      duration: 500
+    });
+
+    if (!marker.getPopup()?.isOpen()) {
+      marker.togglePopup();
+    }
+  }
+
+  useEffect(() => {
+    markersRef.current.forEach(
+      (marker, order) => {
+        marker
+          .getElement()
+          .classList.toggle(
+            styles.markerActive,
+            order === activeOrder
+          );
+      }
+    );
+  }, [activeOrder, mapStatus]);
+
   return (
-    <section className="outing-route-panel outing-route-panel-featured">
-      <div className="outing-route-heading">
+    <section
+      className={styles.panel}
+      aria-label="Route map"
+    >
+      <div className={styles.header}>
         <div>
-          <span>
-            START WITH THE MAP
-          </span>
-
-          <h2>
-            Your route at a glance
-          </h2>
-
+          <h2>Route map</h2>
           <p>
-            Tap a numbered marker to
-            preview each stop.
+            {coordinateStops.length > 1
+              ? "Tap a stop to find it on the map."
+              : "Tap the marker for details."}
           </p>
         </div>
 
         {googleMapsUrl ? (
           <a
+            className={styles.googleLink}
             href={googleMapsUrl}
             target="_blank"
             rel="noreferrer"
           >
-            <span aria-hidden="true">
-              G
-            </span>
-            Open full route in Google Maps
-            <b aria-hidden="true">
-              ↗
-            </b>
+            Google Maps
+            <LineIcon name="external" />
           </a>
         ) : null}
       </div>
 
-      <div className="outing-map-stop-strip">
-        {orderedStops.map(
-          (stop) => {
-            const kindClassName =
-              getStopKindClassName(
-                stop
-              );
-
-            return (
-              <article
-                className={`outing-map-stop-pill outing-map-stop-pill-${kindClassName}`}
+      {coordinateStops.length > 1 ? (
+        <ol className={styles.stops}>
+          {coordinateStops.map(
+            ({ stop }) => (
+              <li
                 key={`${stop.listing.type}-${stop.listing.id}-${stop.order}`}
               >
-                <b>{stop.order}</b>
-
-                <i aria-hidden="true">
-                  {getStopIcon(stop)}
-                </i>
-
-                <div>
-                  <strong>
+                <button
+                  type="button"
+                  className={`${styles.stop} ${
+                    activeOrder === stop.order
+                      ? styles.stopActive
+                      : ""
+                  }`}
+                  aria-pressed={
+                    activeOrder === stop.order
+                  }
+                  onClick={() =>
+                    focusStop(stop.order)
+                  }
+                >
+                  <span className={styles.stopNumber}>
+                    {stop.order}
+                  </span>
+                  <LineIcon
+                    name={getStopIcon(stop)}
+                  />
+                  <span className={styles.stopName}>
                     {stop.listing.name}
-                  </strong>
-
-                  <small>
-                    {getStopKindLabel(
-                      stop
-                    )}
-                    {stop.listing.neighbourhood
-                      ? ` • ${stop.listing.neighbourhood}`
-                      : ""}
-                  </small>
-                </div>
-              </article>
-            );
-          }
-        )}
-      </div>
+                  </span>
+                </button>
+              </li>
+            )
+          )}
+        </ol>
+      ) : null}
 
       {coordinateStops.length > 0 ? (
-        <div className="outing-route-map-shell">
+        <div className={styles.mapShell}>
           <div
             ref={containerRef}
-            className="outing-route-map outing-route-map-featured"
+            className={styles.map}
             role="region"
-            aria-label="Map showing the generated outing route"
+            aria-label="Map showing the outing route"
           />
 
           {mapStatus !== "ready" ? (
             <div
-              className={`outing-route-map-status ${
-                mapStatus === "error"
-                  ? "error"
-                  : ""
-              }`}
+              className={styles.status}
               role={
                 mapStatus === "error"
                   ? "alert"
                   : "status"
               }
             >
-              <span aria-hidden="true">
-                {mapStatus === "error"
-                  ? "🗺"
-                  : "⌖"}
-              </span>
+              <LineIcon name="map" />
 
               <strong>
                 {mapStatus === "error"
@@ -645,48 +686,37 @@ export function OutingRouteMap({
                   : "Loading your route map"}
               </strong>
 
-              <small>
-                {mapStatus === "error"
-                  ? "Your itinerary is still available below. Check your connection and retry."
-                  : "Adding streets, stops, and route order."}
-              </small>
-
               {mapStatus === "error" ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRetryVersion(
-                      (current) =>
-                        current + 1
-                    )
-                  }
-                >
-                  Retry map
-                </button>
+                <>
+                  <small>
+                    Your stops are still listed below.
+                    Check your connection and retry.
+                  </small>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRetryVersion(
+                        (current) =>
+                          current + 1
+                      )
+                    }
+                  >
+                    Retry map
+                  </button>
+                </>
               ) : null}
             </div>
           ) : null}
         </div>
       ) : (
-        <div className="outing-route-unavailable">
-          <span aria-hidden="true">
-            ◉
-          </span>
-
-          <p>
-            A route preview is not
-            available because these
-            listings do not all have
-            confirmed coordinates.
-          </p>
-        </div>
+        <p className={styles.unavailable}>
+          <LineIcon name="pin" />
+          A map preview isn&apos;t available
+          because some stops don&apos;t have a
+          confirmed location yet.
+        </p>
       )}
-
-      <p className="outing-route-note">
-        Venture shows the outing order.
-        Google Maps calculates live
-        streets, transit, and traffic.
-      </p>
     </section>
   );
 }

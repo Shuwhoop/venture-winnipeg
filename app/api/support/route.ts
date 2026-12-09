@@ -3,16 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 type SupportBody = { name?: unknown; email?: unknown; category?: unknown; message?: unknown; website?: unknown };
-type RateState = { count: number; resetAt: number };
-const rateState = new Map<string, RateState>();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_MESSAGES = 5;
 
 function cleanText(value: unknown, maxLength: number) { return typeof value === "string" ? value.trim().slice(0, maxLength) : ""; }
 function validEmail(value: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
 function escapeHtml(value: string) { return value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
-function requestKey(request: NextRequest) { return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown"; }
-function allowMessage(key: string) { const now=Date.now(); const current=rateState.get(key); if(!current||current.resetAt<=now){rateState.set(key,{count:1,resetAt:now+WINDOW_MS}); return true;} if(current.count>=MAX_MESSAGES)return false; current.count+=1; rateState.set(key,current); return true; }
 
 export async function POST(request: NextRequest) {
   const limited = await limitPublicWrite(request, {
@@ -33,7 +27,6 @@ export async function POST(request: NextRequest) {
   const name=cleanText(body.name,80); const email=cleanText(body.email,180).toLowerCase(); const category=cleanText(body.category,80)||"General help"; const message=cleanText(body.message,4000);
   if(!validEmail(email)) return NextResponse.json({ok:false,message:"Enter a valid email address."},{status:400});
   if(message.length<8) return NextResponse.json({ok:false,message:"Add a little more detail so Venture can help."},{status:400});
-  if(!allowMessage(requestKey(request))) return NextResponse.json({ok:false,message:"Too many messages were sent recently. Try again in a few minutes."},{status:429});
   const resendKey=process.env.RESEND_API_KEY;
   if(!resendKey) return NextResponse.json({ok:false,message:"Venture support email is temporarily unavailable."},{status:503});
   const from=process.env.VENTURE_EMAIL_FROM ?? "Venture by Boogie Bangers <venture@updates.boogiebangers.com>";

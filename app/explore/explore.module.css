@@ -2805,3 +2805,16 @@
 :global(:root[data-theme="dark"]) .mapPopup.mapPopup strong {
   color: var(--v-ink);
 }
+
+/* Line icons in place of text glyphs (map, list, pin). */
+.glyph {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+.viewSwitcher .glyph {
+  width: 16px;
+  height: 16px;
+}

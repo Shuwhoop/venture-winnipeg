@@ -13,6 +13,7 @@ import {
 import {
   OutingRouteMap
 } from "@/components/outing-route-map";
+import { LineIcon } from "@/components/line-icon";
 import {
   VisitButton
 } from "@/components/visit-button";
@@ -2235,7 +2236,7 @@ export default function OutingResultsPage() {
                                   void openReplacementOptions(stop.order);
                                 }}
                               >
-                                <span aria-hidden="true">↻</span>
+                                <span aria-hidden="true"><LineIcon name="swap" /></span>
                                 Replace stop
                               </button>
 
@@ -2246,7 +2247,7 @@ export default function OutingResultsPage() {
                                   setOpenStopMenuOrder(null);
                                 }}
                               >
-                                <span aria-hidden="true">⌄</span>
+                                <span aria-hidden="true"><LineIcon name="details" /></span>
                                 {expanded ? "Hide details" : "View details"}
                               </button>
 
@@ -2260,7 +2261,7 @@ export default function OutingResultsPage() {
                                   );
                                 }}
                               >
-                                <span aria-hidden="true">↕</span>
+                                <span aria-hidden="true"><LineIcon name="move" /></span>
                                 Move in route
                               </button>
 
@@ -2270,7 +2271,7 @@ export default function OutingResultsPage() {
                                 rel="noreferrer"
                                 onClick={() => setOpenStopMenuOrder(null)}
                               >
-                                <span aria-hidden="true">↗</span>
+                                <span aria-hidden="true"><LineIcon name="directions" /></span>
                                 Open directions
                               </a>
 
@@ -2286,7 +2287,7 @@ export default function OutingResultsPage() {
                                   void handleRemoveStop(stop.order);
                                 }}
                               >
-                                <span aria-hidden="true">−</span>
+                                <span aria-hidden="true"><LineIcon name="remove" /></span>
                                 Remove stop
                               </button>
                             </div>

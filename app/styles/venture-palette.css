@@ -175,13 +175,6 @@ body {
   border-bottom-color: var(--v-surface);
 }
 
-/* Dark mode: numbered stops on the outing route map get a light ring so
-   they stand out on the night map. */
-:root[data-theme="dark"] .outing-route-marker {
-  border-color: var(--v-ink);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-}
-
 /* Header theme switch. */
 .theme-toggle {
   display: inline-grid;
