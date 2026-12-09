@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 2 (results page in the 5A layout)
+- Results page reorganized to match the picked 5A design; every feature kept.
+  Order: title + one status line, Your plan card, warnings / timing check
+  (compact), "Your stops" with Map and Reorder buttons, a numbered timeline of
+  compact stop cards (photo or kind tint, time · type, name, area · price ·
+  length, ••• menu, Details), a dashed "Add a stop" row (+ Food / Event /
+  Drinks), a "More" list (Mark complete, Swap unlocked stops, Build a fresh
+  version), a short estimates note, and a sticky Share / Save bar above the
+  bottom nav. Page is about half as long as before.
+- Removed: the hero route art and status pill, the "Full route ready" card,
+  the big action dock, the Quick route strip (the timeline is short enough
+  now), and `share-outing-button.tsx`.
+- New: `results/results-v5.module.css`; `formatStopClock` and `getKindWord`
+  in `results-helpers.ts`.
+- `npm run check` passed (37 warnings, 80 tests, build). Checked with phone
+  screenshots in light and dark mode, including the menu, details and reorder.
+- Follow-up: many classes in `results-refresh.module.css` and the old
+  `outing-results-hero-v3` / `outing-action-dock` global styles are now
+  unused and can be deleted.
+
 ## 2026-12-08 — Claude session 8 (new 4-step outing builder)
 - Canvas with the picks: https://claude.ai/artifact/AQMhB6cPqZGxmFgpH5gw7p
   (1A animated occasions, 2A layout with 2B's day strip, 3B lineup, 4, 5A).

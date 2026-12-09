@@ -20,6 +20,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 
 import styles from "./results-refresh.module.css";
+import v from "./results-v5.module.css";
 import { PlanSummaryCard } from "./plan-summary-card";
 
 import {
@@ -65,11 +66,9 @@ import {
   getDirectionsUrl,
   getListingSearchText,
   getStopKind,
-  getKindDetails,
-  getBuildMethodLabel,
-  formatMixSummary,
-  getRecipeItems,
-  countRequestedStops
+  countRequestedStops,
+  formatStopClock,
+  getKindWord
 } from "./results-helpers";
 
 import {
@@ -81,14 +80,12 @@ import {
   StopFactIcon,
   LockRouteIcon,
   CompleteRouteIcon,
-  ReorderRouteIcon
+  ReorderRouteIcon,
+  ShareRouteIcon
 } from "./results-icons";
 import {
   shareOuting
 } from "./share-outing";
-import {
-  ShareOutingButton
-} from "./share-outing-button";
 
 type AddStopOption = {
   key: string;
@@ -607,11 +604,6 @@ export default function OutingResultsPage() {
         draft?.totalStops ||
         actualStopCount
       )
-    );
-
-  const recipeItems =
-    getRecipeItems(
-      plan?.actualMix
     );
 
   const missingStopCount =
@@ -1874,58 +1866,43 @@ export default function OutingResultsPage() {
   }
   return (
     <main
-      className={`outing-results-page outing-results-v3 ${styles.refreshRoot}`}
+      className={`outing-results-page outing-results-v3 ${styles.refreshRoot} ${v.page}`}
       data-plan-status={
         status === "ready"
           ? planStatus
           : status
       }
     >
-      <header className="outing-results-heading outing-results-hero-v3">
-        <div className="outing-results-hero-copy">
-          <div className={styles.heroEyebrowRow}>
-            <span>
-              VENTURE BUILDER
-            </span>
+      <header className={v.hero}>
+        <small className={v.eyebrow}>
+          {status === "ready" && plan
+            ? planStatus === "complete"
+              ? "YOUR OUTING IS READY"
+              : planStatus === "partial"
+                ? "ALMOST READY"
+                : "NO ROUTE YET"
+            : "BUILDING YOUR OUTING"}
+        </small>
 
-            {status === "ready" && plan ? (
-              <span
-                className={`${styles.statusPill} ${styles[planStatus]}`}
-              >
-                {planStatus === "complete"
-                  ? "✓ Complete"
-                  : planStatus === "partial"
-                    ? "◒ Partial"
-                    : "! Needs changes"}
-              </span>
+        <h1>{plan ? plan.title : "Building your outing"}</h1>
+
+        {status === "ready" && plan ? (
+          <p className={v.heroNote}>
+            {planStatus === "complete"
+              ? plan.anchorListingName
+                ? `Built around ${plan.anchorListingName}. Times and travel are checked.`
+                : `${actualStopCount} ${actualStopCount === 1 ? "stop" : "stops"}, with times and travel checked.`
+              : planStatus === "partial"
+                ? `${actualStopCount} of ${requestedStopCount} stops fit your time window.`
+                : "No stops fit yet. Try a wider area, a longer window or a bigger budget."}
+            {planStatus !== "complete" ? (
+              <>
+                {" "}
+                <Link href="/build-outing">Edit search</Link>
+              </>
             ) : null}
-          </div>
-
-          <h1>
-            {plan
-              ? plan.title
-              : "Building your outing"}
-          </h1>
-
-          <p>
-            {plan
-              ? getBuildMethodLabel(
-                  plan.buildMethod
-                )
-              : "Connecting Winnipeg listings into one route."}
           </p>
-        </div>
-
-        <div
-          className="outing-results-route-art"
-          aria-hidden="true"
-        >
-          <span>1</span>
-          <i />
-          <span>2</span>
-          <i />
-          <span>3</span>
-        </div>
+        ) : null}
       </header>
 
       {status === "ready" && plan ? (
@@ -2018,389 +1995,40 @@ export default function OutingResultsPage() {
       {status === "ready" &&
       plan ? (
         <>
-          <section className="outing-map-first-stage">
-            <button className="outing-map-toggle" type="button" aria-expanded={showRouteMap}
-              aria-controls="outing-route-map" onClick={() => setShowRouteMap(value => !value)}>
-              <span><strong>{showRouteMap ? "Hide route map" : "View map & directions"}</strong>
-                <small>{plan.stops.length} stops · {plan.transportation}</small></span>
-              <span aria-hidden="true">{showRouteMap ? "−" : "+"}</span>
-            </button>
-            <div id="outing-route-map">{showRouteMap ? <OutingRouteMap plan={plan} /> : null}</div>
-
-            <div className={styles.routeRecipeCard}>
-              <div className={styles.routeRecipeCopy}>
-                <span>YOUR ROUTE</span>
-
-                <strong>
-                  {formatMixSummary(plan.actualMix)}
-                </strong>
-
-                <small>
-                  {planStatus === "partial"
-                    ? `${actualStopCount} of ${requestedStopCount} requested stops fit the current window`
-                    : plan.anchorListingName
-                      ? `Built around ${plan.anchorListingName}`
-                      : `${actualStopCount} ${actualStopCount === 1 ? "stop" : "stops"} connected in itinerary order`}
-                </small>
-              </div>
-
-              <div
-                className={styles.routeRecipeIcons}
-                aria-label={formatMixSummary(plan.actualMix)}
-              >
-                {recipeItems.map((item, index) => (
-                  <span
-                    key={item.key}
-                    title={item.label}
-                    style={{ animationDelay: `${index * 90}ms` }}
-                  >
-                    {item.icon}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section
-            className={`outing-completeness-card ${planStatus}`}
-          >
-            <div>
-              <span>
-                {planStatus ===
-                "complete"
-                  ? "FULL ROUTE READY"
-                  : planStatus ===
-                      "partial"
-                    ? "PARTIAL ROUTE"
-                    : "NO ROUTE YET"}
-              </span>
-
-              <strong>
-                {planStatus ===
-                "complete"
-                  ? `All ${requestedStopCount} requested ${
-                      requestedStopCount === 1
-                        ? "stop is"
-                        : "stops are"
-                    } ready.`
-                  : planStatus ===
-                      "partial"
-                    ? `${actualStopCount} of ${requestedStopCount} stops found.`
-                    : "No stops fit yet."}
-              </strong>
-
-              <p>
-                {planStatus ===
-                "complete"
-                  ? "Times, travel, and current listing details were checked before building this route."
-                  : planStatus ===
-                      "partial"
-                    ? "The current filters were too tight to safely fill every slot. Edit the search or add a stop below."
-                    : "Try a wider area, longer outing, larger travel limit, or more flexible budget."}
-              </p>
-            </div>
-
-            {planStatus !==
-            "complete" ? (
-              <Link href="/build-outing">
-                Edit search
-              </Link>
-            ) : null}
-          </section>
-
-          <section className="outing-action-dock">
-            <button
-              className={
-                saved
-                  ? `saved ${styles.primaryAction}`
-                  : styles.primaryAction
-              }
-              type="button"
-              onClick={
-                handleSaveOuting
-              }
-            >
-              <span
-                className={`${styles.actionIcon} ${styles.saveIcon}`}
-                aria-hidden="true"
-              >
-                <SaveRouteIcon filled={saved} />
-              </span>
-
-              <span className={styles.actionCopy}>
-                <strong>
-                  {saved
-                    ? "Saved"
-                    : "Save outing"}
-                </strong>
-                <small>Keep it ready for later</small>
-              </span>
-            </button>
-
-            <ShareOutingButton
-              sharing={sharing}
-              onShare={() => {
-                void handleShareOuting();
-              }}
-            />
-
-            <button
-              type="button"
-              className={styles.completeAction}
-              onClick={openCompletionSheet}
-            >
-              <span
-                className={`${styles.actionIcon} ${styles.completeIcon}`}
-                aria-hidden="true"
-              >
-                <CompleteRouteIcon />
-              </span>
-
-              <span className={styles.actionCopy}>
-                <strong>Mark complete</strong>
-                <small>Confirm where you went</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={styles.refreshAction}
-              disabled={
-                refreshingUnlocked ||
-                replacingOrder !== null ||
-                addingKind !== null
-              }
-              onClick={() => {
-                void handleRefreshUnlocked();
-              }}
-            >
-              <span
-                className={`${styles.actionIcon} ${styles.refreshIcon} ${refreshingUnlocked ? styles.spinning : ""}`}
-                aria-hidden="true"
-              >
-                <RefreshRouteIcon />
-              </span>
-
-              <span className={styles.actionCopy}>
-                <strong>
-                  {refreshingUnlocked
-                    ? "Refreshing"
-                    : "Refresh unlocked"}
-                </strong>
-                <small>Keep favourites, switch the rest</small>
-              </span>
-            </button>
-          </section>
-
-          {actionMessage ? (
-            <div
-              className={`${styles.actionToast} ${removedStopUndo ? styles.undoToast : ""}`}
-              aria-live="polite"
-            >
-              <span className={styles.actionToastIcon} aria-hidden="true">
-                {removedStopUndo ? "−" : "✓"}
-              </span>
-              <p>{actionMessage}</p>
-              {removedStopUndo ? (
-                <button type="button" onClick={handleUndoRemove}>
-                  Undo
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-
-          <nav className={styles.routeNavigator} aria-label="Jump to a stop">
-            <div className={styles.routeNavigatorHeading}>
-              <span>QUICK ROUTE</span>
-              <strong>Tap a stop to jump there</strong>
-            </div>
-            <ol>
-              {plan.stops.map((stop) => (
-                <li key={`jump-${getOutingStopKey(stop)}`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      document
-                        .getElementById(getStopDomId(stop))
-                        ?.scrollIntoView({
-                          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-                          block: "center"
-                        });
-                    }}
-                  >
-                    <span>{stop.order}</span>
-                    <div>
-                      <small>{stop.startTime}</small>
-                      <strong>{stop.listing.name}</strong>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
-
-
-          <section className={`outing-add-stop-panel ${styles.addStopPanel}`}>
-            <div className={styles.addStopIntro}>
-              <span className={styles.addStopSpark} aria-hidden="true">+</span>
-              <div>
-                <span>EXTEND THE ROUTE</span>
-
-                <h2>
-                  {planStatus ===
-                  "partial"
-                    ? "Fill the missing stop"
-                    : "Add another stop"}
-                </h2>
-
-                <p>
-                  {planStatus ===
-                  "partial"
-                    ? "Choose what is missing and Venture will place it where the route still works."
-                    : "Add one more place without rebuilding the outing from scratch."}
-                </p>
-              </div>
-            </div>
-
-            <div className={`outing-add-stop-grid ${styles.addStopGrid}`}>
-              {(
-                [
-                  {
-                    kind:
-                      "food" as const,
-                    icon: "🍽",
-                    label: "Food"
-                  },
-                  {
-                    kind:
-                      "event" as const,
-                    icon: "🎟",
-                    label: "Event"
-                  },
-                  {
-                    kind:
-                      "drinks" as const,
-                    icon: "🍸",
-                    label: "Drinks"
-                  }
-                ]
-              ).map(
-                (option) => (
-                  <button
-                    type="button"
-                    key={option.kind}
-                    className={`${styles.addStopChoice} ${
-                      option.kind === "food"
-                        ? styles.foodChoice
-                        : option.kind === "event"
-                          ? styles.eventChoice
-                          : styles.drinksChoice
-                    }`}
-                    disabled={
-                      addingKind !== null ||
-                      replacingOrder !== null ||
-                      refreshingUnlocked ||
-                      removingOrder !== null ||
-                      plan.stops.length >= 5 ||
-                      (
-                        option.kind ===
-                          "drinks" &&
-                        plan.alcoholFree
-                      )
-                    }
-                    onClick={() => {
-                      void openAddStopOptions(
-                        option.kind
-                      );
-                    }}
-                  >
-                    <span className={styles.addStopIcon} aria-hidden="true">
-                      <AddStopIcon kind={option.kind} />
-                    </span>
-
-                    <span className={styles.addStopCopy}>
-                      <strong>
-                        {loadingAddStopOptions &&
-                        addStopSheetKind === option.kind
-                          ? "Finding options..."
-                          : `Choose ${option.label}`}
-                      </strong>
-                      <small>
-                        {option.kind === "food"
-                          ? "A nearby place to eat"
-                          : option.kind === "event"
-                            ? "An event that fits the timing"
-                            : "A drinks stop near the route"}
-                      </small>
-                    </span>
-
-                    <span className={styles.addStopArrow} aria-hidden="true">→</span>
-                  </button>
-                )
-              )}
-            </div>
-          </section>
-
           {allWarnings.length > 0 ? (
-            <section className="outing-warning-list">
-              {allWarnings.map(
-                (warning) => (
-                  <p key={warning}>
-                    <span
-                      aria-hidden="true"
-                    >
-                      !
-                    </span>
-                    {warning}
-                  </p>
-                )
-              )}
+            <section className={v.notes} aria-label="Things to know">
+              {allWarnings.map((warning) => (
+                <p key={warning}>
+                  <span aria-hidden="true">!</span>
+                  {warning}
+                </p>
+              ))}
             </section>
           ) : null}
 
           {visibleScheduleIssues.length > 0 ? (
-            <section className={styles.scheduleCheckCard} aria-live="polite">
-              <div className={styles.scheduleCheckHeader}>
-                <span className={styles.scheduleCheckIcon} aria-hidden="true">!</span>
-                <div>
-                  <small>SMART ROUTE CHECK</small>
-                  <h2>
-                    {visibleScheduleIssues.some(
-                      (issue) => issue.severity === "critical"
-                    )
-                      ? "This order needs attention"
-                      : "A few timing details to check"}
-                  </h2>
-                  <p>
-                    Venture checked fixed event times, travel gaps, and your selected outing window.
-                  </p>
-                </div>
-              </div>
+            <section className={v.check} aria-live="polite">
+              <strong>
+                {visibleScheduleIssues.some(
+                  (issue) => issue.severity === "critical"
+                )
+                  ? "This order needs attention"
+                  : "A few timing details to check"}
+              </strong>
 
-              <div className={styles.scheduleIssueList}>
+              <ul>
                 {visibleScheduleIssues.slice(0, 4).map((issue) => (
-                  <article
+                  <li
                     key={issue.id}
-                    className={
-                      issue.severity === "critical"
-                        ? styles.scheduleIssueCritical
-                        : styles.scheduleIssueWarning
-                    }
+                    className={issue.severity === "critical" ? v.critical : undefined}
                   >
-                    <span aria-hidden="true">
-                      {issue.severity === "critical" ? "×" : "!"}
-                    </span>
-                    <div>
-                      <strong>{issue.title}</strong>
-                      <p>{issue.message}</p>
-                    </div>
-                  </article>
+                    <b>{issue.title}</b> {issue.message}
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <div className={styles.scheduleCheckActions}>
+              <div className={v.checkActions}>
                 <button type="button" onClick={handleFixSchedule}>
-                  <span aria-hidden="true">↻</span>
                   Fix the timing
                 </button>
                 <button
@@ -2416,48 +2044,23 @@ export default function OutingResultsPage() {
           ) : null}
 
           {plan.stops.length > 0 ? (
-            <section className="outing-timeline outing-timeline-v3">
-              <div className={`section-heading ${styles.routeHeading}`}>
-                <div>
-                  <span>
-                    YOUR ROUTE
-                  </span>
-
-                  <h2 aria-live="polite">
-                    {planStatus === "partial" ? (
-                      <>
-                        <b
-                          className={styles.liveStopCount}
-                          key={`partial-${actualStopCount}`}
-                        >
-                          {actualStopCount}
-                        </b>{" "}
-                        of {requestedStopCount} stops found
-                      </>
-                    ) : (
-                      <>
-                        Your{" "}
-                        <b
-                          className={styles.liveStopCount}
-                          key={`complete-${actualStopCount}`}
-                        >
-                          {actualStopCount}
-                        </b>
-                        -stop outing
-                      </>
-                    )}
-                  </h2>
-
-                  <p>
-                    {routeEditMode
-                      ? "Press and hold the grip, then drag each stop into your preferred order."
-                      : "One smooth plan, with every stop in the order it makes sense."}
-                  </p>
-                </div>
+            <section className={v.route} aria-label="Your stops">
+              <div className={v.toolbar}>
+                <h2>Your stops</h2>
 
                 <button
                   type="button"
-                  className={styles.routeEditButton}
+                  className={v.toolButton}
+                  aria-expanded={showRouteMap}
+                  aria-controls="outing-route-map"
+                  onClick={() => setShowRouteMap((value) => !value)}
+                >
+                  {showRouteMap ? "Hide map" : "Map"}
+                </button>
+
+                <button
+                  type="button"
+                  className={v.toolButton}
                   aria-pressed={routeEditMode}
                   onClick={() => {
                     const nextMode = !routeEditMode;
@@ -2474,47 +2077,32 @@ export default function OutingResultsPage() {
                     );
                   }}
                 >
-                  <span aria-hidden="true">
-                    {routeEditMode ? "✓" : "↕"}
-                  </span>
-                  {routeEditMode
-                    ? "Done"
-                    : "Edit order"}
+                  {routeEditMode ? "Done" : "Reorder"}
                 </button>
               </div>
 
+              <div id="outing-route-map" className={showRouteMap ? v.map : undefined}>
+                {showRouteMap ? <OutingRouteMap plan={plan} /> : null}
+              </div>
+
               {routeEditMode ? (
-                <div
-                  className={styles.routeEditNotice}
-                  role="status"
-                >
+                <p className={v.editNotice} role="status">
                   <span aria-hidden="true"><ReorderRouteIcon /></span>
-                  <p>
-                    Hold the dotted grip and drag. Venture updates the numbering, map, travel legs, timing, saved outing, and share data.
-                  </p>
-                </div>
+                  Hold the dotted grip and drag, or use the arrows. Times, travel and the map update for you.
+                </p>
               ) : null}
 
-              {plan.stops.map(
-                (stop, stopIndex) => {
-                  const kind =
-                    getStopKind(stop);
-
-                  const kindDetails =
-                    getKindDetails(kind);
-
-                  const expanded =
-                    expandedOrders.includes(
-                      stop.order
-                    );
+              <ol className={v.timeline}>
+                {plan.stops.map((stop, stopIndex) => {
+                  const kind = getStopKind(stop);
+                  const expanded = expandedOrders.includes(stop.order);
+                  const locked = lockedOrders.includes(stop.order);
 
                   return (
-                    <div
+                    <li
                       id={getStopDomId(stop)}
-                      className={`outing-stop-wrapper outing-kind-${kind} ${
-                        routeEditMode
-                          ? styles.reorderableStop
-                          : ""
+                      className={`${v.stop} ${v[`kind-${kind}`]} ${
+                        routeEditMode ? styles.reorderableStop : ""
                       } ${
                         draggingStopKey === getOutingStopKey(stop)
                           ? styles.draggingStop
@@ -2523,120 +2111,103 @@ export default function OutingResultsPage() {
                       key={getOutingStopKey(stop)}
                       data-venture-stop-key={getOutingStopKey(stop)}
                       style={{
-                        animationDelay: `${Math.min(stopIndex, 6) * 90}ms`
+                        animationDelay: `${Math.min(stopIndex, 6) * 70}ms`
                       }}
                     >
-                      {stop.travelFromPreviousMinutes !==
-                      null ? (
-                        <div className={styles.travelConnector}>
-                          <span
-                            className={styles.travelRail}
-                            aria-hidden="true"
-                          >
-                            <i />
-                            <b>
-                              <TravelModeIcon mode={plan.transportation} />
-                            </b>
-                            <i />
+                      {stop.travelFromPreviousMinutes !== null ? (
+                        <p className={v.leg}>
+                          <span aria-hidden="true">
+                            <TravelModeIcon mode={plan.transportation} />
                           </span>
-
-                          <div className={styles.travelMain}>
-                            <span>NEXT STOP</span>
-                            <strong>
-                              {stop.travelFromPreviousMinutes} min
-                            </strong>
-                            <small>
-                              {plan.transportation} to {stop.listing.name}
-                            </small>
-                          </div>
-
-                          <div className={styles.travelArrival}>
-                            <span>EST. ARRIVAL</span>
-                            <strong>{stop.startTime}</strong>
-                          </div>
-                        </div>
+                          {stop.travelFromPreviousMinutes} min {plan.transportation.toLowerCase()}
+                        </p>
                       ) : null}
 
-                      <article className="outing-stop-card outing-stop-card-v3">
-                        {routeEditMode ? (
-                          <div className={styles.routeDragTools}>
-                            <button
-                              type="button"
-                              className={styles.routeDragHandle}
-                              aria-label={`Drag ${stop.listing.name} to reorder the outing`}
-                              onPointerDown={(event) =>
-                                handleStopDragStart(
-                                  event,
-                                  getOutingStopKey(stop)
-                                )
-                              }
-                              onPointerMove={handleStopDragMove}
-                              onPointerUp={handleStopDragEnd}
-                              onPointerCancel={handleStopDragEnd}
-                            >
-                              <span aria-hidden="true">
-                                <i />
-                                <i />
-                                <i />
-                                <i />
-                                <i />
-                                <i />
-                              </span>
-                            </button>
-
-                            <div className={styles.routeMoveButtons}>
-                              <button
-                                type="button"
-                                aria-label={`Move ${stop.listing.name} earlier`}
-                                disabled={stopIndex === 0}
-                                onClick={() =>
-                                  moveStopByDirection(
-                                    getOutingStopKey(stop),
-                                    -1
-                                  )
-                                }
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Move ${stop.listing.name} later`}
-                                disabled={stopIndex === plan.stops.length - 1}
-                                onClick={() =>
-                                  moveStopByDirection(
-                                    getOutingStopKey(stop),
-                                    1
-                                  )
-                                }
-                              >
-                                ↓
-                              </button>
-                            </div>
-                          </div>
-                        ) : null}
-
-                        <div className="outing-stop-order">
-                          {stop.order}
+                      <div className={v.stopRow}>
+                        <div className={v.rail} aria-hidden="true">
+                          <span>{stop.order}</span>
+                          <i />
                         </div>
 
-                        <div className="outing-stop-content">
-                          <div className="outing-stop-topline">
-                            <span>
-                              {stop.startTime}–
-                              {stop.endTime}
-                            </span>
+                        <article className={v.card}>
+                          {routeEditMode ? (
+                            <div className={styles.routeDragTools}>
+                              <button
+                                type="button"
+                                className={styles.routeDragHandle}
+                                aria-label={`Drag ${stop.listing.name} to reorder the outing`}
+                                onPointerDown={(event) =>
+                                  handleStopDragStart(
+                                    event,
+                                    getOutingStopKey(stop)
+                                  )
+                                }
+                                onPointerMove={handleStopDragMove}
+                                onPointerUp={handleStopDragEnd}
+                                onPointerCancel={handleStopDragEnd}
+                              >
+                                <span aria-hidden="true">
+                                  <i />
+                                  <i />
+                                  <i />
+                                  <i />
+                                  <i />
+                                  <i />
+                                </span>
+                              </button>
 
-                            <span className={styles.stopTopActions}>
-                              <small className={`outing-kind-badge kind-${kind}`}>
-                                <i className={styles.kindBadgeIcon} aria-hidden="true">
-                                  <AddStopIcon kind={kind} />
-                                </i>
-                                {kindDetails.label}
+                              <div className={styles.routeMoveButtons}>
+                                <button
+                                  type="button"
+                                  aria-label={`Move ${stop.listing.name} earlier`}
+                                  disabled={stopIndex === 0}
+                                  onClick={() =>
+                                    moveStopByDirection(
+                                      getOutingStopKey(stop),
+                                      -1
+                                    )
+                                  }
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Move ${stop.listing.name} later`}
+                                  disabled={stopIndex === plan.stops.length - 1}
+                                  onClick={() =>
+                                    moveStopByDirection(
+                                      getOutingStopKey(stop),
+                                      1
+                                    )
+                                  }
+                                >
+                                  ↓
+                                </button>
+                              </div>
+                            </div>
+                          ) : null}
+
+                          <div className={v.media}>
+                            {stop.listing.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={stop.listing.imageUrl} alt="" loading="lazy" />
+                            ) : (
+                              <span aria-hidden="true">
+                                <AddStopIcon kind={kind} />
+                              </span>
+                            )}
+                          </div>
+
+                          <div className={v.body}>
+                            <div className={v.cardTop}>
+                              <small className={v.when}>
+                                {formatStopClock(stop.startTime)} · {getKindWord(kind)}
+                                {locked ? " · Locked" : ""}
                               </small>
 
                               <button
                                 type="button"
-                                className={styles.stopMenuButton}
+                                className={v.menuButton}
                                 aria-label={`Edit ${stop.listing.name}`}
                                 aria-expanded={openStopMenuOrder === stop.order}
                                 onClick={() =>
@@ -2647,10 +2218,9 @@ export default function OutingResultsPage() {
                               >
                                 <span aria-hidden="true">•••</span>
                               </button>
-                            </span>
-                          </div>
+                            </div>
 
-                          {openStopMenuOrder === stop.order ? (
+                            {openStopMenuOrder === stop.order ? (
                             <div className={styles.stopMenuPanel}>
                               <button
                                 type="button"
@@ -2720,57 +2290,31 @@ export default function OutingResultsPage() {
                                 Remove stop
                               </button>
                             </div>
-                          ) : null}
+                            ) : null}
 
-                          <h2>
-                            {stop.listing.name}
-                          </h2>
+                            <h3 className={v.name}>{stop.listing.name}</h3>
 
-                          <p className="outing-stop-subtitle">
-                            {stop.listing.subtitle}
-                          </p>
+                            <p className={v.meta}>
+                              {[
+                                stop.listing.neighbourhood || "Winnipeg",
+                                formatCost(stop.estimatedCostCad),
+                                `${stop.durationMinutes} min`
+                              ].join(" · ")}
+                            </p>
 
+                            <button
+                              type="button"
+                              className={v.detailsToggle}
+                              aria-expanded={expanded}
+                              onClick={() => toggleStopDetails(stop.order)}
+                            >
+                              {expanded ? "Hide details" : "Details"}
+                              <i aria-hidden="true">
+                                <DetailChevron expanded={expanded} />
+                              </i>
+                            </button>
 
-                          <div className={styles.stopQuickFacts}>
-                            <span>
-                              <i aria-hidden="true"><StopFactIcon kind="location" /></i>
-                              {stop.listing.neighbourhood || "Winnipeg"}
-                            </span>
-
-                            <span>
-                              <i aria-hidden="true"><StopFactIcon kind="price" /></i>
-                              {formatCost(
-                                stop.estimatedCostCad
-                              )}
-                            </span>
-
-                            <span>
-                              <i aria-hidden="true"><StopFactIcon kind="duration" /></i>
-                              {stop.durationMinutes} min
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            className={styles.detailsToggle}
-                            aria-expanded={expanded}
-                            onClick={() =>
-                              toggleStopDetails(
-                                stop.order
-                              )
-                            }
-                          >
-                            <span>
-                              {expanded
-                                ? "Close stop plan"
-                                : "Plan this stop"}
-                            </span>
-                            <i aria-hidden="true">
-                              <DetailChevron expanded={expanded} />
-                            </i>
-                          </button>
-
-                          {expanded ? (
+                            {expanded ? (
                             <div className={styles.stopDetailsPanel}>
                               <div className={styles.hoursRow}>
                                 <span aria-hidden="true"><StopFactIcon kind="time" /></span>
@@ -2884,38 +2428,98 @@ export default function OutingResultsPage() {
                                 <i aria-hidden="true">→</i>
                               </Link>
                             </div>
-                          ) : null}
-                        </div>
-                      </article>
-                    </div>
+                            ) : null}
+                          </div>
+                        </article>
+                      </div>
+                    </li>
                   );
-                }
-              )}
+                })}
+              </ol>
             </section>
           ) : (
             <section className="outing-state-card">
-              <span aria-hidden="true">
-                ✦
-              </span>
-
-              <h2>
-                No trustworthy match yet
-              </h2>
-
+              <span aria-hidden="true">✦</span>
+              <h2>No trustworthy match yet</h2>
               <p>
-                Try another date, a
-                longer outing, a more
-                flexible budget, or
-                fewer category requests.
+                Try another date, a longer outing, a more flexible budget,
+                or fewer category requests.
               </p>
-
-              <Link href="/build-outing">
-                Edit outing
-              </Link>
+              <Link href="/build-outing">Edit outing</Link>
             </section>
           )}
 
-          <div className="outing-result-actions">
+          <section className={v.addStop} aria-label="Add a stop">
+            <strong>
+              {planStatus === "partial" ? "Fill the missing stop" : "Add a stop"}
+            </strong>
+
+            <div>
+              {(
+                [
+                  { kind: "food" as const, label: "Food" },
+                  { kind: "event" as const, label: "Event" },
+                  { kind: "drinks" as const, label: "Drinks" }
+                ]
+              ).map((option) => (
+                <button
+                  type="button"
+                  key={option.kind}
+                  disabled={
+                    addingKind !== null ||
+                    replacingOrder !== null ||
+                    refreshingUnlocked ||
+                    removingOrder !== null ||
+                    plan.stops.length >= 5 ||
+                    (option.kind === "drinks" && plan.alcoholFree)
+                  }
+                  onClick={() => {
+                    void openAddStopOptions(option.kind);
+                  }}
+                >
+                  <span aria-hidden="true">
+                    <AddStopIcon kind={option.kind} />
+                  </span>
+                  {loadingAddStopOptions && addStopSheetKind === option.kind
+                    ? "Finding…"
+                    : `+ ${option.label}`}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className={v.more} aria-label="More options">
+            <button type="button" onClick={openCompletionSheet}>
+              <span aria-hidden="true"><CompleteRouteIcon /></span>
+              <span>
+                <strong>Mark complete</strong>
+                <small>Tell Venture where you went</small>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={
+                refreshingUnlocked ||
+                replacingOrder !== null ||
+                addingKind !== null
+              }
+              onClick={() => {
+                void handleRefreshUnlocked();
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className={refreshingUnlocked ? styles.spinning : undefined}
+              >
+                <RefreshRouteIcon />
+              </span>
+              <span>
+                <strong>{refreshingUnlocked ? "Swapping…" : "Swap unlocked stops"}</strong>
+                <small>Keep locked stops, change the rest</small>
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -2923,34 +2527,58 @@ export default function OutingResultsPage() {
               }}
             >
               <span aria-hidden="true">↻</span>
-              Build a fresh version
+              <span>
+                <strong>Build a fresh version</strong>
+                <small>Same plan, new picks</small>
+              </span>
+            </button>
+          </section>
+
+          <p className={v.fine}>
+            Times, travel and prices are estimates. Check hours, tickets and
+            directions with the venue before you head out.
+          </p>
+
+          {actionMessage ? (
+            <div
+              className={`${styles.actionToast} ${removedStopUndo ? styles.undoToast : ""}`}
+              aria-live="polite"
+            >
+              <span className={styles.actionToastIcon} aria-hidden="true">
+                {removedStopUndo ? "−" : "✓"}
+              </span>
+              <p>{actionMessage}</p>
+              {removedStopUndo ? (
+                <button type="button" onClick={handleUndoRemove}>
+                  Undo
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className={v.bar}>
+            <button
+              type="button"
+              className={v.share}
+              disabled={sharing}
+              onClick={() => {
+                void handleShareOuting();
+              }}
+            >
+              <span aria-hidden="true"><ShareRouteIcon /></span>
+              {sharing ? "Creating link…" : "Share"}
             </button>
 
-            <Link href="/build-outing">
-              <span aria-hidden="true">✎</span>
-              Edit preferences
-            </Link>
-          </div>
-
-          {/* VENTURE RESULTS FLOW POLISH V1.3 */}
-          <aside
-            className={styles.routeEstimateNote}
-            aria-label="Planning estimates"
-          >
-            <span
-              className={styles.routeEstimateIcon}
-              aria-hidden="true"
+            <button
+              type="button"
+              className={`${v.save} ${saved ? v.saved : ""}`}
+              aria-pressed={saved}
+              onClick={handleSaveOuting}
             >
-              i
-            </span>
-
-            <div>
-              <strong>Plan with a little wiggle room.</strong>
-              <p>
-                Route order, travel and arrival times, prices, and outing totals are estimates based on the latest information Venture has available. Traffic, transit delays, venue availability, menu prices, tickets, cover charges, taxes, tips, and other costs can change. Check final hours, reservations, prices, and directions with the venue or your navigation app before heading out.
-              </p>
-            </div>
-          </aside>
+              <span aria-hidden="true"><SaveRouteIcon filled={saved} /></span>
+              {saved ? "Saved" : "Save outing"}
+            </button>
+          </div>
         </>
       ) : null}
       {completionSheetOpen &&

@@ -273,3 +273,33 @@ export function countRequestedStops(
     mix.drinks
   );
 }
+
+export function formatStopClock(
+  time: string
+): string {
+  const match = /^(\d{1,2}):(\d{2})/.exec(time);
+
+  if (!match) {
+    return time;
+  }
+
+  const hours = Number(match[1]) % 24;
+  const suffix = hours >= 12 ? "pm" : "am";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+
+  return `${hour12}:${match[2]} ${suffix}`;
+}
+
+export function getKindWord(
+  kind: StopKind
+): string {
+  if (kind === "event") {
+    return "Event";
+  }
+
+  if (kind === "drinks") {
+    return "Drinks";
+  }
+
+  return "Food";
+}
