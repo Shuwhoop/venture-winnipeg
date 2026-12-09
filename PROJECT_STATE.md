@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 4 (back-end safety before beta)
+
+- **Map table locked** (migration `20261209140000_lock_spatial_ref_sys.sql`):
+  visitors could write to PostGIS's `spatial_ref_sys`; now read-only for
+  `anon`/`authenticated`. If the role can't change it, it prints a notice
+  instead of failing.
+- **Shared rate limits** (migration `20261209141000_shared_rate_limits.sql`):
+  new `api_rate_limits` table + `consume_rate_limit()` (server only, hashed
+  keys, no raw IPs). `protectMutationRequest` (outings) now uses it, and is
+  async. Until the migration runs it falls back to the old in-memory counter.
+- **Public forms had no limit at all**; now limited per hour: suggestions 8,
+  reports 10, business claims 5, support 5, newsletter suggestions 5,
+  explore requests 10 (`limitPublicWrite` in `lib/api/production-protection.ts`).
+- **Past events**: already handled. Every public query filters
+  `expires_at > now`; imports set it to 24 h after the event ends. No job needed.
+  (Side effect: an event stays visible for a day after it ends.)
+- **Migration drift**: `supabase/checks/schema-snapshot.sql` (read-only) lists
+  live tables, functions, buckets, policies and migration records, for
+  comparing with the repo. Migrations pasted into the SQL Editor are not
+  recorded there, which explains most of the "drift".
+- Prince to do: turn on backups / download one; run both migrations; run the
+  snapshot and send the result.
+- Check: lint 33 warnings, 84 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 3 (Listings hub + full-size photos)
 
 - New admin **Listings hub** at `/admin/listings` (menu "Listings" now goes here;

@@ -1,3 +1,4 @@
+import { limitPublicWrite } from "@/lib/api/production-protection";
 import {
   NextResponse
 } from "next/server";
@@ -406,6 +407,17 @@ function parseEvent(
 export async function POST(
   request: Request
 ) {
+  const limited = await limitPublicWrite(request, {
+    scope: "submission",
+    limit: 8,
+    windowMs: 60 * 60 * 1000,
+    message: "You have sent several suggestions in a short time. Try again in a little while."
+  });
+
+  if (limited) {
+    return limited;
+  }
+
   let rawBody: string;
 
   try {

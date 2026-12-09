@@ -683,7 +683,7 @@ export async function POST(
   request: Request,
   context: RouteContext
 ) {
-  const blocked = protectMutationRequest(
+  const blocked = await protectMutationRequest(
     request,
     {
       scope: "group-action-ip",

@@ -1,3 +1,4 @@
+import { limitPublicWrite } from "@/lib/api/production-protection";
 import {
   NextResponse
 } from "next/server";
@@ -51,6 +52,17 @@ function validEmail(
 export async function POST(
   request: Request
 ) {
+  const limited = await limitPublicWrite(request, {
+    scope: "explore-request",
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+    message: "You have sent several requests in a short time. Try again in a little while."
+  });
+
+  if (limited) {
+    return limited;
+  }
+
   let body: Record<string, unknown>;
 
   try {

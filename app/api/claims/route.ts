@@ -1,3 +1,4 @@
+import { limitPublicWrite } from "@/lib/api/production-protection";
 import {
   NextResponse
 } from "next/server";
@@ -75,6 +76,17 @@ function validHttpUrl(
 export async function POST(
   request: Request
 ) {
+  const limited = await limitPublicWrite(request, {
+    scope: "claim",
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    message: "You have sent several claim requests in a short time. Try again later."
+  });
+
+  if (limited) {
+    return limited;
+  }
+
   if (!isSameOrigin(request)) {
     return NextResponse.json(
       {

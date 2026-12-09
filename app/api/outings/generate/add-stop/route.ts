@@ -2265,7 +2265,7 @@ async function handleAddStopPost(
 export async function POST(
   request: Request
 ) {
-  const blocked = protectMutationRequest(
+  const blocked = await protectMutationRequest(
     request,
     {
       scope: "outing-add-stop",

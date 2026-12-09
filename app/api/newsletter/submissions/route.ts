@@ -1,3 +1,4 @@
+import { limitPublicWrite } from "@/lib/api/production-protection";
 import { NextResponse } from "next/server";
 
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -26,6 +27,17 @@ function validEmail(value: string) {
 }
 
 export async function POST(request: Request) {
+  const limited = await limitPublicWrite(request, {
+    scope: "newsletter-submission",
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+    message: "You have sent several suggestions in a short time. Try again later."
+  });
+
+  if (limited) {
+    return limited;
+  }
+
   let body: Record<string, unknown> = {};
 
   try {

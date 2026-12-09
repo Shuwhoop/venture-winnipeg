@@ -1,5 +1,9 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+
 type RateLimitEntry = {
   count: number;
   resetAt: number;
@@ -138,4 +142,57 @@ export function rateLimitHeaders(result: RateLimitResult) {
       ? {}
       : { "Retry-After": String(result.retryAfterSeconds) }),
   };
+}
+
+let sharedLimitWarned = false;
+
+// Counts hits in the database (shared by every server). Keys are hashed, so
+// no raw IP address is stored. Falls back to the in-memory counter if the
+// database counter is missing or down, so a fault never blocks visitors.
+export async function consumeSharedRateLimit({
+  key,
+  limit,
+  windowMs,
+}: {
+  key: string;
+  limit: number;
+  windowMs: number;
+}): Promise<RateLimitResult> {
+  try {
+    const hashedKey = createHash("sha256").update(key).digest("hex");
+    const { data, error } = await getSupabaseAdminClient().rpc(
+      "consume_rate_limit",
+      {
+        p_key: hashedKey,
+        p_limit: limit,
+        p_window_seconds: Math.max(1, Math.round(windowMs / 1000)),
+      },
+    );
+
+    const row = Array.isArray(data) ? data[0] : data;
+
+    if (error || !row) {
+      throw new Error(error?.message ?? "no result");
+    }
+
+    const resetAt = new Date(row.reset_at).getTime();
+    const now = Date.now();
+
+    return {
+      allowed: Boolean(row.allowed),
+      limit,
+      remaining: Math.max(0, limit - Number(row.hits)),
+      resetAt,
+      retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
+    };
+  } catch (error) {
+    if (!sharedLimitWarned) {
+      sharedLimitWarned = true;
+      console.warn("Shared rate limit unavailable; using in-memory limit.", {
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+
+    return consumeRateLimit({ key, limit, windowMs });
+  }
 }
