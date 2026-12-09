@@ -52,7 +52,11 @@ export function ExploreResultRow({
   const isOpen = !isEvent && listing.isOpenNow === true;
 
   return (
-    <article className={styles.resultRow}>
+    <article
+      className={`${styles.resultRow} ${
+        listing.imageUrl ? "" : styles.resultRowNoPhoto
+      }`}
+    >
       <Link
         className={styles.resultRowLink}
         href={`/listings/${listing.slug}`}
@@ -74,17 +78,16 @@ export function ExploreResultRow({
         }}
       />
 
-      <div
-        className={`listing-image ${listing.imageClass} ${styles.resultThumb}`}
-        style={
-          listing.imageUrl
-            ? {
-                backgroundImage: `url("${listing.imageUrl.replaceAll('"', "%22")}")`
-              }
-            : undefined
-        }
-        aria-hidden="true"
-      />
+      {/* No photo: no placeholder block, the card is text only. */}
+      {listing.imageUrl ? (
+        <div
+          className={`listing-image ${listing.imageClass} ${styles.resultThumb}`}
+          style={{
+            backgroundImage: `url("${listing.imageUrl.replaceAll('"', "%22")}")`
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
 
       <div className={styles.resultText}>
         <span className={styles.resultCategory}>

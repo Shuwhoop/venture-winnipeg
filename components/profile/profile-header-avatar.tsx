@@ -13,7 +13,7 @@ import {
 } from "@/lib/profile-system";
 
 export function ProfileHeaderAvatar() {
-  const [initials, setInitials] = useState("V");
+  const [initials, setInitials] = useState<string | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export function ProfileHeaderAvatar() {
 
         if (!response.ok) {
           if (!cancelled) {
-            setInitials("V");
+            setInitials(null);
             setAvatarUrl(null);
           }
           return;
@@ -46,7 +46,7 @@ export function ProfileHeaderAvatar() {
         }
       } catch {
         if (!cancelled) {
-          setInitials("V");
+          setInitials(null);
           setAvatarUrl(null);
         }
       }
@@ -81,8 +81,14 @@ export function ProfileHeaderAvatar() {
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={avatarUrl} alt="" />
-      ) : (
+      ) : initials ? (
         initials
+      ) : (
+        // Signed out: a person icon, not a "V" that looks like the logo.
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.5" />
+          <path d="M5 19.5c1.4-3.4 4-5 7-5s5.6 1.6 7 5" />
+        </svg>
       )}
     </Link>
   );

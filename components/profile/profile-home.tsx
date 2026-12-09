@@ -36,6 +36,7 @@ import {
 } from "@/lib/visit-history";
 import { POPULAR_WINNIPEG_NEIGHBOURHOODS } from "@/lib/winnipeg-neighbourhoods";
 
+import { SignOutButton } from "./sign-out-button";
 import styles from "./profile-home.module.css";
 
 type LocalData = {
@@ -304,6 +305,8 @@ export function ProfileHome({
           <Chevron />
         </Link>
       </nav>
+
+      <SignOutButton className={styles.signOut} />
     </div>
   );
 }
