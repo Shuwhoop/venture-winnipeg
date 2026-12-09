@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 10, part 3 (style cleanup: beta feedback)
+
+- Moved the beta feedback launcher rule out of `venture-dakota-polish.css`
+  into `components/beta-feedback/beta-feedback.module.css`. The outside
+  rule won at every width, so the module's own position, height, border and
+  shadow (and its 820px / 420px / 360px position tweaks) never applied;
+  those were replaced by the values actually used (16px right, 96px bottom,
+  44px min size).
+- Checked: computed styles of the launcher (home page, 340/390/800/1280
+  wide, light + dark) are identical before and after.
+- This was the last class-matching override in the global style files.
+
 ## 2026-12-09 — Claude session 10, part 2 (style cleanup: Build outing)
 
 - Deleted the 2 Build outing class-matching rules (`stepDots`, `stepBadge`)

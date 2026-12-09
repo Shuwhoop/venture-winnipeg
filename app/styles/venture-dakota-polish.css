@@ -205,16 +205,6 @@ body.venture-body {
     linear-gradient(145deg, var(--v-accent), var(--v-accent-soft) 56%, var(--v-accent));
 }
 
-/* Beta feedback stays reachable but stops competing with the primary app controls. */
-[class*="beta-feedback-module"][class$="__launcher"] {
-  right: 16px;
-  bottom: 96px;
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--venture-polish-line);
-  box-shadow: 0 8px 22px rgba(16, 42, 67, 0.12);
-}
-
 /* Immediate feedback for touch, mouse and keyboard navigation. */
 .nav-link,
 .page-content :is(a, button) {
