@@ -149,9 +149,11 @@
   transition: transform 140ms ease, filter 140ms ease;
 }
 
-[data-venture-doodle-heart="true"]:hover::before {
-  filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--v-primary) 22%, transparent));
-  transform: rotate(2deg) scale(1.05);
+@media (hover: hover) {
+  [data-venture-doodle-heart="true"]:hover::before {
+    filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--v-primary) 22%, transparent));
+    transform: rotate(2deg) scale(1.05);
+  }
 }
 
 [data-venture-doodle-heart-saved="true"]::before {

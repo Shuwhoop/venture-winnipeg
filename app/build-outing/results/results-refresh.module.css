@@ -301,9 +301,11 @@
     box-shadow 180ms ease;
 }
 
-.refreshRoot :global(.outing-stop-card-v3:hover) {
-  transform: translateY(-3px);
-  box-shadow: 7px 7px 0 rgba(36, 31, 32, 0.13);
+@media (hover: hover) {
+  .refreshRoot :global(.outing-stop-card-v3:hover) {
+    transform: translateY(-3px);
+    box-shadow: 7px 7px 0 rgba(36, 31, 32, 0.13);
+  }
 }
 
 .refreshRoot :global(.outing-stop-card-v3)::after {
@@ -516,10 +518,12 @@
   display: none;
 }
 
-.refreshRoot :global(.outing-stop-card-v3:hover) {
-  transform: translateY(-2px);
-  box-shadow: none;
-  border-color: var(--v-ink);
+@media (hover: hover) {
+  .refreshRoot :global(.outing-stop-card-v3:hover) {
+    transform: translateY(-2px);
+    box-shadow: none;
+    border-color: var(--v-ink);
+  }
 }
 
 .refreshRoot :global(.outing-stop-order) {

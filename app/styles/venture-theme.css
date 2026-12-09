@@ -295,10 +295,12 @@ h4,
   font-weight: 950;
 }
 
-.avatar:hover {
-  transform:
-    translateY(-1px)
-    rotate(2deg);
+@media (hover: hover) {
+  .avatar:hover {
+    transform:
+      translateY(-1px)
+      rotate(2deg);
+  }
 }
 
 .page-content {
@@ -1954,9 +1956,11 @@ h4,
   transform: none;
 }
 
-.listing-card
-  .save-button:hover {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .listing-card
+    .save-button:hover {
+    transform: scale(1.06);
+  }
 }
 
 .listing-card

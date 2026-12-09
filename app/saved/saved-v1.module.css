@@ -364,6 +364,7 @@
   border: 0;
   background: none;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 

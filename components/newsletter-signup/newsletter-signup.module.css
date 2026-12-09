@@ -222,9 +222,11 @@
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 
-.form button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 5px 5px 0 var(--v-primary);
+@media (hover: hover) {
+  .form button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0 var(--v-primary);
+  }
 }
 
 .form button:disabled {

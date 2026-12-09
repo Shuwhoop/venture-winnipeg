@@ -51,6 +51,13 @@
   animation: backdropIn 180ms ease-out both;
 }
 
+/* Keep the page behind still while the sheet is open, so swipes on the
+   header or the dimmed area never scroll it. */
+:global(html):has(.backdrop) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .sheet {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
