@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 9 (calmer home page, outing photo fix)
+
+- **Home page** (`components/today-page.module.css`): toned down. Smaller,
+  lighter "Good afternoon" heading; lighter weights on chips, day buttons,
+  section titles and text (on iPhone, Avenir Next showed them as Heavy/Black);
+  slimmer search bar and chips; more space between sections and at the edges
+  (20px).
+- **Outing stop photos** (`results-v5.module.css`): tall images (e.g. the Earls
+  logo) spilled out of the 84px photo strip and sat behind the stop's text.
+  The photo is now held inside the strip.
+- Checked in a browser (home page and a sample card). Check on the preview.
+- Check: lint 31 warnings, 95 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 8 (rate limiters, route map, icons)
 
 - **Rate limiters**: newsletter signup now uses the shared limiter
