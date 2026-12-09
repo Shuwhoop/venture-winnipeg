@@ -1,0 +1,252 @@
+/* Route map on the results page and saved outings. Own module so the old
+   global layers (globals.css, venture-theme.css) no longer style it. */
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header h2 {
+  margin: 0;
+  color: var(--v-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header p {
+  margin: 2px 0 0;
+  color: var(--v-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.googleLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--v-line-strong);
+  border-radius: 999px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font-size: 0.75rem;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.googleLink:hover,
+.googleLink:focus-visible {
+  border-color: var(--v-primary);
+  color: var(--v-primary);
+}
+
+.googleLink svg {
+  width: 14px;
+  height: 14px;
+}
+
+.stops {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.stops::-webkit-scrollbar {
+  display: none;
+}
+
+.stops > li {
+  flex: none;
+}
+
+.stop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  max-width: 220px;
+  min-height: 36px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stop:hover,
+.stop:focus-visible,
+.stopActive {
+  border-color: var(--v-primary);
+}
+
+.stopNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.stop svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--v-muted);
+}
+
+.stopName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapShell {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  background: var(--v-base);
+}
+
+.map {
+  width: 100%;
+  height: 300px;
+}
+
+/* !important: venture-theme.css forces a thick border on every map control. */
+.map :global(.maplibregl-ctrl-group) {
+  border: 1px solid var(--v-line-strong) !important;
+  border-radius: 10px !important;
+  background: var(--v-surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.map :global(.maplibregl-ctrl-attrib) {
+  font-size: 0.62rem;
+}
+
+/* Numbered stop markers: same coral badge as the stop list below. */
+.marker {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2.5px solid #fff;
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 850;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.marker:hover,
+.marker:focus-visible,
+.markerActive {
+  transform: scale(1.15);
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  text-align: center;
+}
+
+.status svg {
+  width: 26px;
+  height: 26px;
+  color: var(--v-primary);
+}
+
+.status strong {
+  font-size: 0.88rem;
+}
+
+.status small {
+  max-width: 260px;
+  color: var(--v-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.status button {
+  margin-top: 4px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.unavailable {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--v-line-strong);
+  border-radius: 14px;
+  color: var(--v-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.unavailable svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media (min-width: 720px) {
+  .map {
+    height: 380px;
+  }
+}

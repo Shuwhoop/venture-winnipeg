@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 8 (rate limiters, route map, icons)
+
+- **Rate limiters**: newsletter signup now uses the shared limiter
+  (`limitPublicWrite`, 5/hour as before) and the same-site check it was
+  missing; support drops its second in-memory limiter.
+- **Route map card** (`components/outing-route-map.tsx` + new
+  `outing-route-map.module.css`): compact "Route map" header with a small
+  Google Maps button; stop chips (only with 2+ stops) jump to that stop and
+  open its popup; coral numbered markers centred on the route; route line
+  in the theme's coral; calmer frame and zoom buttons. Old rules for it were
+  removed from `globals.css`, `venture-theme.css`, `venture-palette.css`,
+  `results-refresh.module.css` and `outing-detail-experience.module.css`.
+- **Icons**: text glyphs (↻ ⌄ ↕ ↗ − ⌖ ☷ and emoji) replaced with line icons
+  from `components/line-icon.tsx` (new: map, list, food, event, drinks, swap,
+  details, move, directions, remove, external) in the stop menu, the route
+  map and Explore (Map/List toggle, search-this-area, empty states).
+- Checked in a browser with a sample outing (map tiles are blocked in the
+  cloud session, so streets weren't visible). Check on the preview.
+- Check: lint 31 warnings, 95 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 7 (one same-site check)
 
 - The "did this request come from our own site?" check was copied into 10

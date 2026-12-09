@@ -21,13 +21,6 @@
   50% { transform: translateY(-4px); }
 }
 
-.refreshRoot :global(.outing-route-map),
-.refreshRoot :global(.outing-route-map-shell) {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-}
-
 .spinning {
   animation: spin 900ms linear infinite;
 }
@@ -281,54 +274,6 @@
   }
 }
 
-.refreshRoot :global(.outing-route-heading a) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  max-width: 190px;
-  min-height: 46px;
-  padding: 9px 11px;
-  border: 2px solid var(--v-ink);
-  border-radius: 14px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font-size: 0.67rem;
-  font-weight: 950;
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-  box-shadow: 3px 3px 0 var(--v-accent-soft);
-}
-
-.refreshRoot :global(.outing-route-heading a > span) {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  flex: 0 0 25px;
-  border-radius: 999px;
-  background: var(--v-surface);
-  color: var(--v-ink-soft);
-  font-weight: 950;
-}
-
-.refreshRoot :global(.outing-route-heading a > b) {
-  font-size: 0.9rem;
-}
-
-@media (max-width: 390px) {
-
-  .refreshRoot :global(.outing-route-heading) {
-    grid-template-columns: 1fr;
-  }
-
-  .refreshRoot :global(.outing-route-heading a) {
-    width: 100%;
-    max-width: none;
-  }
-}
-
 /* =========================================================
    Venture route story refresh v0.1
    Makes the itinerary feel like a journey instead of a form.
@@ -498,7 +443,6 @@
   0%, 76% { left: -45%; }
   100% { left: 130%; }
 }
-
 
 /* =========================================================
    Venture outing results polish v0.2
@@ -1379,13 +1323,17 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 23px;
-  height: 23px;
-  border-radius: 8px;
-  color: var(--v-on-primary);
-  background: var(--v-primary);
-  font-size: 0.7rem;
-  font-weight: 900;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: var(--v-primary);
+  background: var(--v-primary-soft);
+}
+
+.stopMenuPanel button > span svg,
+.stopMenuPanel a > span svg {
+  width: 16px;
+  height: 16px;
 }
 
 .stopMenuPanel button:disabled {
@@ -1394,12 +1342,13 @@
 }
 
 .stopMenuPanel .stopMenuRemove {
-  color: var(--v-primary-strong);
+  color: var(--v-error);
   border-color: color-mix(in srgb, var(--v-primary) 14%, transparent);
 }
 
 .stopMenuPanel .stopMenuRemove > span {
-  background: var(--v-primary);
+  color: var(--v-error);
+  background: var(--v-error-soft);
 }
 
 .replacementSheet {

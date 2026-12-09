@@ -62,6 +62,7 @@ import {
   groupExploreListings
 } from "@/lib/explore-groups";
 
+import { LineIcon } from "@/components/line-icon";
 import styles from "@/app/explore/explore.module.css";
 
 type ExploreExperienceProps = {
@@ -1129,7 +1130,7 @@ export function ExploreExperience({
           role="status"
           aria-live="polite"
         >
-          <span aria-hidden="true">⌖</span>
+          <span aria-hidden="true"><LineIcon name="pin" className={styles.glyph} /></span>
 
           <div>
             <strong>Nearest first</strong>
@@ -1242,7 +1243,7 @@ export function ExploreExperience({
               changeView("map")
             }
           >
-            <span aria-hidden="true">⌖</span>
+            <LineIcon name="map" className={styles.glyph} />
             Map
           </button>
                   <button
@@ -1262,7 +1263,7 @@ export function ExploreExperience({
               changeView("list")
             }
           >
-            <span aria-hidden="true">☷</span>
+            <LineIcon name="list" className={styles.glyph} />
             List
           </button>
 
@@ -1394,7 +1395,7 @@ export function ExploreExperience({
                 className={styles.searchAreaButton}
                 onClick={searchThisArea}
               >
-                <span aria-hidden="true">⌖</span>
+                <LineIcon name="map" className={styles.glyph} />
                 Search this area
                 <strong>
                   {pendingAreaCount}
@@ -1501,7 +1502,7 @@ export function ExploreExperience({
             </div>
           ) : (
             <section className={styles.mapAreaEmpty}>
-              <span aria-hidden="true">⌖</span>
+              <span aria-hidden="true"><LineIcon name="map" className={styles.glyph} /></span>
 
               <div>
                 <strong>
@@ -1560,7 +1561,7 @@ export function ExploreExperience({
         </div>
       ) : (
         <section className={styles.emptyState}>
-          <div aria-hidden="true">⌖</div>
+          <div aria-hidden="true"><LineIcon name="map" className={styles.glyph} /></div>
 
           <h2>
             Nothing fits this map area

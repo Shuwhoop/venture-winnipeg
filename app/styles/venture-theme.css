@@ -658,8 +658,7 @@ h4,
 /* Maps */
 
 .map-shell,
-.city-map,
-.outing-route-map {
+.city-map {
   border:
     3px solid
     var(--venture-ink);
@@ -703,45 +702,6 @@ h4,
 .venture-map-popup a {
   color:
     var(--venture-red);
-}
-
-.outing-route-panel {
-  border:
-    2px solid
-    var(--venture-line-dark);
-  background:
-    linear-gradient(
-      145deg,
-      var(--v-surface),
-      var(--venture-cream)
-    );
-}
-
-.outing-route-heading > div > span {
-  color:
-    var(--venture-red);
-}
-
-.outing-route-heading > a {
-  border:
-    2px solid
-    var(--venture-ink);
-  background:
-    var(--venture-red);
-  color: var(--v-on-primary);
-  box-shadow:
-    3px 3px 0
-    var(--v-sticker);
-}
-
-.outing-route-marker {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-yellow);
-  color:
-    var(--venture-ink);
 }
 
 /* Results, timelines and saved outings */
