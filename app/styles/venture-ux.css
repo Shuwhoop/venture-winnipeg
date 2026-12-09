@@ -32,10 +32,3 @@
     scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;
   }
 }
-.outing-map-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:16px; border:1px solid var(--venture-line); border-radius:16px; background:var(--venture-paper); color:var(--venture-ink); text-align:left; cursor:pointer; font:inherit; }
-.outing-map-toggle > span:first-child { display:grid; gap:5px; }
-.outing-map-toggle small { font-size:.875rem; color:var(--venture-muted); }
-.outing-map-toggle > span:last-child { font-size:1.5rem; }
-.outing-action-dock button { min-height:64px; }
-.outing-action-dock button strong { font-size:1rem; line-height:1.4; }
-.outing-action-dock button small { font-size:.8125rem; line-height:1.4; }
