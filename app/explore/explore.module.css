@@ -1,3 +1,33 @@
+/* Moved from app/styles/venture-v1-tighten.css. Kept first, with doubled
+ * classes, so they win and lose against the rules below exactly as before. */
+.resultHeading.resultHeading strong {
+  letter-spacing: -0.025em;
+}
+
+.viewSwitcher.viewSwitcher button,
+.sortControl.sortControl select {
+  min-height: 40px;
+}
+
+@media (max-width: 420px) {
+  .viewToolbar.viewToolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sortControl.sortControl {
+    display: none;
+  }
+
+  .viewSwitcher.viewSwitcher {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .viewSwitcher.viewSwitcher button {
+    flex: 1 1 50%;
+  }
+}
+
 .page {
   display: grid;
   gap: 16px;
