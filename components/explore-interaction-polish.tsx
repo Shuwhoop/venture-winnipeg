@@ -12,8 +12,6 @@ const RANK = "data-venture-hidden-rank";
 const MEDIA = "data-venture-list-media";
 const BODY = "data-venture-list-content";
 const ACTIONS = "data-venture-list-actions";
-const HEART = "data-venture-doodle-heart";
-const HEART_SAVED = "data-venture-doodle-heart-saved";
 
 const clean = (value: string | null | undefined) =>
   (value ?? "").replace(/\s+/g, " ").trim();
@@ -77,20 +75,6 @@ function markStructure(card: HTMLElement) {
   if (mapAction?.parentElement) mapAction.parentElement.setAttribute(ACTIONS, "true");
 }
 
-function markHearts(root: ParentNode) {
-  for (const button of Array.from(root.querySelectorAll<HTMLElement>(".save-button"))) {
-    button.setAttribute(HEART, "true");
-    const words = [
-      button.getAttribute("aria-label"),
-      button.getAttribute("title"),
-      button.textContent,
-      typeof button.className === "string" ? button.className : "",
-    ].map(clean).join(" ").toLowerCase();
-    const saved = button.getAttribute("aria-pressed") === "true" || words.includes("remove") || words.includes("saved") || clean(button.textContent) === "♥";
-    button.setAttribute(HEART_SAVED, saved ? "true" : "false");
-  }
-}
-
 function polishList() {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a")).filter(isDetailsLink);
   for (const detailsLink of links) {
@@ -107,13 +91,11 @@ function polishList() {
     }
     hideRank(card);
     markStructure(card);
-    markHearts(card);
   }
 }
 
 function polish() {
   polishList();
-  markHearts(document);
 }
 
 function isInteractive(target: EventTarget | null, card: HTMLElement) {

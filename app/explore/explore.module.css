@@ -34,17 +34,8 @@
   width: 100%;
   padding: 14px 14px 126px;
   overflow-x: clip;
-  background:
-    radial-gradient(
-      circle at 10% 2%,
-      color-mix(in srgb, var(--v-accent) 19%, transparent),
-      transparent 21%
-    ),
-    radial-gradient(
-      circle at 92% 13%,
-      color-mix(in srgb, var(--v-primary) 10%, transparent),
-      transparent 24%
-    );
+  /* Plain page background, like the rest of the app (no gold glow). */
+  background: none;
 }
 
 .hero {
@@ -1180,20 +1171,6 @@
 }
 
 /* ---------- Synchronized map discovery v0.9 ---------- */
-
-.page {
-  background:
-    radial-gradient(
-      circle at 9% 3%,
-      color-mix(in srgb, var(--v-accent) 20%, transparent),
-      transparent 22%
-    ),
-    radial-gradient(
-      circle at 94% 14%,
-      color-mix(in srgb, var(--v-primary) 8%, transparent),
-      transparent 24%
-    );
-}
 
 .searchIcon {
   background: var(--v-accent-soft);
@@ -2409,13 +2386,36 @@
   padding: 12px 16px 14px;
 }
 
+/* Save heart: a clean outline that fills with the brand colour once saved. */
+.resultSave.resultSave :global(.save-button) {
+  display: grid;
+  place-items: center;
+  color: var(--v-ink);
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+.resultSave.resultSave :global(.save-button svg) {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.9;
+}
+
+.resultSave.resultSave :global(.save-button.saved) {
+  color: var(--v-primary);
+}
+
+.resultSave.resultSave :global(.save-button:active) {
+  transform: scale(0.92);
+}
+
 /* Cards without a photo are text only; leave room for the heart. */
 .resultRowNoPhoto .resultText.resultText {
   padding: 14px 64px 12px 16px;
 }
 
 .resultRowNoPhoto .resultSave.resultSave :global(.save-button) {
-  background: var(--v-base);
+  border: 1px solid var(--v-line);
+  background: var(--v-surface);
   box-shadow: none;
 }
 
