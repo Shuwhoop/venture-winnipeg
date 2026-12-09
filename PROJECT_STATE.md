@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 11, part 5 (profile page: "Your Winnipeg", design A)
+
+Signed-in profile page rebuilt to canvas design A
+(`components/profile/profile-home.tsx` + `.module.css`; `ProfileDashboard`
+now renders it). Guest profile, edit, preferences and settings pages are
+unchanged.
+- Header: photo or initials, name, "Exploring since March · <home area>",
+  Edit (to /profile/edit).
+- Three counts: places been (visit history), saved listings, saved plans.
+- "Your Winnipeg" card: how many of the 12 popular areas you've been to,
+  area chips, and "Next to try" (a preferred area first, else the next
+  popular one) linking to Explore with that area.
+- Up next: the soonest saved plan from today on, or a "Nothing planned yet"
+  card to the builder.
+- Places you've been: newest first, one per listing, "Go back" if marked.
+- Your taste: chips from preferences (interests, styles, cuisines, budget,
+  alcohol-free, dietary), or the 3-question onboarding card when empty.
+- Rows: Account & notifications, Help & feedback.
+- Pure helpers in `lib/profile-summary.ts`, tests in
+  `tests/profile-summary.test.mjs` (7).
+- Visits only come from finished outings now (the listing "I went there"
+  button was removed in part 3), all stored in the browser and synced.
+- Checks: browser at 390 px with a mocked signed-in user, light/dark/empty.
+
 ## 2026-12-09 — Claude session 11, part 4 (listing page follow-ups)
 
 - New share icon (arrow out of a box) instead of the three-dot one.
