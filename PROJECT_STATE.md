@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 6 (outing builder clean-up)
+
+- **One copy of the planning helpers.** Add-a-stop and replace-a-stop each
+  had their own old copy of the hours, travel, budget and matching code
+  (~1,400 lines each). They now use the same code as building an outing:
+  - `lib/outings/listing-match.ts` (new): listing kind, interests, visited
+    check, search terms, time formatting. Tests: `tests/listing-match.test.mjs`.
+  - `lib/outings/stop-edit.ts` (new): request reading, stop times and
+    "similar listing" scoring shared by add and replace.
+  - Hours/travel/budget come from the existing `lib/outings/scheduling.ts`
+    and `constraints.ts`.
+- Removed unused planner code in the build route (`buildPlanAroundEvent`,
+  `buildFlexiblePlan`, `chooseBestCandidate`).
+- Sizes: build 2,986 → 2,209 lines, add 2,292 → 925, replace 1,943 → 623.
+- **Small behaviour changes (the copies had drifted):** adding a stop now uses
+  the same 2–6 hour outing window as building (was 1–8), and needs HH:MM
+  times like the build route. Events with unreadable times are skipped.
+- Not tried against real data (no database in the cloud session): build,
+  add, replace and swap a stop once on the preview before merging.
+- Check: lint 31 warnings, 92 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 5 (split hours no longer erased)
 
 - **Bug fixed**: the full listing editor showed split-hour days (e.g. lunch
