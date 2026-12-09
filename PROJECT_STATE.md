@@ -22,6 +22,13 @@ Short running log so each session can pick up without rereading old conversation
 - Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 115/115
   tests, build. Screenshots at 390 px with a fake data server and mocked
   signed-in user, light and dark.
+- Merged as PR #66. Follow-up: the "gold box" Prince meant was the Explore
+  page's own gold/pink glow background (inset 14 px, so it looked like a
+  panel with white edges). Removed; Explore now has the plain app background.
+- Explore hearts: the hand-drawn "doodle" heart (added by a script in
+  `components/explore-interaction-polish.tsx`) is gone; cards use the normal
+  outline heart in a round button, filled with the brand colour when saved.
+- Bottom nav: Explore icon is now a telescope.
 
 ## 2026-12-09 — Claude session 12 (mobile feel: scrolling, touch, stability)
 

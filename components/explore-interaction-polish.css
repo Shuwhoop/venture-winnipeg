@@ -113,53 +113,6 @@
 [data-venture-hidden-rank="true"] { display: none !important; }
 
 
-/* Puffy hand-drawn heart inspired by the supplied reference. */
-[data-venture-doodle-heart="true"] {
-  position: relative !important;
-  z-index: 4 !important;
-  display: grid !important;
-  width: 39px !important;
-  min-width: 39px !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 !important;
-  place-items: center !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: transparent !important;
-  font-size: 0 !important;
-  overflow: visible !important;
-}
-
-[data-venture-doodle-heart="true"] > * { opacity: 0 !important; }
-
-[data-venture-doodle-heart="true"]::before {
-  display: block;
-  width: 35px;
-  height: 30px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 62'%3E%3Cpath d='M35 56C30 50 10 34 7 22C5 13 10 7 18 6C26 5 32 10 35 17C39 9 45 5 53 6C62 7 67 14 65 23C62 35 46 48 35 56Z' fill='%23fffdf9' stroke='%230b2b50' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  content: "";
-  filter: drop-shadow(1px 2px 0 color-mix(in srgb, var(--v-primary) 16%, transparent));
-  transform: rotate(-3deg);
-  transition: transform 140ms ease, filter 140ms ease;
-}
-
-@media (hover: hover) {
-  [data-venture-doodle-heart="true"]:hover::before {
-    filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--v-primary) 22%, transparent));
-    transform: rotate(2deg) scale(1.05);
-  }
-}
-
-[data-venture-doodle-heart-saved="true"]::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 62'%3E%3Cpath d='M35 56C30 50 10 34 7 22C5 13 10 7 18 6C26 5 32 10 35 17C39 9 45 5 53 6C62 7 67 14 65 23C62 35 46 48 35 56Z' fill='%23dc2f3b' stroke='%230b2b50' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
 @media (max-width: 390px) {
   [data-venture-explore-detail-card] {
     grid-template-columns: 86px minmax(0, 1fr) !important;
@@ -227,19 +180,6 @@
   margin-bottom: 3px !important;
   font-size: 0.61rem !important;
   line-height: 1.28 !important;
-}
-
-/* heart stays clean and does not steal card width */
-[data-venture-doodle-heart="true"] {
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 33px !important;
-  min-height: 33px !important;
-}
-
-[data-venture-doodle-heart="true"]::before {
-  width: 34px !important;
-  height: 30px !important;
 }
 
 @media (max-width: 390px) {

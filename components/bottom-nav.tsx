@@ -95,8 +95,12 @@ function NavigationIcon({
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <circle cx="12" cy="12" r="9" />
-        <path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z" />
+        {/* Telescope */}
+        <rect x="3.6" y="7.6" width="13" height="5.6" rx="1.3" transform="rotate(-26 10.1 10.4)" />
+        <rect x="16.2" y="3.7" width="4.2" height="8.2" rx="1.2" transform="rotate(-26 18.3 7.8)" />
+        <path d="M1.8 15.6l2-1" />
+        <path d="M10.4 13.8 6.4 22" />
+        <path d="M10.4 13.8 14.4 22" />
       </svg>
     );
   }
