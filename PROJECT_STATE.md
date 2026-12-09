@@ -4,12 +4,14 @@ Short running log so each session can pick up without rereading old conversation
 
 ## 2026-12-09 — Claude session 10 (style cleanup: Explore page)
 
-- Not committed yet. Removed all 24 `explore-module` class-matching rules
-  from `venture-v1-tighten.css`. Most were already overridden by Explore's
-  own module; the 3 that still mattered now live in `explore.module.css`
-  (quick-filter rail gap 7px, filter row gap 8px on small phones, map card
-  rail snaps "proximity"). Rules for map card actions that no longer exist
-  were dropped.
+- PR #56. Removed all 24 `explore-module` class-matching rules from
+  `venture-v1-tighten.css`. Many were already overridden by Explore's own
+  module. The ones that still mattered now live in `explore.module.css`:
+  quick-filter rail gap 7px, filter row gap 8px on small phones, map card
+  rail snaps "proximity", and (at the top of the file, doubled classes so
+  the cascade is unchanged) heading letter spacing, 40px view/sort
+  controls, and the phone toolbar layout (sort hidden, full-width view
+  switcher). Rules for map card actions that no longer exist were dropped.
 - Activities / Nightlife / Attractions chips were hidden with CSS by
   matching their links; they're now simply not rendered in the quick-filter
   rail (still in Filters). This also fixes a bug: on `?filter=activities`
@@ -19,7 +21,7 @@ Short running log so each session can pick up without rereading old conversation
   wide, light + dark, reduced motion on/off) are identical apart from the
   removed chips. The map card rail needs real results, so it was checked by
   reading the cascade, not by screenshot.
-- Check: lint 31 warnings, 95 tests pass.
+- Check: lint 31 warnings, 95 tests pass, build OK.
 - Next pages: the remaining class-matching overrides (Build outing step dots
   in `venture-v1-tighten.css`, beta feedback launcher in
   `venture-dakota-polish.css`, then the rest).
