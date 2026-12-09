@@ -1,5 +1,7 @@
 import "server-only";
 
+import { sanitizeWeeklyHours } from "@/lib/admin/weekly-hours";
+
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
@@ -231,84 +233,6 @@ function isoRequired(
   }
 
   return parsed;
-}
-
-function safeWeeklyHours(
-  value: unknown
-): Record<string, unknown> {
-  if (
-    !value ||
-    typeof value !== "object" ||
-    Array.isArray(value)
-  ) {
-    throw new Error(
-      "Weekly hours could not be read."
-    );
-  }
-
-  const allowedDays = new Set([
-    "monday",
-    "tuesday",
-    "wednesday",
-    "thursday",
-    "friday",
-    "saturday",
-    "sunday"
-  ]);
-
-  const result: Record<
-    string,
-    unknown
-  > = {};
-
-  for (const [day, raw] of Object.entries(value)) {
-    if (!allowedDays.has(day)) {
-      continue;
-    }
-
-    if (
-      raw &&
-      typeof raw === "object" &&
-      !Array.isArray(raw)
-    ) {
-      const entry = raw as Record<
-        string,
-        unknown
-      >;
-
-      if (entry.closed === true) {
-        result[day] = {
-          closed: true
-        };
-        continue;
-      }
-
-      const open = text(
-        entry.open,
-        5
-      );
-      const close = text(
-        entry.close,
-        5
-      );
-
-      if (
-        !/^\d{2}:\d{2}$/.test(open) ||
-        !/^\d{2}:\d{2}$/.test(close)
-      ) {
-        throw new Error(
-          `${day} hours must include valid open and close times.`
-        );
-      }
-
-      result[day] = {
-        open,
-        close
-      };
-    }
-  }
-
-  return result;
 }
 
 function asObject(
@@ -1120,7 +1044,7 @@ export async function updateAdminListing({
         submitted.cuisinePrimary,
         120
       ),
-      weekly_hours: safeWeeklyHours(
+      weekly_hours: sanitizeWeeklyHours(
         submitted.weeklyHours
       ),
       open_status: requiredText(

@@ -20,6 +20,12 @@ import {
   WINNIPEG_NEIGHBOURHOODS
 } from "@/lib/winnipeg-neighbourhoods";
 
+import {
+  formatPeriods,
+  splitPeriods,
+  type HoursPeriod
+} from "@/lib/admin/weekly-hours";
+
 import { ListingPhotosPanel } from "@/components/admin/listing-photos-panel";
 
 import styles from "./page.module.css";
@@ -300,8 +306,13 @@ function getDayHours(
   open: string;
   close: string;
 } {
-  const raw =
+  const stored =
     record.weeklyHours[day];
+  const raw =
+    Array.isArray(stored) &&
+    stored.length === 1
+      ? stored[0]
+      : stored;
 
   if (
     !raw ||
@@ -383,6 +394,48 @@ export default function ListingEditorForm({
     useRef<HTMLFormElement>(
       null
     );
+
+  // Days stored with split hours (e.g. lunch and dinner). The single
+  // open/close inputs can't show them, so they're kept as stored unless
+  // new times are entered for that day.
+  const [
+    splitDays,
+    setSplitDays
+  ] = useState<
+    Partial<Record<DayName, HoursPeriod[]>>
+  >(() => {
+    const result: Partial<
+      Record<DayName, HoursPeriod[]>
+    > = {};
+
+    if (record.entityType === "place") {
+      for (const day of DAYS) {
+        const periods = splitPeriods(
+          record.weeklyHours[day]
+        );
+
+        if (periods) {
+          result[day] = periods;
+        }
+      }
+    }
+
+    return result;
+  });
+
+  function dropSplitDay(
+    day: DayName
+  ) {
+    setSplitDays((current) => {
+      if (!current[day]) {
+        return current;
+      }
+
+      const next = { ...current };
+      delete next[day];
+      return next;
+    });
+  }
 
   const saveActionRef =
     useRef<"publish" | "return" | "stay">(
@@ -559,6 +612,8 @@ export default function ListingEditorForm({
       close: string;
     }
   ) {
+    dropSplitDay(day);
+
     const closedInput =
       getHoursInput(
         day,
@@ -719,6 +774,8 @@ export default function ListingEditorForm({
     day: DayName,
     closed: boolean
   ) {
+    dropSplitDay(day);
+
     const openInput =
       getHoursInput(
         day,
@@ -853,7 +910,12 @@ export default function ListingEditorForm({
             `hours_${day}_close`
           );
 
-        if (closed) {
+        const periods =
+          splitDays[day];
+
+        if (periods) {
+          weeklyHours[day] = periods;
+        } else if (closed) {
           weeklyHours[day] = {
             closed: true
           };
@@ -1699,6 +1761,15 @@ export default function ListingEditorForm({
                         />
                         Closed
                       </label>
+                      {splitDays[day] ? (
+                        <p className={styles.splitHoursNote}>
+                          Split hours:{" "}
+                          {formatPeriods(
+                            splitDays[day]
+                          )}
+                          . Kept as is unless you enter new times.
+                        </p>
+                      ) : null}
                       <label>
                         Opens
                         <input
@@ -1706,6 +1777,9 @@ export default function ListingEditorForm({
                           name={`hours_${day}_open`}
                           defaultValue={hours.open}
                           disabled={hours.closed}
+                          onChange={() => {
+                            dropSplitDay(day);
+                          }}
                         />
                       </label>
                       <label>
@@ -1715,6 +1789,9 @@ export default function ListingEditorForm({
                           name={`hours_${day}_close`}
                           defaultValue={hours.close}
                           disabled={hours.closed}
+                          onChange={() => {
+                            dropSplitDay(day);
+                          }}
                         />
                       </label>
                     </fieldset>

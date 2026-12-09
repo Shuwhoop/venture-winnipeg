@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 5 (split hours no longer erased)
+
+- **Bug fixed**: the full listing editor showed split-hour days (e.g. lunch
+  11–2 and dinner 5–10) as blank, and saving the listing for any reason
+  deleted them (the save code also dropped arrays of periods).
+- Now the editor shows "Split hours: 11:00–14:00, 17:00–22:00. Kept as is
+  unless you enter new times." and sends them back unchanged. Typing new
+  times, ticking Closed or a quick-hours button replaces that day.
+- New pure helper `lib/admin/weekly-hours.ts` (save check + split detection),
+  tests in `tests/weekly-hours.test.mjs`.
+- Check: lint 33 warnings, 87 tests pass, build OK.
+- Next suggestion: move the shared outing-builder logic into one place.
+
 ## 2026-12-09 — Claude session 8, part 4 (back-end safety before beta)
 
 - **Map table locked** (migration `20261209140000_lock_spatial_ref_sys.sql`):
