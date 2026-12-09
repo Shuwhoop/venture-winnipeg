@@ -84,22 +84,6 @@ export function checkBetaRateLimit({
   return true;
 }
 
-export function isAllowedBetaOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  const requestOrigin =
-    new URL(request.url).origin;
-
-  return origin === requestOrigin;
-}
-
 export function cleanSessionId(
   value: unknown
 ): string | null {

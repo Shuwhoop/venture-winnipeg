@@ -12,6 +12,7 @@ import {
 import type {
   AdminListingEntityType
 } from "@/lib/admin/listing-editor-types";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic =
   "force-dynamic";
@@ -33,20 +34,6 @@ function isEntityType(
     value === "place" ||
     value === "event"
   );
-}
-
-function isSameOrigin(
-  request: Request
-): boolean {
-  const origin =
-    request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  return origin ===
-    new URL(request.url).origin;
 }
 
 const NO_STORE = {
@@ -120,7 +107,7 @@ export async function PATCH(
     );
   }
 
-  if (!isSameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       {
         error:

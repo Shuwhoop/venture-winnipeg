@@ -44,24 +44,6 @@ export function getRequestAddress(request: Request) {
   return address.slice(0, 128);
 }
 
-export function isSameOriginRequest(request: Request) {
-  const origin = request.headers.get("origin");
-
-  if (!origin) {
-    return true;
-  }
-
-  try {
-    const expectedOrigin = new URL(
-      process.env.NEXT_PUBLIC_APP_URL?.trim() || request.url,
-    ).origin;
-
-    return origin === expectedOrigin;
-  } catch {
-    return false;
-  }
-}
-
 export function consumeRateLimit({
   key,
   limit,

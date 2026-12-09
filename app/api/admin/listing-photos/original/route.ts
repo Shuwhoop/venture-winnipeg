@@ -2,15 +2,11 @@ import { NextResponse } from "next/server";
 
 import { getVentureAdmin } from "@/lib/auth/admin";
 import { createListingOriginalUploadUrl } from "@/lib/media/listing-photo-server";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
-
-function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
-}
 
 // Gives the admin browser a one-time link to upload a full-size original
 // straight to private storage.
@@ -24,7 +20,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!sameOrigin(request)) {
+  if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { error: "The request came from an unexpected origin." },
       { status: 403, headers: NO_STORE }

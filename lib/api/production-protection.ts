@@ -5,9 +5,9 @@ import { NextResponse } from "next/server";
 import {
   consumeSharedRateLimit,
   getRequestAddress,
-  isSameOriginRequest,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 export type MutationPolicy = {
   scope: string;

@@ -1,5 +1,6 @@
 import { limitPublicWrite } from "@/lib/api/production-protection";
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOriginRequest } from "@/lib/api/same-origin";
 
 type SupportBody = { name?: unknown; email?: unknown; category?: unknown; message?: unknown; website?: unknown };
 type RateState = { count: number; resetAt: number };
@@ -25,8 +26,7 @@ export async function POST(request: NextRequest) {
     return limited;
   }
 
-  const origin=request.headers.get("origin");
-  if(origin && origin !== new URL(request.url).origin) return NextResponse.json({ok:false,message:"This request could not be verified."},{status:403});
+  if(!isSameOriginRequest(request)) return NextResponse.json({ok:false,message:"This request could not be verified."},{status:403});
   let body: SupportBody;
   try { body = (await request.json()) as SupportBody; } catch { return NextResponse.json({ok:false,message:"Venture could not read that message."},{status:400}); }
   if(cleanText(body.website,180)) return NextResponse.json({ok:true,message:"Your message went through."});
