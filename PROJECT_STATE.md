@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 11, part 4 (listing page follow-ups)
+
+- New share icon (arrow out of a box) instead of the three-dot one.
+- Removed the round Back button on the photo (people swipe back).
+- "More in <area>" strip was often empty: the neighbourhood match is now
+  case-insensitive and, when it finds fewer than 4, it adds places within
+  about 2 km (titled "More nearby" then). Not checked against production
+  data from the cloud session.
+
 ## 2026-12-09 — Claude session 11, part 3 (listing page closer to design B)
 
 Prince's phone review of the merged listing page (PR #61). Changes:

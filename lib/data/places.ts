@@ -478,29 +478,76 @@ export async function getPublishedPlaceListingBySlug(
   return convertPlaceToListing(data as unknown as PlaceRow);
 }
 
-/** Other published places in the same neighbourhood, photos first. */
-export async function getNearbyPlaceListings(
-  neighbourhood: string,
-  excludeId: string,
+export type NearbyPlaces = {
+  /** "area": same neighbourhood; "distance": within about 2 km. */
+  source: "area" | "distance";
+  places: Listing[];
+};
+
+/**
+ * Other published places for the "More in ..." strip: the same
+ * neighbourhood first, topped up with places within about 2 km.
+ */
+export async function getNearbyPlaceListings({
+  neighbourhood,
+  latitude,
+  longitude,
+  excludeId,
   limit = 8,
-): Promise<Listing[]> {
+}: {
+  neighbourhood: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  excludeId: string;
+  limit?: number;
+}): Promise<NearbyPlaces> {
   const supabase = getPublicSupabaseClient();
+  const base = () =>
+    supabase
+      .from("places")
+      .select(placeFields)
+      .eq("status", "published")
+      .neq("id", excludeId)
+      .order("image_url", { ascending: true, nullsFirst: false })
+      .order("published_at", { ascending: false })
+      .limit(limit);
 
-  const { data, error } = await supabase
-    .from("places")
-    .select(placeFields)
-    .eq("status", "published")
-    .eq("neighbourhood", neighbourhood)
-    .neq("id", excludeId)
-    .order("image_url", { ascending: true, nullsFirst: false })
-    .order("published_at", { ascending: false })
-    .limit(limit);
+  let rows: PlaceRow[] = [];
 
-  if (error) {
-    reportDataAccessError("Unable to load nearby Venture places", error);
+  if (neighbourhood) {
+    const { data, error } = await base().ilike("neighbourhood", neighbourhood);
 
-    return [];
+    if (error) {
+      reportDataAccessError("Unable to load nearby Venture places", error);
+    } else {
+      rows = (data ?? []) as unknown as PlaceRow[];
+    }
   }
 
-  return ((data ?? []) as unknown as PlaceRow[]).map(convertPlaceToListing);
+  const fromArea = rows.length;
+
+  if (rows.length < 4 && latitude !== null && longitude !== null) {
+    /* About 2 km each way at Winnipeg's latitude. */
+    const { data, error } = await base()
+      .gte("latitude", latitude - 0.018)
+      .lte("latitude", latitude + 0.018)
+      .gte("longitude", longitude - 0.027)
+      .lte("longitude", longitude + 0.027);
+
+    if (error) {
+      reportDataAccessError("Unable to load nearby Venture places", error);
+    } else {
+      const seen = new Set(rows.map((row) => row.id));
+
+      for (const row of (data ?? []) as unknown as PlaceRow[]) {
+        if (rows.length >= limit) break;
+        if (!seen.has(row.id)) rows.push(row);
+      }
+    }
+  }
+
+  return {
+    source: fromArea > 0 && fromArea === rows.length ? "area" : "distance",
+    places: rows.map(convertPlaceToListing),
+  };
 }
