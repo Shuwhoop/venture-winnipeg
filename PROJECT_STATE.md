@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 13 (Prince's polish list)
+
+- Outing builder ✕ now returns to the page you opened it from (with its
+  filters), Home only if there's none. `components/return-path-tracker.tsx`
+  remembers the last app page per tab; `lib/return-path.ts` (+3 tests)
+  skips builder/admin/sign-in pages and anything off-site.
+- Explore list: listings without a photo no longer show the big gold
+  placeholder block; those cards are text only.
+- Header: one slim bar. Tagline removed, round plain theme switch and
+  profile button; signed out shows a person icon instead of a "V".
+- Sign out: a plain "Sign out" (this device) at the bottom of Profile and
+  of Account (`components/profile/sign-out-button.tsx`). "Sign out on every
+  device" stays under Account → Your data & devices.
+- Account, Name & photo, Preferences, onboarding and guest profile now use
+  the soft "Your Winnipeg" look (override block at the end of
+  `app/profile/profile-system.module.css`): thin lines, no offset shadows,
+  pill buttons, brand-colour chips, chevrons instead of brown circles.
+- Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 115/115
+  tests, build. Screenshots at 390 px with a fake data server and mocked
+  signed-in user, light and dark.
+
 ## 2026-12-09 — Claude session 12 (mobile feel: scrolling, touch, stability)
 
 Audited the app at 390 px with simulated scroll gestures and taps, using

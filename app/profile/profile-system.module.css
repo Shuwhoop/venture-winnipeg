@@ -831,3 +831,319 @@
 .profileMenu a { min-height:76px; padding:16px 12px; }
 .profileMenu strong { font-size:1rem; line-height:1.4; }
 .profileMenu small { font-size:.875rem; line-height:1.5; }
+
+/* ------------------------------------------------------------------------
+   Soft profile theme (Dec 2026): the Account, Name & photo, Preferences
+   and onboarding pages match the "Your Winnipeg" profile page. Thin lines,
+   no offset shadows, round pill buttons, the app's own colours.
+   ------------------------------------------------------------------------ */
+
+.stateCard,
+.guestHero,
+.formCard,
+.settingsCard,
+.avatarEditor,
+.onboardingShell,
+.profileDisclosure,
+.profileMenu a {
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+  box-shadow: none;
+}
+
+.stateCard h1,
+.guestHero h1,
+.pageHeader h1,
+.settingsCard h2,
+.onboardingHeader h1 {
+  color: var(--v-ink);
+  font-family: inherit;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.stateCard p,
+.guestHero p,
+.pageHeader p,
+.settingsCard p,
+.onboardingHeader p,
+.profileMenu small,
+.consentNote,
+.guestHero small,
+.guestCheck small,
+.preferenceSection p,
+.toggleRow small,
+.formCard label > small,
+.settingsCard label > small {
+  color: var(--v-muted);
+}
+
+.guestHero > span,
+.pageHeader span,
+.sectionEyebrow,
+.onboardingHeader span {
+  color: var(--v-primary);
+}
+
+/* Header: round back button, title the same size as the profile name. */
+.pageHeader {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pageHeader h1 {
+  margin-top: 2px;
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.pageHeader p {
+  font-size: 0.9rem;
+}
+
+.backLink {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.backLink svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Buttons */
+.primaryButton,
+.secondaryButton,
+.dangerButton,
+.fileAction,
+.textButton {
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.primaryButton {
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+.secondaryButton,
+.fileAction {
+  border-color: var(--v-line-strong);
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.dangerButton {
+  background: var(--v-error);
+  color: var(--v-on-primary);
+}
+
+.textButton {
+  border-color: transparent;
+  background: transparent;
+  color: var(--v-primary);
+}
+
+/* Avatars: round like the profile page. */
+.avatarLarge,
+.avatarSmall {
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.avatarLarge {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.avatarEditor {
+  background: var(--v-surface);
+}
+
+/* Inputs */
+.formCard input,
+.formCard textarea,
+.formCard select,
+.settingsCard input,
+.onboardingCard input,
+.onboardingCard textarea,
+.onboardingCard select,
+.disclosureBody > label:not(.toggleRow) > input,
+.disclosureBody > label:not(.toggleRow) > select,
+.guestField input,
+.guestField select {
+  border: 1px solid var(--v-line-strong);
+  border-radius: 12px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+}
+
+.formCard label,
+.settingsCard label,
+.onboardingCard label,
+.disclosureBody > label:not(.toggleRow),
+.preferenceSection legend {
+  color: var(--v-ink);
+}
+
+/* Chips: same as "Your taste" chips; picked ones fill with the brand colour. */
+.chip,
+.chipActive {
+  border: 1px solid var(--v-line);
+  color: var(--v-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.chip {
+  background: var(--v-surface);
+}
+
+.chipActive {
+  border-color: var(--v-primary);
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+/* Fold-out sections: a quiet chevron instead of the brown circle. */
+.profileDisclosure > summary small {
+  color: var(--v-muted);
+}
+
+.profileDisclosure > summary b {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  color: var(--v-muted);
+  font-size: 0;
+  transform: rotate(90deg);
+}
+
+.profileDisclosure > summary b::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg) translate(-1px, 1px);
+}
+
+.profileDisclosure[open] > summary b {
+  transform: rotate(-90deg);
+}
+
+.profileDisclosure[open] > summary {
+  border-bottom: 1px solid var(--v-line);
+  background: transparent;
+}
+
+.vibeAccordion .preferenceSection + .preferenceSection {
+  border-top-color: var(--v-line);
+}
+
+.settingsHint,
+.deleteWarning {
+  background: var(--v-surface-2);
+}
+
+.deleteDisclosure {
+  border-color: color-mix(in srgb, var(--v-error) 45%, var(--v-line));
+  background: var(--v-surface);
+}
+
+.deleteDisclosure > summary b {
+  background: transparent;
+  color: var(--v-error);
+}
+
+.deleteDisclosure > summary strong {
+  color: var(--v-error);
+}
+
+/* Menu rows and banners */
+.menuIcon,
+.menuIconRed,
+.menuIconYellow,
+.menuIconSoft,
+.menuIconInk {
+  border-radius: 12px;
+  background: var(--v-primary-soft);
+  color: var(--v-primary);
+}
+
+.onboardingBanner {
+  border: 0;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  box-shadow: none;
+}
+
+.globalMessage {
+  border: 1px solid var(--v-line);
+  background: var(--v-surface);
+  color: var(--v-ink);
+  box-shadow: 0 6px 18px rgba(var(--v-shadow-color), 0.12);
+}
+
+/* Onboarding */
+.onboardingShell {
+  overflow: hidden;
+}
+
+.onboardingHeader {
+  border-bottom: 1px solid var(--v-line);
+  background: transparent;
+}
+
+.onboardingHeader h1 {
+  font-size: 1.55rem;
+}
+
+.progressTrack {
+  height: 6px;
+  border: 0;
+  background: var(--v-surface-2);
+}
+
+.progressTrack i {
+  background: var(--v-primary);
+}
+
+.onboardingFooter {
+  border-top: 1px solid var(--v-line);
+  background: transparent;
+}
+
+.loadingMark {
+  border-color: var(--v-surface-2);
+  border-top-color: var(--v-primary);
+}
+
+.errorMark {
+  border: 0;
+  background: var(--v-error);
+}
+
+.fieldError {
+  color: var(--v-error);
+}
+
+.signOutButton {
+  width: 100%;
+  margin-top: 14px;
+  color: var(--v-error);
+}

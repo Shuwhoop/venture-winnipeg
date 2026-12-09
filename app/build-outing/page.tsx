@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type MouseEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -8,8 +9,10 @@ import {
   useState
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { OutingResultTransition } from "@/components/outing-result-transition";
+import { RETURN_PATH_KEY, pickReturnPath } from "@/lib/return-path";
 import {
   OUTING_DRAFT_KEY,
   type OutingDraft
@@ -120,6 +123,7 @@ const isKind = (value: unknown): value is StopKind =>
   value === "food" || value === "event" || value === "drinks";
 
 export default function BuildOutingPage() {
+  const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStepRender = useRef(true);
   const requestedAnchorRef = useRef<string | null>(null);
@@ -454,6 +458,19 @@ export default function BuildOutingPage() {
     setStep((current) => current + 1);
   }
 
+  /* Close goes back to the page you opened the builder from (Home if none). */
+  function closeBuilder(event: MouseEvent<HTMLAnchorElement>) {
+    let target = "/";
+    try {
+      target = pickReturnPath(window.sessionStorage.getItem(RETURN_PATH_KEY));
+    } catch {
+      // Storage blocked: go Home.
+    }
+    if (target === "/") return;
+    event.preventDefault();
+    router.push(target);
+  }
+
   function goBack() {
     if (step > 0) {
       setStep((current) => current - 1);
@@ -535,7 +552,12 @@ export default function BuildOutingPage() {
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
         <span className={styles.topTitle}>Plan an outing</span>
-        <Link href="/" className={styles.navButton} aria-label="Close and go home">
+        <Link
+          href="/"
+          className={styles.navButton}
+          aria-label="Close"
+          onClick={closeBuilder}
+        >
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </Link>
       </div>

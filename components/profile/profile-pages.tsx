@@ -49,6 +49,7 @@ import {
 import {
   getSupabaseBrowserClient
 } from "@/lib/supabase/client";
+import { SignOutButton } from "@/components/profile/sign-out-button";
 import {
   WINNIPEG_NEIGHBOURHOODS
 } from "@/lib/winnipeg-neighbourhoods";
@@ -809,7 +810,7 @@ export function ProfileSettings() {
 
         <details className={styles.profileDisclosure}>
           <summary>
-            <span><strong>Your data & sign-out</strong><small>Download your data or sign out on every device</small></span>
+            <span><strong>Your data & devices</strong><small>Download your data or sign out on every device</small></span>
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
@@ -843,6 +844,8 @@ export function ProfileSettings() {
           </div>
         </details>
       </section>
+
+      <SignOutButton className={`${styles.secondaryButton} ${styles.signOutButton}`} />
 
       {message ? <p className={styles.globalMessage} role="status">{message}</p> : null}
     </>

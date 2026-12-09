@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type {
   Metadata,
   Viewport
@@ -33,6 +34,7 @@ import {
 import {
   RouteScrollReset
 } from "@/components/route-scroll-reset";
+import { ReturnPathTracker } from "@/components/return-path-tracker";
 
 import { VentureSupportAccess } from "@/components/venture-support-access";
 import {
@@ -110,6 +112,9 @@ export default function RootLayout({
 
         <RouteAccessibilityRuntime />
         <RouteScrollReset />
+        <Suspense fallback={null}>
+          <ReturnPathTracker />
+        </Suspense>
 
         <div className="app-shell">
           <header className="app-header">
