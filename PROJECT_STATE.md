@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 10, part 2 (style cleanup: Build outing)
+
+- Deleted the 2 Build outing class-matching rules (`stepDots`, `stepBadge`)
+  from `venture-v1-tighten.css`. They targeted
+  `build-outing-experience.module.css`, which was removed when the builder
+  became the 4-step flow, so they matched nothing.
+- Left: the beta feedback launcher rule in `venture-dakota-polish.css`.
+
 ## 2026-12-09 — Claude session 10 (style cleanup: Explore page)
 
 - PR #56. Removed all 24 `explore-module` class-matching rules from

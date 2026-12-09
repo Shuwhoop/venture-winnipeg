@@ -19,17 +19,6 @@
   padding-inline: clamp(13px, 4vw, 17px);
 }
 
-/* Build: nine steps can stay powerful without reminding the user three times
- * that there are nine steps. Keep Step X of 9 + the progress bar.
- */
-[class*="build-outing-experience-module"][class$="__stepDots"] {
-  display: none;
-}
-
-[class*="build-outing-experience-module"][class$="__stepBadge"] {
-  margin-bottom: 1px;
-}
-
 /* Make the floating nav feel stable on narrow iPhones. */
 .bottom-nav {
   width: min(calc(100% - 18px), 480px);
