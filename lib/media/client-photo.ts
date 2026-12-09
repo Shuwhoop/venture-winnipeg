@@ -90,8 +90,70 @@ async function loadDrawablePhoto(
   }
 }
 
-export async function preparePhotoForUpload(
+export function isAcceptedPhotoType(
+  type: string
+): boolean {
+  return acceptedTypes.has(type);
+}
+
+// Width and height of the original photo (null if this browser cannot read it).
+export async function readPhotoDimensions(
   source: File
+): Promise<{ width: number; height: number } | null> {
+  try {
+    const drawable =
+      await loadDrawablePhoto(source);
+    const size = {
+      width: drawable.width,
+      height: drawable.height
+    };
+    drawable.close();
+    return size;
+  } catch {
+    return null;
+  }
+}
+
+// Makes the copy visitors see. Listing photos use a larger side (sharp on
+// big screens) and fall back to 1800 px if that copy would pass 3 MB.
+export async function preparePhotoForUpload(
+  source: File,
+  options: {
+    maximumSide?: number;
+    quality?: number;
+  } = {}
+): Promise<File> {
+  const maximumSide =
+    options.maximumSide ?? 1800;
+
+  if (maximumSide > 1800) {
+    try {
+      return await preparePhotoAtSize(
+        source,
+        maximumSide,
+        options.quality ?? 0.86
+      );
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !error.message.includes("larger than 3 MB")
+      ) {
+        throw error;
+      }
+    }
+  }
+
+  return preparePhotoAtSize(
+    source,
+    1800,
+    0.84
+  );
+}
+
+async function preparePhotoAtSize(
+  source: File,
+  maximumSide: number,
+  quality: number
 ): Promise<File> {
   if (!acceptedTypes.has(source.type)) {
     throw new Error(
@@ -103,8 +165,6 @@ export async function preparePhotoForUpload(
     await loadDrawablePhoto(
       source
     );
-
-  const maximumSide = 1800;
   const scale = Math.min(
     1,
     maximumSide /
@@ -162,7 +222,7 @@ export async function preparePhotoForUpload(
         canvas.toBlob(
           resolve,
           "image/jpeg",
-          0.84
+          quality
         );
       }
     );

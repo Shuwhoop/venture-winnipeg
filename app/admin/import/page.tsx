@@ -48,7 +48,7 @@ export default async function AddToVenturePage({ searchParams }: PageProps) {
         <h1>Add to Venture</h1>
         <p>Everything you add is saved as a private draft. Publish it once it looks right.</p>
         <nav className={styles.headerLinks} aria-label="Related admin pages">
-          <Link href="/admin/data-health">Listings</Link>
+          <Link href="/admin/listings?tab=drafts">Listings</Link>
           <Link href="/admin/import/history">Past uploads</Link>
         </nav>
       </header>

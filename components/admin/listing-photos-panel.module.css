@@ -1,0 +1,253 @@
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+.drop,
+.dropActive {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  padding: 18px 12px;
+  border: 2px dashed var(--v-line);
+  border-radius: 12px;
+  color: var(--v-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropActive {
+  border-color: var(--v-primary);
+  background: color-mix(in srgb, var(--v-primary) 8%, var(--v-base));
+}
+
+.drop span,
+.dropActive span {
+  color: var(--v-muted);
+  font-size: 0.8rem;
+}
+
+.drop input,
+.dropActive input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pending {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--v-surface);
+}
+
+.pending h4 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.pendingItem {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--v-line);
+}
+
+.pendingItem img {
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.pendingFields {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pendingFields label {
+  display: grid;
+  gap: 4px;
+  color: var(--v-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pendingFields input,
+.pendingFields select {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.ownerRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fileMeta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.78rem;
+}
+
+.fileMeta button {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.8rem;
+}
+
+.saveButton {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.message,
+.messageError {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--v-surface-2);
+  font-size: 0.85rem;
+}
+
+.messageError {
+  background: color-mix(in srgb, var(--v-warning) 16%, var(--v-base));
+}
+
+.preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--v-surface-2);
+  aspect-ratio: 4 / 3;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.previewActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.previewActions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 8px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.previewActions a {
+  margin-left: auto;
+  color: var(--v-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.thumb,
+.thumbActive,
+.addTile {
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--v-surface-2);
+  cursor: pointer;
+}
+
+.thumbActive {
+  border-color: var(--v-primary);
+}
+
+.thumb img,
+.thumbActive img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.addTile {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--v-line);
+  color: var(--v-muted);
+  font-size: 1.3rem;
+}

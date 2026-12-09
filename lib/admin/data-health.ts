@@ -79,6 +79,11 @@ export type DataHealthRecord = {
   pitchReady: boolean;
   issues: DataHealthIssue[];
   publicPath: string;
+  imageUrl: string | null;
+  // Events: start time. Places: null.
+  startAt: string | null;
+  // Places: street address. Events: venue name.
+  locationLabel: string | null;
 };
 
 export type DataHealthMetrics = {
@@ -128,6 +133,8 @@ type PlaceRow = {
   price_level: number | null;
   source_checked_at: string | null;
   freshness_expires_at: string | null;
+  image_url: string | null;
+  address_line_1: string | null;
 };
 
 type EventVenueRow = {
@@ -153,6 +160,7 @@ type EventRow = {
   organizer_website: string | null;
   source_checked_at: string | null;
   freshness_expires_at: string | null;
+  image_url: string | null;
   venue: EventVenueRow | EventVenueRow[] | null;
 };
 
@@ -531,7 +539,10 @@ function createPlaceRecord(
     outingEligible,
     pitchReady,
     issues,
-    publicPath: `/listings/${row.slug}`
+    publicPath: `/listings/${row.slug}`,
+    imageUrl: row.image_url,
+    startAt: null,
+    locationLabel: row.address_line_1
   };
 }
 
@@ -629,7 +640,10 @@ function createEventRecord(
     outingEligible,
     pitchReady,
     issues,
-    publicPath: `/listings/${row.slug}`
+    publicPath: `/listings/${row.slug}`,
+    imageUrl: row.image_url,
+    startAt: row.start_at,
+    locationLabel: venue?.name ?? null
   };
 }
 
@@ -661,7 +675,7 @@ function normalizeFilter(filter: DataHealthFilter): Required<DataHealthFilter> {
   const search = filter.search?.trim().slice(0, 100) ?? "";
   const rawLimit = Number(filter.limit ?? 200);
   const limit = Number.isFinite(rawLimit)
-    ? Math.max(1, Math.min(Math.trunc(rawLimit), 500))
+    ? Math.max(1, Math.min(Math.trunc(rawLimit), 5000))
     : 200;
 
   return {
@@ -782,7 +796,9 @@ export async function getDataHealthReport(
         weekly_hours,
         price_level,
         source_checked_at,
-        freshness_expires_at
+        freshness_expires_at,
+        image_url,
+        address_line_1
       `
     ),
     fetchAllRows<EventRow>(
@@ -801,6 +817,7 @@ export async function getDataHealthReport(
         organizer_website,
         source_checked_at,
         freshness_expires_at,
+        image_url,
         venue:places (
           id,
           slug,

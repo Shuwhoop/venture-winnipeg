@@ -2,6 +2,35 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-09 — Claude session 8, part 3 (Listings hub + full-size photos)
+
+- New admin **Listings hub** at `/admin/listings` (menu "Listings" now goes here;
+  Data health stays under Menu). Tabs: Drafts, Needs fixing (published but a
+  check is missing), Published, Hidden, All. Search plus Type / Area / Missing /
+  Dates filters, all instant (whole list loads once).
+- Each row: photo, area, date or type, and "4 of 6" ready checks (photo, area,
+  map pin, source, hours or ticket link, verified).
+- Tick rows for bulk Publish / Hide / Back to drafts / Set area (places only;
+  events take their area from the venue). Past events are skipped on publish.
+  Every change writes `audit_log` (`source: admin-listings-hub`).
+- Click a row for the side panel: Details (name, short description, area,
+  price, address or ticket link), Photos, Hours (read-only; hours stay on the
+  sheet), Source (link, trust, "mark checked now"). Saves through the same
+  PATCH as the full editor. Keys: J/K next/previous, P publish, H hide,
+  E full editor, / search, Esc close. Unsaved edits ask before leaving.
+- **Photos**: new `components/admin/listing-photos-panel.tsx` (used in the panel
+  and the full editor; the old `listing-photo-editor` is deleted). Several
+  photos at once, one owner for all, pick the cover, remove. Visitors get a
+  sharper copy (up to 2560 px, was 1800). The untouched original (up to 30 MB,
+  HEIC included) goes straight from the browser to a new private bucket
+  `listing-originals` via a one-time signed link.
+- **Prince must run migration `20261209120000_listing_photo_originals.sql`**
+  (adds the bucket and `listing_media.original_*` columns). Until then uploads
+  still work, but the original isn't kept (the panel says so).
+- Not done (say if wanted): drag to reorder photos and a focal point; both
+  need new columns and public-page changes.
+- Check: lint 33 warnings (was 37), 84 tests pass, build OK.
+
 ## 2026-12-09 — Claude session 8, part 2 (results page in the 5A layout)
 - Results page reorganized to match the picked 5A design; every feature kept.
   Order: title + one status line, Your plan card, warnings / timing check
@@ -18,9 +47,11 @@ Short running log so each session can pick up without rereading old conversation
   in `results-helpers.ts`.
 - `npm run check` passed (37 warnings, 80 tests, build). Checked with phone
   screenshots in light and dark mode, including the menu, details and reorder.
-- Follow-up: many classes in `results-refresh.module.css` and the old
-  `outing-results-hero-v3` / `outing-action-dock` global styles are now
-  unused and can be deleted.
+- Merged as PR #47.
+- Cleanup (same day): deleted ~5,000 lines of results CSS the redesign left
+  unused (old hero, action dock, quick route, add-stop panel, status cards,
+  snapshot styles) from `results-refresh.module.css`, `app/globals.css` and
+  `app/styles/*.css`. Before/after phone screenshots match.
 
 ## 2026-12-08 — Claude session 8 (new 4-step outing builder)
 - Canvas with the picks: https://claude.ai/artifact/AQMhB6cPqZGxmFgpH5gw7p
