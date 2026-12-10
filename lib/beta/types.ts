@@ -18,6 +18,7 @@ export const BETA_EVENT_NAMES = [
   "listing_directions_opened",
   "saved_page_viewed",
   "outing_builder_opened",
+  "featured_outing_viewed",
   "outing_result_viewed",
   "experiment_exposure",
   "outing_generated",

@@ -8,6 +8,11 @@ import type {
   FeaturedOutingInput,
   FeaturedOutingStatus
 } from "./featured-outing-form";
+import {
+  summarizeFeaturedOutingEvents,
+  type FeaturedOutingStats,
+  type FeaturedStatsEventRow
+} from "./featured-outing-stats";
 
 export type FeaturedStopView = {
   type: "event" | "place";
@@ -198,4 +203,80 @@ export async function saveFeaturedOuting(
   }
 
   return String(data);
+}
+
+const STATS_PAGE_SIZE = 1000;
+const STATS_MAX_PAGES = 50;
+
+type StatsQuery = (from: number, to: number) => PromiseLike<{
+  data: unknown[] | null;
+  error: unknown;
+}>;
+
+async function readAllPages(query: StatsQuery): Promise<FeaturedStatsEventRow[] | null> {
+  const rows: FeaturedStatsEventRow[] = [];
+
+  for (let page = 0; page < STATS_MAX_PAGES; page += 1) {
+    const from = page * STATS_PAGE_SIZE;
+    const { data, error } = await query(from, from + STATS_PAGE_SIZE - 1);
+
+    if (error) {
+      console.error("Featured outing stats could not be loaded", error);
+      return null;
+    }
+
+    rows.push(...((data ?? []) as FeaturedStatsEventRow[]));
+
+    if (!data || data.length < STATS_PAGE_SIZE) {
+      break;
+    }
+  }
+
+  return rows;
+}
+
+// Views, taps and saves per featured outing since the earliest start date
+// given. Returns null when the numbers could not be loaded.
+export async function getFeaturedOutingStats(
+  sinceDate: string
+): Promise<Map<string, FeaturedOutingStats> | null> {
+  const supabase = getSupabaseAdminClient();
+  // A day early so the first morning (UTC-5) is never cut off.
+  const since = new Date(`${sinceDate}T00:00:00Z`);
+  since.setUTCDate(since.getUTCDate() - 1);
+  const sinceIso = since.toISOString();
+  const fields = "session_id, visitor_id, event_name, properties";
+
+  const [cardRows, saveRows] = await Promise.all([
+    readAllPages((from, to) =>
+      supabase
+        .from("beta_events")
+        .select(fields)
+        .in("event_name", [
+          "featured_outing_viewed",
+          "listing_card_selected",
+          "outing_builder_opened"
+        ])
+        .eq("properties->>source", "featured-outing")
+        .gte("created_at", sinceIso)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    readAllPages((from, to) =>
+      supabase
+        .from("beta_events")
+        .select(fields)
+        .eq("event_name", "outing_saved")
+        .like("properties->>planId", "featured-%")
+        .gte("created_at", sinceIso)
+        .order("id", { ascending: true })
+        .range(from, to)
+    )
+  ]);
+
+  if (!cardRows || !saveRows) {
+    return null;
+  }
+
+  return summarizeFeaturedOutingEvents([...cardRows, ...saveRows]);
 }
