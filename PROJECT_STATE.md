@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 23, part 4 (featured outing: Start this outing)
+
+- "Start this outing" button on the Today featured card. It turns the
+  fixed stops into a normal outing plan and opens
+  `/build-outing/results?featured=1`, so it can be saved, shared and
+  edited like any outing. The generator is not used.
+- Times (`lib/outings/featured-plan.ts`, 4 tests): the first event keeps
+  its real start; earlier stops fit backward, later ones forward (travel
+  from map distance, transit). No event: starts like a ready-made plan
+  (6 p.m. tonight, or tomorrow when late). Food 75 min, drinks 60, events
+  their real length (default 120). Party of 2. Plan id
+  `featured-<outingId>-<date>`, so saving twice does not duplicate.
+  The admin's stop note shows as the stop reason. Labelled "Featured
+  outing" on the results page.
+- Tracked as `outing_builder_opened` with `source: "featured-outing"`.
+- **Bug fixed (affected every outing)**: results stop rows showed evening
+  times as "am" ("6:05 am") because `formatStopClock` ignored "PM" in
+  generator times. Now reads both "18:05" and "6:05 PM" (test added).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  165/165 tests, build. Flow tried on a local dev server with fake data:
+  card → results (right times) → Save → reload still saved.
+  Not tried with real data.
+- Next: view/tap/save numbers per featured outing for partners.
+
 ## 2026-12-10 — Claude session 23, part 3 (featured outing: public Today card)
 
 - Today page shows "This week's featured outing" above Ready made plans,

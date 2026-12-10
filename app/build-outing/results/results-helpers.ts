@@ -277,13 +277,23 @@ export function countRequestedStops(
 export function formatStopClock(
   time: string
 ): string {
-  const match = /^(\d{1,2}):(\d{2})/.exec(time);
+  // Stop times come as "18:05" (after edits) or "6:05 PM" (from the
+  // generator); honour the AM/PM when it is there.
+  const match = /^(\d{1,2}):(\d{2})(?:\s*([ap])m)?$/i.exec(time.trim());
 
   if (!match) {
     return time;
   }
 
-  const hours = Number(match[1]) % 24;
+  let hours = Number(match[1]) % 24;
+  const period = match[3]?.toLowerCase();
+
+  if (period === "p" && hours < 12) {
+    hours += 12;
+  } else if (period === "a" && hours === 12) {
+    hours = 0;
+  }
+
   const suffix = hours >= 12 ? "pm" : "am";
   const hour12 = hours % 12 === 0 ? 12 : hours % 12;
 

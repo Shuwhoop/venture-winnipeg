@@ -39,6 +39,10 @@ import {
 } from "@/lib/outings/outing-draft";
 
 import {
+  FEATURED_OUTING_PLAN_KEY
+} from "@/lib/outings/featured-plan";
+
+import {
   getOutingStopKey,
   reorderOutingPlan
 } from "@/lib/outing-reorder";
@@ -51,6 +55,7 @@ import {
 import {
   getSavedOutings,
   isOutingSaved,
+  isGeneratedOutingPlan,
   removeSavedOuting,
   SAVED_OUTINGS_EVENT,
   saveOuting,
@@ -519,9 +524,54 @@ export default function OutingResultsPage() {
     []
   );
 
+  // Opening a featured outing (?featured=1) shows the fixed stops the Today
+  // card prepared, instead of generating new ones.
+  const openFeaturedOuting = useCallback(() => {
+    let featuredPlan: unknown = null;
+
+    try {
+      featuredPlan = JSON.parse(
+        window.localStorage.getItem(FEATURED_OUTING_PLAN_KEY) ?? "null"
+      );
+    } catch {
+      featuredPlan = null;
+    }
+
+    if (!isGeneratedOutingPlan(featuredPlan)) {
+      return false;
+    }
+
+    const featuredDraft = draftForSavedPlan(featuredPlan);
+
+    planRef.current = featuredPlan;
+    setPlan(featuredPlan);
+    setDraft(
+      featuredDraft
+        ? { ...featuredDraft, outingTypeTitle: "Featured outing" }
+        : null
+    );
+    setSaved(isOutingSaved(featuredPlan.planId));
+    setErrorMessage("");
+    setActionMessage("");
+    setRemovedStopUndo(null);
+    setCompletionSheetOpen(false);
+    setCompletionSelections([]);
+    resetEditingState();
+    setStatus("ready");
+    return true;
+  }, []);
+
   useEffect(() => {
-    const savedId =
-      new URLSearchParams(window.location.search).get("saved");
+    const params =
+      new URLSearchParams(window.location.search);
+    const savedId = params.get("saved");
+
+    if (params.get("featured")) {
+      if (!openFeaturedOuting()) {
+        setStatus("missing");
+      }
+      return;
+    }
 
     if (!savedId) {
       void generateOuting();
@@ -552,7 +602,7 @@ export default function OutingResultsPage() {
       window.removeEventListener(SAVED_OUTINGS_EVENT, onPossibleSync);
       window.removeEventListener(ACCOUNT_SYNC_STATUS_EVENT, onPossibleSync);
     };
-  }, [generateOuting, openSavedOuting]);
+  }, [generateOuting, openFeaturedOuting, openSavedOuting]);
 
   useEffect(() => {
     planRef.current = plan;
