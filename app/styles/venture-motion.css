@@ -1,0 +1,176 @@
+/* Motion polish (Dec 2026, after the Tims app):
+   - a bubble behind the current bottom-bar tab that you can drag along,
+   - tabs that pop when they open,
+   - a warm glow at the top of the screen, with content fading away under it
+     once the page scrolls.
+   Loaded last so it settles older nav and header rules. */
+
+/* ---------- Bottom bar bubble ---------- */
+.bottom-nav {
+  touch-action: none; /* sliding along the bar moves the bubble, not the page */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bottom-nav .nav-link {
+  z-index: 1;
+  -webkit-user-drag: none;
+}
+
+.nav-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--venture-polish-red-soft), var(--venture-polish-red-soft)) padding-box,
+    linear-gradient(transparent, transparent) border-box;
+  opacity: 0;
+  pointer-events: none;
+  /* Springy settle: overshoots a touch, then rests. */
+  transition:
+    transform 440ms cubic-bezier(.34, 1.5, .64, 1),
+    width 440ms cubic-bezier(.34, 1.5, .64, 1),
+    scale 300ms cubic-bezier(.34, 1.6, .64, 1),
+    box-shadow 220ms ease,
+    opacity 200ms ease;
+}
+
+.nav-bubble[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Pressed or dragging: the bubble swells into a glassy lens with a soft
+   rainbow rim and follows the finger quickly. */
+.bottom-nav[data-pressed="true"] .nav-bubble {
+  opacity: 1;
+  scale: 1.1 1.16;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--v-surface) 78%, transparent),
+      color-mix(in srgb, var(--v-surface) 78%, transparent)
+    ) padding-box,
+    conic-gradient(
+      from 200deg,
+      #ff8a8a,
+      #ffd29a,
+      #a8e6cf,
+      #9ccfff,
+      #d6a8ff,
+      #ff8a8a
+    ) border-box;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--v-ink) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
+  transition:
+    transform 200ms cubic-bezier(.2, .9, .3, 1.15),
+    width 200ms cubic-bezier(.2, .9, .3, 1.15),
+    scale 220ms cubic-bezier(.34, 1.6, .64, 1),
+    box-shadow 160ms ease,
+    opacity 120ms ease;
+}
+
+/* The bubble now marks the current tab, so the old tinted square goes. */
+.nav-link.active:not(.special) .nav-icon {
+  background: transparent;
+}
+
+/* While pressing, the tab under the finger lifts and grows... */
+.bottom-nav[data-pressed="true"] .nav-link .nav-icon {
+  transform: none;
+}
+
+.bottom-nav[data-pressed="true"] .nav-link[data-hover="true"] .nav-icon {
+  transform: scale(1.14) translateY(-1px);
+}
+
+.bottom-nav[data-pressed="true"] .nav-link[data-hover="true"]:not(.special) {
+  color: var(--venture-polish-red);
+}
+
+/* ...and the tab that opens pops. */
+.bottom-nav .nav-link.active .nav-icon {
+  animation: venture-nav-pop 480ms cubic-bezier(.3, .7, .4, 1);
+}
+
+@keyframes venture-nav-pop {
+  0% { transform: scale(1.14); }
+  40% { transform: scale(.9); }
+  70% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Top glow and scroll fade ---------- */
+.app-header {
+  border-bottom-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.top-fade {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 19; /* under the header (20), over the page */
+  width: min(100%, 500px);
+  height: calc(env(safe-area-inset-top) + 92px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* The warm glow: always there, very soft. */
+.top-fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(90% 120% at 15% 0%, color-mix(in srgb, var(--v-accent) 16%, transparent), transparent 70%),
+    radial-gradient(80% 110% at 90% 0%, color-mix(in srgb, var(--v-primary) 10%, transparent), transparent 70%);
+}
+
+/* The fade: once scrolled, content melts into the page colour at the top. */
+.top-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--v-base) 0,
+    var(--v-base) calc(env(safe-area-inset-top) + 34px),
+    color-mix(in srgb, var(--v-base) 72%, transparent) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.top-fade[data-scrolled="true"]::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-bubble,
+  .bottom-nav[data-pressed="true"] .nav-bubble {
+    scale: none;
+    transition: opacity 120ms linear;
+  }
+
+  .bottom-nav .nav-link.active .nav-icon {
+    animation: none;
+  }
+
+  .bottom-nav[data-pressed="true"] .nav-link[data-hover="true"] .nav-icon {
+    transform: none;
+  }
+
+  .top-fade::after {
+    transition: none;
+  }
+}

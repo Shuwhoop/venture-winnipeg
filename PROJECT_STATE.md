@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 18 (Tims-style motion)
+
+- Bottom bar: a bubble sits behind the current tab. Press and it swells into a
+  glassy lens with a soft rainbow rim; slide along the bar and it follows your
+  finger (tiny vibration tick on Android); let go on a tab to open it. The tab
+  that opens pops. `components/bottom-nav.tsx`, `lib/nav-bubble.ts` (+ test).
+- Top of screen: a soft warm glow is always there; once you scroll, content
+  fades away under it instead of cutting off. Header is now see-through and
+  sits on that fade. `components/app-header.tsx`.
+- All styles in `app/styles/venture-motion.css` (loaded last). Reduced-motion
+  users get no springs/pops. Checked in a phone-sized browser, light and dark.
+  `npm run check` passed (29 lint warnings, none new).
+- Not committed yet; branch `claude/sweet-rubin-0lpvhd`. Prince to try it on
+  his phone (feel can only really be judged on a real touch screen).
+
 ## 2026-12-10 — Claude session 17 (Saved tabs in dark mode)
 
 - Fixed: on Saved, the selected filter pill (All / Places / Events / Outings)
