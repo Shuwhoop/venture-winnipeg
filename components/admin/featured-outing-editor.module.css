@@ -1,0 +1,115 @@
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.form label {
+  display: grid;
+  gap: 5px;
+  color: var(--v-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  border: 1.5px solid var(--v-line);
+  border-radius: 11px;
+  padding: 10px 11px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.form textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.form button {
+  border: 1.5px solid var(--v-ink);
+  border-radius: 11px;
+  padding: 9px 12px;
+  background: var(--v-accent-soft);
+  color: var(--v-ink);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.stops {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  border: 1.5px solid var(--v-line);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.stops legend {
+  padding: 0 6px;
+  font-weight: 900;
+}
+
+.stops ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.stops li {
+  display: grid;
+  gap: 6px;
+}
+
+.stopHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stopHead span {
+  display: flex;
+  gap: 4px;
+}
+
+.stopHead button {
+  padding: 4px 9px;
+  font-size: 0.78rem;
+}
+
+.add {
+  display: flex;
+  gap: 8px;
+}
+
+.hint,
+.message {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--v-ink-soft);
+}
+
+.error {
+  color: var(--v-error);
+}
+
+.success {
+  color: var(--v-open);
+}

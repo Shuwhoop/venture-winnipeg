@@ -18,7 +18,8 @@ const GROUPS = [
       ["/admin/submissions", "Submissions"],
       ["/admin/reports", "Reports"],
       ["/admin/beta", "Tester feedback"],
-      ["/admin/newsletter/studio", "Newsletter studio"]
+      ["/admin/newsletter/studio", "Newsletter studio"],
+      ["/admin/featured-outings", "Featured outings"]
     ]
   },
   {

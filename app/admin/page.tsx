@@ -28,7 +28,8 @@ const JOBS: readonly (readonly [href: string, title: string, description: string
   ["/admin/submissions", "Submissions", "Places and events people suggested."],
   ["/admin/reports", "Reports", "Corrections people flagged."],
   ["/admin/beta", "Tester feedback", "What beta testers said."],
-  ["/admin/newsletter/studio", "Newsletter", "Write, preview and test this week's issue."]
+  ["/admin/newsletter/studio", "Newsletter", "Write, preview and test this week's issue."],
+  ["/admin/featured-outings", "Featured outings", "Hand-pick a route to feature for a set of dates."]
 ];
 
 export default async function AdminHomePage() {
