@@ -687,7 +687,7 @@ export default function SavedPage() {
                     <li key={outing.planId}>
                       <Link
                         className={styles.outingRow}
-                        href={`/saved/outings/${encodeURIComponent(
+                        href={`/build-outing/results?saved=${encodeURIComponent(
                           outing.planId
                         )}`}
                       >

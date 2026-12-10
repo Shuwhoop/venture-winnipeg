@@ -1,6 +1,9 @@
 import type {
   BudgetPreference
 } from "@/lib/profile-preferences";
+import type {
+  GeneratedOutingPlan
+} from "@/lib/saved-outings";
 
 export const OUTING_DRAFT_KEY =
   "venture:outing-draft:v1";
@@ -439,4 +442,68 @@ export function parseOutingDraft(
         ? value.createdAt
         : undefined
   };
+}
+
+// Builder answers for a saved outing, so Replace / Add stop still work when
+// it is reopened. Newer saves carry the original answers; older ones are
+// rebuilt from what the plan itself remembers.
+export function draftForSavedPlan(
+  plan: GeneratedOutingPlan
+): OutingDraft | null {
+  const stored = parseOutingDraft(plan.sourceDraft);
+
+  if (stored) {
+    return stored;
+  }
+
+  const mix = plan.requestedMix ?? {
+    food: 0,
+    events: 0,
+    drinks: 0
+  };
+  const hasMix =
+    mix.food + mix.events + mix.drinks > 0;
+
+  const buildMethod =
+    plan.buildMethod === "anchor" &&
+    plan.anchorListingKey
+      ? "anchor"
+      : plan.buildMethod === "mix" && hasMix
+        ? "mix"
+        : "surprise";
+
+  const outingTypeTitle =
+    plan.title.split(/ (?:in|around) /)[0]?.trim() ||
+    "Your outing";
+
+  return parseOutingDraft({
+    planningMode: plan.planningMode ?? "solo",
+    buildMethod,
+    outingTypeId: "saved-outing",
+    outingTypeTitle,
+    date: plan.date,
+    startTime: plan.requestedStartTime,
+    duration: plan.requestedDuration,
+    interests: [],
+    neighbourhoods: [],
+    budget: "flexible",
+    transportation: plan.transportation,
+    alcoholFree: plan.alcoholFree,
+    partySize: plan.partySize,
+    maxTravelMinutes: plan.maxTravelMinutes,
+    mustIncludeTerms: plan.mustIncludeTerms ?? [],
+    avoidTerms: plan.avoidTerms ?? [],
+    discoveryPreference: plan.discoveryPreference,
+    visitedListingKeys: [],
+    visitedEventOccurrenceKeys: [],
+    stopMix: mix,
+    totalStops:
+      plan.requestedStopCount ?? plan.stops.length,
+    anchorListingKey: plan.anchorListingKey ?? null,
+    anchorListingName: plan.anchorListingName ?? null,
+    soloVibe: plan.soloVibe ?? null,
+    soloPace: plan.soloPace ?? null,
+    groupVibe: plan.groupVibe ?? null,
+    groupPriority: plan.groupPriority ?? null
+  });
 }
