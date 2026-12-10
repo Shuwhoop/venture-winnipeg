@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ProfileHeaderAvatar } from "@/components/profile/profile-header-avatar";
 import {
   HEADER_SCROLL_NUDGE,
   HEADER_SHOW_ZONE,
   nextHeaderHidden
 } from "@/lib/header-scroll";
 
-// Top bar: profile menu on the left, Venture in the middle, search on the
-// right. Slides away when scrolling down, comes back when scrolling up.
+// Top bar: just the Venture name (Prince, Dec 2026: no buttons up here;
+// search lives on the pages, Profile in the bottom bar). Slides away when
+// scrolling down, comes back when scrolling up.
 export function AppHeader() {
   const [hidden, setHidden] = useState(false);
-  // Explore has its own search bar, so skip the icon there (no doubles).
-  const onExplore = usePathname()?.startsWith("/explore") ?? false;
 
   useEffect(() => {
     // lastY only moves once a scroll counts, so slow scrolls still add up.
@@ -52,34 +49,20 @@ export function AppHeader() {
       className="app-header"
       data-hidden={hidden ? "true" : undefined}
     >
-      <div className="app-header-side">
-        <ProfileHeaderAvatar />
-      </div>
-
       <Link
         className="brand"
         href="/"
-        aria-label="Venture by Boogie Bangers home"
+        aria-label="Venture home"
       >
-        <span className="brand-copy">
-          <strong>Venture</strong>
+        <span className="brand-mark" aria-hidden="true">
+          <span>V</span>
+          <i />
+        </span>
+
+        <span className="brand-wordmark">
+          venture<i aria-hidden="true">.</i>
         </span>
       </Link>
-
-      <div className="app-header-side app-header-side-end">
-        {onExplore ? null : (
-          <Link
-            className="app-header-search"
-            href="/explore#explore-search"
-            aria-label="Search"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4 4" />
-            </svg>
-          </Link>
-        )}
-      </div>
     </header>
   );
 }

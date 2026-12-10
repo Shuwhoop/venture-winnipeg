@@ -1591,7 +1591,8 @@ export function ExploreExperience({
             </small>
           </div>
 
-          <Link href={loadMoreHref}>
+          {/* scroll={false}: keep your place; the new matches appear below. */}
+          <Link href={loadMoreHref} scroll={false}>
             Show {pageSize} more
             <b aria-hidden="true">↓</b>
           </Link>

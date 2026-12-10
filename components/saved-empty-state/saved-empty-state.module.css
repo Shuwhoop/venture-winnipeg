@@ -446,3 +446,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Phone sizing: line up with the app's 16 px side margins. */
+@media (max-width: 640px) {
+  .page {
+    padding-inline: 0;
+  }
+}

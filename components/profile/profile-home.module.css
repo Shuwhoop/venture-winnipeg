@@ -450,8 +450,26 @@ a.stat:hover {
   text-decoration: none;
 }
 
-.menu a + a {
+.menu > * + * {
   border-top: 1px solid var(--v-line);
+}
+
+.menuSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-top: 1px solid var(--v-line);
+  background: transparent;
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
 }
 
 .menu a:hover {

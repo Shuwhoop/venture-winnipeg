@@ -1147,3 +1147,250 @@
   margin-top: 14px;
   color: var(--v-error);
 }
+
+/* ------------------------------------------------------------------------
+   Signed-out profile (Dec 2026): a centred welcome with one clear
+   "Sign in" button, then iOS-style list rows, then preferences.
+   ------------------------------------------------------------------------ */
+
+.guestDashboard {
+  gap: 16px;
+}
+
+.guestHero.guestHero {
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 20px 22px;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--v-primary-soft), transparent 70%),
+    var(--v-surface);
+}
+
+.guestHero.guestHero h1 {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.guestHero.guestHero p {
+  max-width: 300px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.guestHero .primaryButton {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
+}
+
+.guestHero.guestHero > small {
+  font-size: 0.8rem;
+}
+
+.guestAvatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: var(--v-surface-2);
+  color: var(--v-muted);
+  font-size: 1.6rem;
+  font-weight: 750;
+}
+
+.guestAvatar svg {
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* List rows: "Saved", "Build an outing", "Dark mode", "Help". */
+.guestMenu {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+}
+
+.guestMenu > a,
+.guestMenu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.guestMenu > * + * {
+  border-top: 1px solid var(--v-line) !important;
+}
+
+.guestMenu > a > span,
+.guestMenu > button > span:first-child {
+  flex: 1;
+}
+
+.guestMenu em {
+  color: var(--v-muted);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.guestChevron {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--v-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guestDashboard .formCard {
+  gap: 18px;
+  padding: 20px 16px;
+}
+
+.guestDashboard .formCard h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.guestDashboard .formCard > div > p {
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* Alcohol-free as a switch row: text left, switch right. */
+.guestDashboard .formCard .guestCheck {
+  justify-content: space-between;
+  font-weight: 400;
+}
+
+.guestDashboard .formCard .guestCheck input {
+  appearance: none;
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--v-line-strong);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.guestDashboard .formCard .guestCheck input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+
+.guestDashboard .formCard .guestCheck input:checked {
+  background: var(--v-primary);
+}
+
+.guestDashboard .formCard .guestCheck input:checked::after {
+  transform: translateX(20px);
+}
+
+/* Interest picker: a tidy two-column grid of icon tiles instead of a
+   wall of word chips. Picked tiles fill softly with the brand colour. */
+.interestPicker {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.interestCount.interestCount {
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.interestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.interestTile,
+.interestTileActive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.interestTile svg,
+.interestTileActive svg {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--v-muted);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.interestTileActive {
+  border-color: var(--v-primary);
+  background: var(--v-primary-soft);
+  color: var(--v-primary-strong);
+}
+
+.interestTileActive svg {
+  stroke: var(--v-primary);
+}
+
+.interestTile:focus-visible,
+.interestTileActive:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.interestTile:active,
+.interestTileActive:active {
+  transform: scale(0.98);
+}
