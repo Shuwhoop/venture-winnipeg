@@ -2,6 +2,32 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 23, part 2 (featured outings: table + admin form)
+
+- Idea: "This week's featured outing", a hand-picked route with fixed stops
+  for set dates, optionally paid for by a partner (must then show
+  "Sponsored by ..."). Unlike ready-made plans, stops are fixed, not picked
+  by the generator. Plan: test unpaid picks first, sell with view/tap/save
+  numbers (not attendance).
+- Step 1 done (admin only, nothing public yet):
+  - Migration `supabase/migrations/20261210120000_create_featured_outings.sql`:
+    `featured_outings` (title, description, sponsor_name, starts_on,
+    ends_on, status draft/published/archived) and `featured_outing_stops`
+    (ordered, one event or place each, optional note). Server-only (RLS on,
+    no anon access). `save_featured_outing(...)` saves outing + stops
+    together (all or nothing). **Not run on production yet: Prince runs it.**
+  - `/admin/featured-outings` (linked from admin home and menu): create and
+    edit, pick stops from published places and upcoming events, reorder,
+    notes. Hide with Archived; no delete.
+  - Publishing needs 2+ stops, all published and not over; at most 6 stops
+    and 31 days. Checks in `lib/admin/featured-outing-form.ts`
+    (5 tests, `tests/featured-outing-form.test.mjs`).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  156/156 tests, build. Migration tried on a throwaway local Postgres 16
+  with stand-in tables (saves, update, rollback on a bad stop, date check,
+  anon blocked, re-run safe). Admin page not tried with real data.
+- Next: step 2, the public Today card + results view for the live feature.
+
 ## 2026-12-10 — Claude session 23 (outing builder split, slice 4 — done)
 
 - Slice 4: the request handler is slimmed. New `lib/outings/plan-summary.ts`:
