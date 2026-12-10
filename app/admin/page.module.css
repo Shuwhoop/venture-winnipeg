@@ -141,3 +141,15 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.loadError {
+  margin: 0 0 16px;
+  border: 1.5px solid var(--v-error);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--v-error-soft);
+  color: var(--v-ink);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
