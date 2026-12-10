@@ -47,7 +47,8 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 ## Facts worth knowing
 - Manitoba is permanently UTC-5 (since Nov 2026). Event times use a fixed `-05:00` offset.
 - Tests: `node --test tests/*.test.mjs`, importing `.ts` files directly via Node
-  type stripping, so pure helpers in `lib/` must have type-only imports.
+  type stripping, so pure helpers in `lib/` must have type-only imports, or
+  import other such helpers by relative `.ts` path (`./listing-match.ts`).
 - Public pages show only `status = published` places.
 - `weekly_hours` is jsonb, `{}` when empty; days support `{open, close}`,
   arrays of periods, `{closed: true}` and overnight closes.

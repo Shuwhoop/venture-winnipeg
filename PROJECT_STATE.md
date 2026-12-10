@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 21 (outing builder split, slice 2)
+
+- Slice 2: scoring and candidates moved from the generate route to
+  `lib/outings/outing-scoring.ts`: `scoreListing`, `createCandidate`
+  (drops untrusted, alcohol when alcohol-free, avoided, already-visited in
+  "new only", closed in the window), `getStopReason`, `getStopDuration`,
+  `canAffordCandidate`, and the `Candidate` type. No behaviour change.
+  Route: 1,970 → 1,387 lines. 7 tests in `tests/outing-scoring.test.mjs`.
+- New rule: a `lib/` helper that needs other helpers at runtime imports
+  them by relative `.ts` path (`./listing-match.ts`), not `@/`, so Node
+  tests can load it. `tsconfig.json` now has `allowImportingTsExtensions`
+  (fine with `noEmit`); typecheck and build accept it.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  139/139 tests, build (Node 22, dummy env). Not tried against real data.
+- Next slices: (3) picking stops and timing (`chooseForwardStop` /
+  `chooseBackwardStop`, `buildPlanForSlots`); (4) slim the request handler.
+
 ## 2026-12-10 — Claude session 20 (outing builder split, slice 1)
 
 - Goal: break `app/api/outings/generate/route.ts` (was ~2,200 lines) into
