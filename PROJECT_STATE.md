@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 22 (outing builder split, slice 3)
+
+- Slice 3: picking stops and their times moved from the generate route to
+  `lib/outings/stop-planner.ts`: `buildPlanForSlots` (fits stops before and
+  after a fixed-time event, else fills forward from the start),
+  `chooseForwardStop` / `chooseBackwardStop`, `getCandidateForSlot`,
+  `normalizeProposedStops`, and the `ProposedStop` type. Code moved
+  unchanged; no behaviour change. Route: 1,387 → 673 lines.
+- 7 tests in `tests/stop-planner.test.mjs` (order and travel, event in the
+  middle, best score wins, anchor slot, budget, closing time, re-sorting).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  146/146 tests, build (Node 22, dummy env). Not tried against real data.
+- Next slice: (4) slim the request handler (`handleGeneratePost`).
+
 ## 2026-12-10 — Claude session 21 (outing builder split, slice 2)
 
 - Slice 2: scoring and candidates moved from the generate route to
