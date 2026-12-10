@@ -134,7 +134,7 @@ type PlaceRow = {
   source_checked_at: string | null;
   freshness_expires_at: string | null;
   image_url: string | null;
-  address_line_1: string | null;
+  address_line1: string | null;
 };
 
 type EventVenueRow = {
@@ -542,7 +542,7 @@ function createPlaceRecord(
     publicPath: `/listings/${row.slug}`,
     imageUrl: row.image_url,
     startAt: null,
-    locationLabel: row.address_line_1
+    locationLabel: row.address_line1
   };
 }
 
@@ -798,7 +798,7 @@ export async function getDataHealthReport(
         source_checked_at,
         freshness_expires_at,
         image_url,
-        address_line_1
+        address_line1
       `
     ),
     fetchAllRows<EventRow>(

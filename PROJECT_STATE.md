@@ -1045,3 +1045,9 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   anything is saved (was: only with more than 4 saves of 2+ kinds). An empty
   tab shows the existing "No saved matches" message.
 - Branch `feat/saved-always-show-controls`. `npm run check` passes (38 warnings, 57/57 tests, build).
+
+## 2026-12-10 — Admin home "Counts unavailable" fix
+- Admin home showed "column places.address_line_1 does not exist". The data-health
+  query in `lib/admin/data-health.ts` asked for `address_line_1`; the real column is
+  `address_line1`. Renamed in that file (3 spots). No database change.
+- `npm run check` passes (29 warnings, 169/169 tests, build).
