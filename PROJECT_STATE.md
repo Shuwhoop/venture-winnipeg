@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 23 (outing builder split, slice 4 — done)
+
+- Slice 4: the request handler is slimmed. New `lib/outings/plan-summary.ts`:
+  `toPlannedStops` (times, duration, reason per stop), `getPlanTitle`, and
+  `summarizePlan` (cost total, requested vs found counts, plan status,
+  warnings in the same order, diversity counts for the beta event). New
+  `rankCandidates` in `outing-scoring.ts`. Code moved unchanged; no
+  behaviour change. Route: 673 → 368 lines; `handleGeneratePost` now only
+  reads the request, loads listings, calls the helpers and replies.
+- The split is finished: route ~2,200 → 368 lines across 4 slices.
+- 5 tests in `tests/plan-summary.test.mjs` (stop fields, title rules,
+  complete plan, partial plan warning order, empty plan + must-include).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  151/151 tests, build (Node 22, dummy env). Not tried against real data.
+
 ## 2026-12-10 — Claude session 22 (outing builder split, slice 3)
 
 - Slice 3: picking stops and their times moved from the generate route to
