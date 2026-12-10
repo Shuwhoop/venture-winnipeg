@@ -23,10 +23,7 @@ import {
 } from "@/lib/data/places";
 
 import {
-  parseOutingDraft,
-  type OutingDraft,
-  type StopKind,
-  type StopMix
+  parseOutingDraft
 } from "@/lib/outings/outing-draft";
 
 import {
@@ -39,87 +36,29 @@ import {
 } from "@/lib/outings/scheduling";
 
 import {
-  formatMinutes,
-  getListingKey,
-  getListingText,
-  normalize
+  getListingKey
 } from "@/lib/outings/listing-match";
 
 import {
-  createCandidate,
-  getStopReason,
-  type Candidate
+  rankCandidates
 } from "@/lib/outings/outing-scoring";
 
 import {
-  buildRequestedSlots,
-  countSequence
+  buildRequestedSlots
 } from "@/lib/outings/stop-sequence";
 
 import {
-  buildPlanForSlots,
-  type ProposedStop
+  buildPlanForSlots
 } from "@/lib/outings/stop-planner";
 
-import type {
-  Listing
-} from "@/lib/types";
+import {
+  getPlanTitle,
+  summarizePlan,
+  toPlannedStops
+} from "@/lib/outings/plan-summary";
 
 const RECOMMENDATION_VERSION =
   "route-score-v1";
-
-type GenerateOutingRequest =
-  OutingDraft;
-
-type PlannedStop = {
-  order: number;
-  kind: StopKind;
-  startTime: string;
-  endTime: string;
-  durationMinutes: number;
-  travelFromPreviousMinutes:
-    | number
-    | null;
-  estimatedCostCad:
-    | number
-    | null;
-  reason: string;
-  listing: Listing;
-};
-
-
-function getPlanTitle(
-  draft: GenerateOutingRequest,
-  stops: ProposedStop[]
-): string {
-  if (
-    draft.buildMethod ===
-      "anchor" &&
-    draft.anchorListingName
-  ) {
-    return `${draft.outingTypeTitle} around ${draft.anchorListingName}`;
-  }
-
-  const neighbourhoods =
-    Array.from(
-      new Set(
-        stops.map(
-          (stop) =>
-            stop.candidate
-              .listing
-              .neighbourhood
-        )
-      )
-    ).filter(Boolean);
-
-  if (
-    neighbourhoods.length === 1
-  ) {
-    return `${draft.outingTypeTitle} in ${neighbourhoods[0]}`;
-  }
-
-  return `${draft.outingTypeTitle} in Winnipeg`;
-}
 
 async function handleGeneratePost(
   request: Request
@@ -204,33 +143,13 @@ async function handleGeneratePost(
     )
   ]);
 
-  const allListings = [
-    ...events,
-    ...places
-  ];
-
   const candidates =
-    allListings
-      .map(
-        (listing) =>
-          createCandidate(
-            listing,
-            draft,
-            windowStart,
-            windowEnd
-          )
-      )
-      .filter(
-        (
-          candidate
-        ): candidate is Candidate =>
-          candidate !== null
-      )
-      .sort(
-        (first, second) =>
-          second.score -
-          first.score
-      );
+    rankCandidates(
+      [...events, ...places],
+      draft,
+      windowStart,
+      windowEnd
+    );
 
   const anchorCandidate =
     draft.anchorListingKey
@@ -312,259 +231,36 @@ async function handleGeneratePost(
     );
   }
 
-  const stops:
-    PlannedStop[] =
-      proposedStops.map(
-        (stop, index) => ({
-          order:
-            index + 1,
-          kind:
-            stop.candidate.kind,
-          startTime:
-            formatMinutes(
-              stop.start
-            ),
-          endTime:
-            formatMinutes(
-              stop.end
-            ),
-          durationMinutes:
-            stop.end -
-            stop.start,
-          travelFromPreviousMinutes:
-            stop.travelFromPreviousMinutes,
-          estimatedCostCad:
-            stop.candidate
-              .estimatedCostCad,
-          reason:
-            getStopReason(
-              stop.candidate,
-              draft
-            ),
-          listing:
-            stop.candidate
-              .listing
-        })
-      );
-
-  const estimatedCosts =
-    stops
-      .map(
-        (stop) =>
-          stop.estimatedCostCad
-      )
-      .filter(
-        (
-          value
-        ): value is number =>
-          value !== null
-      );
-
-  const estimatedTotalCad =
-    estimatedCosts.length > 0
-      ? estimatedCosts.reduce(
-          (
-            total,
-            value
-          ) =>
-            total + value,
-          0
-        )
-      : null;
-
-  const warnings:
-    string[] = [];
-
-  if (
-    stops.length === 0
-  ) {
-    warnings.push(
-      "No verified listings matched the selected date, time, hours, categories, and preferences."
-    );
-  }
-
-  const requestedSequence =
-    requestedSlots.map(
-      (slot) =>
-        slot.kind
+  const stops =
+    toPlannedStops(
+      proposedStops,
+      draft
     );
 
-  const requestedMix =
-    countSequence(
-      requestedSequence
+  const summary =
+    summarizePlan(
+      stops,
+      requestedSlots,
+      draft
     );
-
-  const actualMix =
-    countSequence(
-      stops.map(
-        (stop) =>
-          stop.kind
-      )
-    );
-
-  const categoryLabels:
-    Array<{
-      key: keyof StopMix;
-      label: string;
-    }> = [
-      {
-        key: "food",
-        label: "food"
-      },
-      {
-        key: "events",
-        label: "event"
-      },
-      {
-        key: "drinks",
-        label: "drinks"
-      }
-    ];
-
-  for (
-    const category
-    of categoryLabels
-  ) {
-    if (
-      actualMix[category.key] <
-      requestedMix[category.key]
-    ) {
-      warnings.push(
-        `Venture found ${actualMix[category.key]} of ${requestedMix[category.key]} requested ${category.label} ${
-          requestedMix[category.key] === 1
-            ? "stop"
-            : "stops"
-        } inside the verified time and travel window.`
-      );
-    }
-  }
-
-  if (
-    stops.some(
-      (stop) =>
-        stop.estimatedCostCad ===
-        null
-    )
-  ) {
-    warnings.push(
-      "At least one listing does not have a confirmed numeric price, so the total is incomplete."
-    );
-  }
-
-  const combinedStopText =
-    stops
-      .map(
-        (stop) =>
-          getListingText(
-            stop.listing
-          )
-      )
-      .join(" ");
-
-  const missingMustIncludeTerms =
-    draft.mustIncludeTerms.filter(
-      (term) =>
-        !combinedStopText.includes(
-          normalize(term)
-        )
-    );
-
-  if (
-    missingMustIncludeTerms.length >
-    0
-  ) {
-    warnings.push(
-      `Venture could not confidently include: ${missingMustIncludeTerms.join(", ")}.`
-    );
-  }
-
-  const requestedStopCount =
-    requestedSlots.length;
-
-  const actualStopCount =
-    stops.length;
-
-  const missingStopCount =
-    Math.max(
-      0,
-      requestedStopCount -
-        actualStopCount
-    );
-
-  const planStatus:
-    | "complete"
-    | "partial"
-    | "empty" =
-      actualStopCount === 0
-        ? "empty"
-        : missingStopCount > 0
-          ? "partial"
-          : "complete";
-
-  if (
-    draft.discoveryPreference === "new-only" &&
-    planStatus === "partial"
-  ) {
-    warnings.push(
-      `Only ${actualStopCount} new ${
-        actualStopCount === 1 ? "match fits" : "matches fit"
-      } this route. Broaden the area, time, or allow one familiar stop for more options.`
-    );
-  }
-
-  if (planStatus === "partial") {
-    warnings.unshift(
-      `Venture built ${actualStopCount} of ${requestedStopCount} requested ${
-        requestedStopCount === 1
-          ? "stop"
-          : "stops"
-      }. Widen the area, travel limit, time window, or budget to complete the route.`
-    );
-  }
-
-  const categoryDiversity =
-    new Set(
-      stops.map(
-        (stop) =>
-          stop.listing.category
-      )
-    ).size;
-
-  const neighbourhoodDiversity =
-    new Set(
-      stops
-        .map(
-          (stop) =>
-            stop.listing.neighbourhood
-        )
-        .filter(Boolean)
-    ).size;
-
-  const stopKindDiversity =
-    new Set(
-      stops.map(
-        (stop) =>
-          stop.kind
-      )
-    ).size;
 
   await recordServerBetaEvent({
     request,
     eventName: "outing_generated",
     pagePath: "/build-outing/results",
     properties: {
-      planStatus,
+      planStatus: summary.planStatus,
       planningMode: draft.planningMode,
       buildMethod: draft.buildMethod,
       transportation: draft.transportation,
       partySize: draft.partySize,
-      requestedStopCount,
-      actualStopCount,
-      missingStopCount,
+      requestedStopCount: summary.requestedStopCount,
+      actualStopCount: summary.actualStopCount,
+      missingStopCount: summary.missingStopCount,
       candidateCount: candidates.length,
-      categoryDiversity,
-      neighbourhoodDiversity,
-      stopKindDiversity,
+      categoryDiversity: summary.categoryDiversity,
+      neighbourhoodDiversity: summary.neighbourhoodDiversity,
+      stopKindDiversity: summary.stopKindDiversity,
       recommendationVersion:
         RECOMMENDATION_VERSION,
       alcoholFree: draft.alcoholFree
@@ -607,12 +303,12 @@ async function handleGeneratePost(
       draft.mustIncludeTerms,
     avoidTerms:
       draft.avoidTerms,
-    requestedMix,
-    actualMix,
-    requestedStopCount,
-    actualStopCount,
-    missingStopCount,
-    planStatus,
+    requestedMix: summary.requestedMix,
+    actualMix: summary.actualMix,
+    requestedStopCount: summary.requestedStopCount,
+    actualStopCount: summary.actualStopCount,
+    missingStopCount: summary.missingStopCount,
+    planStatus: summary.planStatus,
     anchorListingKey:
       draft.anchorListingKey,
     anchorListingName:
@@ -625,18 +321,17 @@ async function handleGeneratePost(
       draft.groupVibe,
     groupPriority:
       draft.groupPriority,
-    estimatedTotalCad,
+    estimatedTotalCad:
+      summary.estimatedTotalCad,
     estimatedGroupTotalCad:
-      estimatedTotalCad ===
+      summary.estimatedTotalCad ===
       null
         ? null
-        : estimatedTotalCad *
+        : summary.estimatedTotalCad *
           draft.partySize,
     stops,
     warnings:
-      Array.from(
-        new Set(warnings)
-      ),
+      summary.warnings,
     candidateCount:
       candidates.length
   });

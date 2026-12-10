@@ -607,3 +607,29 @@ export function getStopDuration(
 
   return 60;
 }
+
+// Every listing that can be used in this window, best score first.
+export function rankCandidates(
+  listings: Listing[],
+  draft: OutingDraft,
+  windowStart: number,
+  windowEnd: number
+): Candidate[] {
+  return listings
+    .map((listing) =>
+      createCandidate(
+        listing,
+        draft,
+        windowStart,
+        windowEnd
+      )
+    )
+    .filter(
+      (candidate): candidate is Candidate =>
+        candidate !== null
+    )
+    .sort(
+      (first, second) =>
+        second.score - first.score
+    );
+}
