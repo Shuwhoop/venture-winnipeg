@@ -208,7 +208,7 @@ export function ProfileHome({
         {upcoming ? (
           <Link
             className={styles.planCard}
-            href={`/saved/outings/${encodeURIComponent(upcoming.planId)}`}
+            href={`/build-outing/results?saved=${encodeURIComponent(upcoming.planId)}`}
           >
             <span className={styles.dateBadge} aria-hidden="true">
               <small>{planBadge(upcoming.date).weekday}</small>

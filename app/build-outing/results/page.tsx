@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent
 } from "react";
 import {
@@ -29,6 +30,7 @@ import {
 } from "@/lib/beta/client";
 
 import {
+  draftForSavedPlan,
   GENERATED_OUTING_KEY,
   OUTING_DRAFT_KEY,
   parseOutingDraft,
@@ -47,11 +49,17 @@ import {
 } from "@/lib/outing-schedule-validation";
 
 import {
+  getSavedOutings,
   isOutingSaved,
   removeSavedOuting,
+  SAVED_OUTINGS_EVENT,
   saveOuting,
   type GeneratedOutingPlan
 } from "@/lib/saved-outings";
+
+import {
+  ACCOUNT_SYNC_STATUS_EVENT
+} from "@/lib/account-sync-storage";
 
 import {
   addVisits,
@@ -81,8 +89,11 @@ import {
   StopFactIcon,
   LockRouteIcon,
   CompleteRouteIcon,
-  ReorderRouteIcon,
-  ShareRouteIcon
+  DragGripIcon,
+  InfoNoteIcon,
+  MoreDotsIcon,
+  ShareRouteIcon,
+  SparkleIcon
 } from "./results-icons";
 import {
   shareOuting
@@ -118,6 +129,22 @@ type ReplacementOption = {
   travelMinutes: number | null;
   fitReason: string;
   plan: GeneratedOutingPlan;
+};
+
+type DragState = {
+  key: string;
+  fromIndex: number;
+  overIndex: number;
+  deltaY: number;
+  slot: number;
+};
+
+type DragTracking = DragState & {
+  pointerId: number;
+  startY: number;
+  startScroll: number;
+  mids: number[];
+  lastClientY: number;
 };
 
 type PageStatus =
@@ -291,21 +318,38 @@ export default function OutingResultsPage() {
     setExpandedOrders
   ] = useState<number[]>([]);
 
-  const [
-    routeEditMode,
-    setRouteEditMode
-  ] = useState(false);
+  // Drag to reorder: the card follows the finger and the others slide out
+  // of the way; the route is only recalculated once, on drop.
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const dragRef = useRef<DragTracking | null>(null);
 
-  const [
-    draggingStopKey,
-    setDraggingStopKey
-  ] = useState<string | null>(null);
-
-  const draggingStopKeyRef =
-    useRef<string | null>(null);
+  // Set while showing a saved outing (opened from Saved).
+  const savedOutingIdRef = useRef<string | null>(null);
+  const [viewingSaved, setViewingSaved] = useState(false);
 
   const planRef =
     useRef<GeneratedOutingPlan | null>(null);
+
+  function resetEditingState() {
+    setLockedOrders([]);
+    setExcludedListingKeys([]);
+    setReplacingOrder(null);
+    setRefreshingUnlocked(false);
+    setAddingKind(null);
+    setAddStopSheetKind(null);
+    setAddStopOptions([]);
+    setLoadingAddStopOptions(false);
+    setRemovingOrder(null);
+    setReplacementSheetOrder(null);
+    setReplacementOptions([]);
+    setLoadingReplacementOptions(false);
+    setApplyingReplacementKey(null);
+    setOpenStopMenuOrder(null);
+    setDismissedScheduleSignature("");
+    setExpandedOrders([]);
+    dragRef.current = null;
+    setDrag(null);
+  }
 
   const generateOuting =
     useCallback(async () => {
@@ -425,26 +469,7 @@ export default function OutingResultsPage() {
           )
         );
 
-        setLockedOrders([]);
-        setExcludedListingKeys([]);
-        setReplacingOrder(null);
-        setRefreshingUnlocked(false);
-        setAddingKind(null);
-        setAddStopSheetKind(null);
-        setAddStopOptions([]);
-        setLoadingAddStopOptions(false);
-        setRemovingOrder(null);
-        setReplacementSheetOrder(null);
-        setReplacementOptions([]);
-        setLoadingReplacementOptions(false);
-        setApplyingReplacementKey(null);
-        setOpenStopMenuOrder(null);
-        setDismissedScheduleSignature("");
-        setExpandedOrders([]);
-        setRouteEditMode(false);
-        setDraggingStopKey(null);
-        draggingStopKeyRef.current = null;
-
+        resetEditingState();
         setStatus("ready");
 
         window.localStorage.setItem(
@@ -464,9 +489,70 @@ export default function OutingResultsPage() {
       }
     }, []);
 
+  // Opening a saved outing (?saved=<planId>) shows it here, in the same view
+  // used right after building, instead of generating a new one.
+  const openSavedOuting = useCallback(
+    (planId: string) => {
+      const savedPlan = getSavedOutings().find(
+        (outing) => outing.planId === planId
+      );
+
+      if (!savedPlan) {
+        return false;
+      }
+
+      savedOutingIdRef.current = planId;
+      setViewingSaved(true);
+      planRef.current = savedPlan;
+      setPlan(savedPlan);
+      setDraft(draftForSavedPlan(savedPlan));
+      setSaved(true);
+      setErrorMessage("");
+      setActionMessage("");
+      setRemovedStopUndo(null);
+      setCompletionSheetOpen(false);
+      setCompletionSelections([]);
+      resetEditingState();
+      setStatus("ready");
+      return true;
+    },
+    []
+  );
+
   useEffect(() => {
-    void generateOuting();
-  }, [generateOuting]);
+    const savedId =
+      new URLSearchParams(window.location.search).get("saved");
+
+    if (!savedId) {
+      void generateOuting();
+      return;
+    }
+
+    if (openSavedOuting(savedId)) {
+      return;
+    }
+
+    // Signed in on a new device: the outing may still be syncing down.
+    const onPossibleSync = () => {
+      openSavedOuting(savedId);
+    };
+
+    window.addEventListener(SAVED_OUTINGS_EVENT, onPossibleSync);
+    window.addEventListener(ACCOUNT_SYNC_STATUS_EVENT, onPossibleSync);
+
+    const fallback = window.setTimeout(() => {
+      if (!openSavedOuting(savedId)) {
+        setViewingSaved(true);
+        setStatus("missing");
+      }
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(fallback);
+      window.removeEventListener(SAVED_OUTINGS_EVENT, onPossibleSync);
+      window.removeEventListener(ACCOUNT_SYNC_STATUS_EVENT, onPossibleSync);
+    };
+  }, [generateOuting, openSavedOuting]);
 
   useEffect(() => {
     planRef.current = plan;
@@ -509,10 +595,12 @@ export default function OutingResultsPage() {
             getVisitedEventOccurrenceKeys()
         };
 
-        window.localStorage.setItem(
-          OUTING_DRAFT_KEY,
-          JSON.stringify(nextDraft)
-        );
+        if (!savedOutingIdRef.current) {
+          window.localStorage.setItem(
+            OUTING_DRAFT_KEY,
+            JSON.stringify(nextDraft)
+          );
+        }
 
         return nextDraft;
       });
@@ -760,7 +848,10 @@ export default function OutingResultsPage() {
     }
 
     if (saved) {
-      saveOuting(nextPlan);
+      saveOuting({
+        ...nextPlan,
+        sourceDraft: nextPlan.sourceDraft ?? draft ?? undefined
+      });
       setSaved(true);
     } else {
       setSaved(false);
@@ -811,7 +902,10 @@ export default function OutingResultsPage() {
       return;
     }
 
-    saveOuting(plan);
+    saveOuting({
+      ...plan,
+      sourceDraft: plan.sourceDraft ?? draft ?? undefined
+    });
 
     trackBetaEvent({
       eventName:
@@ -1583,7 +1677,7 @@ export default function OutingResultsPage() {
     applyPlanUpdate(
       nextPlan,
       announce
-        ? "Route order updated. Travel and timing were recalculated."
+        ? "New order set. Times and travel updated."
         : "",
       false
     );
@@ -1632,92 +1726,213 @@ export default function OutingResultsPage() {
     );
   }
 
+  function getStopElements() {
+    return Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "[data-venture-stop-key]"
+      )
+    );
+  }
+
+  function updateDragPosition(clientY: number) {
+    const tracking = dragRef.current;
+
+    if (!tracking) {
+      return;
+    }
+
+    const deltaY =
+      clientY -
+      tracking.startY +
+      (window.scrollY - tracking.startScroll);
+    const draggedMid =
+      tracking.mids[tracking.fromIndex] + deltaY;
+
+    let overIndex = tracking.fromIndex;
+
+    tracking.mids.forEach((mid, index) => {
+      if (index > tracking.fromIndex && draggedMid > mid) {
+        overIndex = Math.max(overIndex, index);
+      }
+
+      if (index < tracking.fromIndex && draggedMid < mid) {
+        overIndex = Math.min(overIndex, index);
+      }
+    });
+
+    tracking.deltaY = deltaY;
+    tracking.overIndex = overIndex;
+    tracking.lastClientY = clientY;
+
+    setDrag({
+      key: tracking.key,
+      fromIndex: tracking.fromIndex,
+      overIndex,
+      deltaY,
+      slot: tracking.slot
+    });
+  }
+
   function handleStopDragStart(
     event: ReactPointerEvent<HTMLButtonElement>,
     stopKey: string
   ) {
-    if (!routeEditMode) {
+    if (
+      (event.pointerType === "mouse" && event.button !== 0) ||
+      !plan ||
+      plan.stops.length < 2
+    ) {
       return;
     }
 
-    event.currentTarget.setPointerCapture(
-      event.pointerId
+    const elements = getStopElements();
+    const fromIndex = elements.findIndex(
+      (element) => element.dataset.ventureStopKey === stopKey
     );
-    draggingStopKeyRef.current = stopKey;
-    setDraggingStopKey(stopKey);
-    document.body.classList.add(
-      "venture-route-reordering"
+
+    if (fromIndex < 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    const rects = elements.map((element) =>
+      element.getBoundingClientRect()
     );
-    setActionMessage(
-      "Drag the stop to its new position."
+    const scroll = window.scrollY;
+    const mids = rects.map(
+      (rect) => rect.top + scroll + rect.height / 2
     );
+    const neighbour =
+      rects[fromIndex + 1] ?? rects[fromIndex - 1];
+    const slot = neighbour
+      ? Math.abs(neighbour.top - rects[fromIndex].top)
+      : rects[fromIndex].height;
+
+    dragRef.current = {
+      key: stopKey,
+      fromIndex,
+      overIndex: fromIndex,
+      deltaY: 0,
+      slot,
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startScroll: scroll,
+      mids,
+      lastClientY: event.clientY
+    };
+
+    setOpenStopMenuOrder(null);
+    setDrag({
+      key: stopKey,
+      fromIndex,
+      overIndex: fromIndex,
+      deltaY: 0,
+      slot
+    });
+    document.body.classList.add("venture-route-reordering");
   }
 
   function handleStopDragMove(
     event: ReactPointerEvent<HTMLButtonElement>
   ) {
-    const sourceKey = draggingStopKeyRef.current;
+    const tracking = dragRef.current;
 
-    if (!sourceKey) {
+    if (!tracking || tracking.pointerId !== event.pointerId) {
       return;
     }
 
-    if (event.clientY < 110) {
-      window.scrollBy({ top: -12, behavior: "auto" });
-    } else if (
-      event.clientY > window.innerHeight - 130
-    ) {
-      window.scrollBy({ top: 12, behavior: "auto" });
+    if (event.clientY < 90) {
+      window.scrollBy({ top: -10, behavior: "auto" });
+    } else if (event.clientY > window.innerHeight - 150) {
+      window.scrollBy({ top: 10, behavior: "auto" });
     }
 
-    const target = document
-      .elementFromPoint(
-        event.clientX,
-        event.clientY
-      )
-      ?.closest<HTMLElement>(
-        "[data-venture-stop-key]"
-      );
-    const targetKey =
-      target?.dataset.ventureStopKey;
-
-    if (!targetKey || targetKey === sourceKey) {
-      return;
-    }
-
-    moveStopToTarget(
-      sourceKey,
-      targetKey
-    );
+    updateDragPosition(event.clientY);
   }
 
   function handleStopDragEnd(
     event: ReactPointerEvent<HTMLButtonElement>
   ) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    const tracking = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    document.body.classList.remove("venture-route-reordering");
+
+    const currentPlan = planRef.current;
+
     if (
-      event.currentTarget.hasPointerCapture(
-        event.pointerId
-      )
+      !tracking ||
+      !currentPlan ||
+      event.type === "pointercancel" ||
+      tracking.overIndex === tracking.fromIndex
     ) {
-      event.currentTarget.releasePointerCapture(
-        event.pointerId
-      );
+      return;
     }
 
-    const hadActiveDrag =
-      draggingStopKeyRef.current !== null;
+    const target = currentPlan.stops[tracking.overIndex];
 
-    draggingStopKeyRef.current = null;
-    setDraggingStopKey(null);
-    document.body.classList.remove(
-      "venture-route-reordering"
-    );
-
-    if (hadActiveDrag) {
-      setActionMessage(
-        "Route order updated. Venture recalculated travel and timing."
+    if (target) {
+      moveStopToTarget(
+        tracking.key,
+        getOutingStopKey(target),
+        true
       );
     }
+  }
+
+  function handleDragHandleKey(
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    stopKey: string
+  ) {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      moveStopByDirection(
+        stopKey,
+        event.key === "ArrowUp" ? -1 : 1
+      );
+      // Keep focus on the moved stop's handle after the list re-renders.
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLButtonElement>(
+            `[data-venture-stop-key="${CSS.escape(stopKey)}"] [data-drag-handle]`
+          )
+          ?.focus();
+      });
+    }
+  }
+
+  function getDragOffset(index: number): number {
+    if (!drag) {
+      return 0;
+    }
+
+    if (index === drag.fromIndex) {
+      return drag.deltaY;
+    }
+
+    if (
+      drag.overIndex > drag.fromIndex &&
+      index > drag.fromIndex &&
+      index <= drag.overIndex
+    ) {
+      return -drag.slot;
+    }
+
+    if (
+      drag.overIndex < drag.fromIndex &&
+      index >= drag.overIndex &&
+      index < drag.fromIndex
+    ) {
+      return drag.slot;
+    }
+
+    return 0;
   }
 
   function openCompletionSheet() {
@@ -1829,6 +2044,21 @@ export default function OutingResultsPage() {
     });
   }
 
+  function handleFreshVersion() {
+    // A fresh version of a saved outing is a new plan built from its answers.
+    if (savedOutingIdRef.current && draft) {
+      window.localStorage.setItem(
+        OUTING_DRAFT_KEY,
+        JSON.stringify(draft)
+      );
+      savedOutingIdRef.current = null;
+      setViewingSaved(false);
+      window.history.replaceState(null, "", "/build-outing/results");
+    }
+
+    void generateOuting();
+  }
+
   async function handleShareOuting() {
     if (!plan || sharing) {
       return;
@@ -1837,10 +2067,11 @@ export default function OutingResultsPage() {
     try {
       const message =
         await shareOuting(plan, {
-          storedDraft:
-            window.localStorage.getItem(
-              OUTING_DRAFT_KEY
-            ),
+          storedDraft: draft
+            ? JSON.stringify(draft)
+            : window.localStorage.getItem(
+                OUTING_DRAFT_KEY
+              ),
           parseDraft: parseOutingDraft,
           shareText: buildShareText(plan),
           fetchShareLink: (input, init) =>
@@ -1877,12 +2108,16 @@ export default function OutingResultsPage() {
       <header className={v.hero}>
         <small className={v.eyebrow}>
           {status === "ready" && plan
-            ? planStatus === "complete"
+            ? viewingSaved
+              ? "SAVED OUTING"
+              : planStatus === "complete"
               ? "YOUR OUTING IS READY"
               : planStatus === "partial"
                 ? "ALMOST READY"
                 : "NO ROUTE YET"
-            : "BUILDING YOUR OUTING"}
+            : viewingSaved
+              ? "OPENING YOUR OUTING"
+              : "BUILDING YOUR OUTING"}
         </small>
 
         <h1>{plan ? plan.title : "Building your outing"}</h1>
@@ -1949,13 +2184,15 @@ export default function OutingResultsPage() {
           </span>
 
           <h2>
-            No outing setup found
+            {viewingSaved
+              ? "Saved outing not found"
+              : "No outing setup found"}
           </h2>
 
           <p>
-            Choose how Venture should
-            build the route before
-            generating a plan.
+            {viewingSaved
+              ? "It may have been removed, or this device may still need to sync."
+              : "Choose how Venture should build the route before generating a plan."}
           </p>
 
           <Link href="/build-outing">
@@ -1997,24 +2234,43 @@ export default function OutingResultsPage() {
       plan ? (
         <>
           {allWarnings.length > 0 ? (
-            <section className={v.notes} aria-label="Things to know">
-              {allWarnings.map((warning) => (
-                <p key={warning}>
-                  <span aria-hidden="true">!</span>
-                  {warning}
-                </p>
-              ))}
+            <section className={v.notes} aria-label="Good to know">
+              <span className={v.notesIcon} aria-hidden="true">
+                <InfoNoteIcon />
+              </span>
+              <div>
+                <strong>Good to know</strong>
+                {allWarnings.length === 1 ? (
+                  <p>{allWarnings[0]}</p>
+                ) : (
+                  <ul>
+                    {allWarnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </section>
           ) : null}
 
           {visibleScheduleIssues.length > 0 ? (
-            <section className={v.check} aria-live="polite">
+            <section
+              className={`${v.check} ${
+                visibleScheduleIssues.some(
+                  (issue) => issue.severity === "critical"
+                )
+                  ? v.checkCritical
+                  : ""
+              }`}
+              aria-live="polite"
+            >
               <strong>
+                <span aria-hidden="true"><StopFactIcon kind="time" /></span>
                 {visibleScheduleIssues.some(
                   (issue) => issue.severity === "critical"
                 )
-                  ? "This order needs attention"
-                  : "A few timing details to check"}
+                  ? "This order needs a look"
+                  : "Timing tip"}
               </strong>
 
               <ul>
@@ -2030,7 +2286,7 @@ export default function OutingResultsPage() {
 
               <div className={v.checkActions}>
                 <button type="button" onClick={handleFixSchedule}>
-                  Fix the timing
+                  Adjust times for me
                 </button>
                 <button
                   type="button"
@@ -2058,61 +2314,48 @@ export default function OutingResultsPage() {
                 >
                   {showRouteMap ? "Hide map" : "Map"}
                 </button>
-
-                <button
-                  type="button"
-                  className={v.toolButton}
-                  aria-pressed={routeEditMode}
-                  onClick={() => {
-                    const nextMode = !routeEditMode;
-                    setRouteEditMode(nextMode);
-                    draggingStopKeyRef.current = null;
-                    setDraggingStopKey(null);
-                    document.body.classList.remove(
-                      "venture-route-reordering"
-                    );
-                    setActionMessage(
-                      nextMode
-                        ? "Route editing is on. Drag the grip or use the arrow buttons."
-                        : "Route order saved."
-                    );
-                  }}
-                >
-                  {routeEditMode ? "Done" : "Reorder"}
-                </button>
               </div>
 
               <div id="outing-route-map" className={showRouteMap ? v.map : undefined}>
                 {showRouteMap ? <OutingRouteMap plan={plan} /> : null}
               </div>
 
-              {routeEditMode ? (
-                <p className={v.editNotice} role="status">
-                  <span aria-hidden="true"><ReorderRouteIcon /></span>
-                  Hold the dotted grip and drag, or use the arrows. Times, travel and the map update for you.
+              {plan.stops.length > 1 ? (
+                <p className={v.dragHint}>
+                  <span aria-hidden="true"><DragGripIcon /></span>
+                  Hold the grip and drag a stop to change the order.
                 </p>
               ) : null}
 
-              <ol className={v.timeline}>
+              <ol className={`${v.timeline} ${drag ? v.timelineDragging : ""}`}>
                 {plan.stops.map((stop, stopIndex) => {
                   const kind = getStopKind(stop);
                   const expanded = expandedOrders.includes(stop.order);
                   const locked = lockedOrders.includes(stop.order);
+                  const stopKey = getOutingStopKey(stop);
+                  const isDragged = drag?.key === stopKey;
+                  const dragOffset = getDragOffset(stopIndex);
+                  const menuOpen = openStopMenuOrder === stop.order;
+                  const busy =
+                    replacingOrder !== null ||
+                    refreshingUnlocked ||
+                    addingKind !== null ||
+                    removingOrder !== null ||
+                    loadingReplacementOptions;
 
                   return (
                     <li
                       id={getStopDomId(stop)}
                       className={`${v.stop} ${v[`kind-${kind}`]} ${
-                        routeEditMode ? styles.reorderableStop : ""
-                      } ${
-                        draggingStopKey === getOutingStopKey(stop)
-                          ? styles.draggingStop
-                          : ""
-                      }`}
-                      key={getOutingStopKey(stop)}
-                      data-venture-stop-key={getOutingStopKey(stop)}
+                        isDragged ? v.stopDragged : ""
+                      } ${menuOpen ? v.stopMenuOpen : ""}`}
+                      key={stopKey}
+                      data-venture-stop-key={stopKey}
                       style={{
-                        animationDelay: `${Math.min(stopIndex, 6) * 70}ms`
+                        animationDelay: `${Math.min(stopIndex, 6) * 70}ms`,
+                        translate: dragOffset
+                          ? `0 ${dragOffset}px`
+                          : undefined
                       }}
                     >
                       {stop.travelFromPreviousMinutes !== null ? (
@@ -2131,63 +2374,6 @@ export default function OutingResultsPage() {
                         </div>
 
                         <article className={v.card}>
-                          {routeEditMode ? (
-                            <div className={styles.routeDragTools}>
-                              <button
-                                type="button"
-                                className={styles.routeDragHandle}
-                                aria-label={`Drag ${stop.listing.name} to reorder the outing`}
-                                onPointerDown={(event) =>
-                                  handleStopDragStart(
-                                    event,
-                                    getOutingStopKey(stop)
-                                  )
-                                }
-                                onPointerMove={handleStopDragMove}
-                                onPointerUp={handleStopDragEnd}
-                                onPointerCancel={handleStopDragEnd}
-                              >
-                                <span aria-hidden="true">
-                                  <i />
-                                  <i />
-                                  <i />
-                                  <i />
-                                  <i />
-                                  <i />
-                                </span>
-                              </button>
-
-                              <div className={styles.routeMoveButtons}>
-                                <button
-                                  type="button"
-                                  aria-label={`Move ${stop.listing.name} earlier`}
-                                  disabled={stopIndex === 0}
-                                  onClick={() =>
-                                    moveStopByDirection(
-                                      getOutingStopKey(stop),
-                                      -1
-                                    )
-                                  }
-                                >
-                                  ↑
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={`Move ${stop.listing.name} later`}
-                                  disabled={stopIndex === plan.stops.length - 1}
-                                  onClick={() =>
-                                    moveStopByDirection(
-                                      getOutingStopKey(stop),
-                                      1
-                                    )
-                                  }
-                                >
-                                  ↓
-                                </button>
-                              </div>
-                            </div>
-                          ) : null}
-
                           <div className={v.media}>
                             {stop.listing.imageUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
@@ -2197,100 +2383,121 @@ export default function OutingResultsPage() {
                                 <AddStopIcon kind={kind} />
                               </span>
                             )}
+
+                            {locked ? (
+                              <b className={v.lockBadge}>
+                                <span aria-hidden="true"><LockRouteIcon locked /></span>
+                                Locked
+                              </b>
+                            ) : null}
                           </div>
 
                           <div className={v.body}>
                             <div className={v.cardTop}>
                               <small className={v.when}>
                                 {formatStopClock(stop.startTime)} · {getKindWord(kind)}
-                                {locked ? " · Locked" : ""}
                               </small>
 
-                              <button
-                                type="button"
-                                className={v.menuButton}
-                                aria-label={`Edit ${stop.listing.name}`}
-                                aria-expanded={openStopMenuOrder === stop.order}
-                                onClick={() =>
-                                  setOpenStopMenuOrder((current) =>
-                                    current === stop.order ? null : stop.order
-                                  )
-                                }
-                              >
-                                <span aria-hidden="true">•••</span>
-                              </button>
+                              <div className={v.cardTools}>
+                                {plan.stops.length > 1 ? (
+                                  <button
+                                    type="button"
+                                    className={v.dragHandle}
+                                    data-drag-handle
+                                    aria-label={`Reorder ${stop.listing.name}. Drag, or use the up and down arrow keys.`}
+                                    onPointerDown={(event) =>
+                                      handleStopDragStart(event, stopKey)
+                                    }
+                                    onPointerMove={handleStopDragMove}
+                                    onPointerUp={handleStopDragEnd}
+                                    onPointerCancel={handleStopDragEnd}
+                                    onKeyDown={(event) =>
+                                      handleDragHandleKey(event, stopKey)
+                                    }
+                                  >
+                                    <DragGripIcon />
+                                  </button>
+                                ) : null}
+
+                                <button
+                                  type="button"
+                                  className={v.menuButton}
+                                  aria-label={`Options for ${stop.listing.name}`}
+                                  aria-haspopup="menu"
+                                  aria-expanded={menuOpen}
+                                  onClick={() =>
+                                    setOpenStopMenuOrder((current) =>
+                                      current === stop.order ? null : stop.order
+                                    )
+                                  }
+                                >
+                                  <MoreDotsIcon />
+                                </button>
+                              </div>
                             </div>
 
-                            {openStopMenuOrder === stop.order ? (
-                            <div className={styles.stopMenuPanel}>
-                              <button
-                                type="button"
-                                disabled={
-                                  lockedOrders.includes(stop.order) ||
-                                  loadingReplacementOptions ||
-                                  replacingOrder !== null ||
-                                  refreshingUnlocked ||
-                                  removingOrder !== null
-                                }
-                                onClick={() => {
-                                  void openReplacementOptions(stop.order);
-                                }}
-                              >
-                                <span aria-hidden="true"><LineIcon name="swap" /></span>
-                                Replace stop
-                              </button>
+                            {menuOpen ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className={v.menuScrim}
+                                  aria-label="Close options"
+                                  tabIndex={-1}
+                                  onClick={() => setOpenStopMenuOrder(null)}
+                                />
+                                <div className={v.stopMenu} role="menu">
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={locked || busy}
+                                    onClick={() => {
+                                      setOpenStopMenuOrder(null);
+                                      void openReplacementOptions(stop.order);
+                                    }}
+                                  >
+                                    <span aria-hidden="true"><LineIcon name="swap" /></span>
+                                    Swap for something else
+                                  </button>
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  toggleStopDetails(stop.order);
-                                  setOpenStopMenuOrder(null);
-                                }}
-                              >
-                                <span aria-hidden="true"><LineIcon name="details" /></span>
-                                {expanded ? "Hide details" : "View details"}
-                              </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      toggleLock(stop.order);
+                                      setOpenStopMenuOrder(null);
+                                    }}
+                                  >
+                                    <span aria-hidden="true"><LockRouteIcon locked={!locked} /></span>
+                                    {locked ? "Unlock stop" : "Lock stop"}
+                                    <small>{locked ? "Allow swaps again" : "Keep it when swapping"}</small>
+                                  </button>
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setRouteEditMode(true);
-                                  setOpenStopMenuOrder(null);
-                                  setActionMessage(
-                                    "Route editing is on. Drag the grip or use the arrow buttons."
-                                  );
-                                }}
-                              >
-                                <span aria-hidden="true"><LineIcon name="move" /></span>
-                                Move in route
-                              </button>
+                                  <a
+                                    role="menuitem"
+                                    href={getDirectionsUrl(stop.listing)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => setOpenStopMenuOrder(null)}
+                                  >
+                                    <span aria-hidden="true"><LineIcon name="directions" /></span>
+                                    Directions
+                                  </a>
 
-                              <a
-                                href={getDirectionsUrl(stop.listing)}
-                                target="_blank"
-                                rel="noreferrer"
-                                onClick={() => setOpenStopMenuOrder(null)}
-                              >
-                                <span aria-hidden="true"><LineIcon name="directions" /></span>
-                                Open directions
-                              </a>
-
-                              <button
-                                type="button"
-                                className={styles.stopMenuRemove}
-                                disabled={
-                                  plan.stops.length <= 1 ||
-                                  removingOrder !== null
-                                }
-                                onClick={() => {
-                                  setOpenStopMenuOrder(null);
-                                  void handleRemoveStop(stop.order);
-                                }}
-                              >
-                                <span aria-hidden="true"><LineIcon name="remove" /></span>
-                                Remove stop
-                              </button>
-                            </div>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={v.stopMenuDanger}
+                                    disabled={plan.stops.length <= 1 || busy}
+                                    onClick={() => {
+                                      setOpenStopMenuOrder(null);
+                                      void handleRemoveStop(stop.order);
+                                    }}
+                                  >
+                                    <span aria-hidden="true"><LineIcon name="remove" /></span>
+                                    {removingOrder === stop.order ? "Removing…" : "Remove stop"}
+                                  </button>
+                                </div>
+                              </>
                             ) : null}
 
                             <h3 className={v.name}>{stop.listing.name}</h3>
@@ -2316,119 +2523,31 @@ export default function OutingResultsPage() {
                             </button>
 
                             {expanded ? (
-                            <div className={styles.stopDetailsPanel}>
-                              <div className={styles.hoursRow}>
-                                <span aria-hidden="true"><StopFactIcon kind="time" /></span>
-                                <div>
-                                  <small>Hours or event time</small>
-                                  <strong>
-                                    {stop.listing.timeOrHours}
-                                  </strong>
+                              <div className={v.details}>
+                                <div className={v.detailFact}>
+                                  <span aria-hidden="true"><StopFactIcon kind="time" /></span>
+                                  <div>
+                                    <small>Hours or event time</small>
+                                    <strong>{stop.listing.timeOrHours}</strong>
+                                  </div>
+                                </div>
+
+                                <div className={v.detailActions}>
+                                  <VisitButton
+                                    listing={stop.listing}
+                                    fallbackEventDate={plan.date}
+                                    compact
+                                  />
+
+                                  <Link
+                                    className={v.listingLink}
+                                    href={`/listings/${stop.listing.slug}`}
+                                  >
+                                    View listing
+                                    <i aria-hidden="true">→</i>
+                                  </Link>
                                 </div>
                               </div>
-
-                              <div className="outing-stop-controls">
-                                <button
-                                  type="button"
-                                  className={
-                                    lockedOrders.includes(
-                                      stop.order
-                                    )
-                                      ? "locked"
-                                      : ""
-                                  }
-                                  aria-pressed={
-                                    lockedOrders.includes(
-                                      stop.order
-                                    )
-                                  }
-                                  onClick={() =>
-                                    toggleLock(
-                                      stop.order
-                                    )
-                                  }
-                                >
-                                  <span aria-hidden="true">
-                                    <LockRouteIcon
-                                      locked={lockedOrders.includes(stop.order)}
-                                    />
-                                  </span>
-
-                                  {lockedOrders.includes(
-                                    stop.order
-                                  )
-                                    ? "Locked"
-                                    : "Lock stop"}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  disabled={
-                                    lockedOrders.includes(
-                                      stop.order
-                                    ) ||
-                                    replacingOrder !== null ||
-                                    refreshingUnlocked ||
-                                    addingKind !== null ||
-                                    removingOrder !== null
-                                  }
-                                  onClick={() => {
-                                    void openReplacementOptions(
-                                      stop.order
-                                    );
-                                  }}
-                                >
-                                  <span aria-hidden="true">
-                                    ↻
-                                  </span>
-
-                                  {loadingReplacementOptions &&
-                                  replacementSheetOrder === stop.order
-                                    ? "Finding options..."
-                                    : `Replace ${kind}`}
-                                </button>
-
-
-                                <button
-                                  type="button"
-                                  className={styles.removeStopButton}
-                                  disabled={
-                                    plan.stops.length <= 1 ||
-                                    replacingOrder !== null ||
-                                    refreshingUnlocked ||
-                                    addingKind !== null ||
-                                    removingOrder !== null
-                                  }
-                                  onClick={() => {
-                                    void handleRemoveStop(
-                                      stop.order
-                                    );
-                                  }}
-                                >
-                                  <span aria-hidden="true">
-                                    −
-                                  </span>
-
-                                  {removingOrder === stop.order
-                                    ? "Removing..."
-                                    : "Remove stop"}
-                                </button>
-                              </div>
-
-                              <VisitButton
-                                listing={stop.listing}
-                                fallbackEventDate={plan.date}
-                                compact
-                              />
-
-                              <Link
-                                className="outing-stop-link"
-                                href={`/listings/${stop.listing.slug}`}
-                              >
-                                <span>View full listing</span>
-                                <i aria-hidden="true">→</i>
-                              </Link>
-                            </div>
                             ) : null}
                           </div>
                         </article>
@@ -2489,15 +2608,22 @@ export default function OutingResultsPage() {
             </div>
           </section>
 
-          <section className={v.more} aria-label="More options">
-            <button type="button" onClick={openCompletionSheet}>
-              <span aria-hidden="true"><CompleteRouteIcon /></span>
-              <span>
-                <strong>Mark complete</strong>
-                <small>Tell Venture where you went</small>
-              </span>
-            </button>
+          <button
+            type="button"
+            className={v.completeCard}
+            onClick={openCompletionSheet}
+          >
+            <span className={v.completeIcon} aria-hidden="true">
+              <CompleteRouteIcon />
+            </span>
+            <span>
+              <strong>Been on this outing?</strong>
+              <small>Mark the stops you made it to</small>
+            </span>
+            <i aria-hidden="true">→</i>
+          </button>
 
+          <section className={v.more} aria-label="Try different picks">
             <button
               type="button"
               disabled={
@@ -2515,23 +2641,20 @@ export default function OutingResultsPage() {
               >
                 <RefreshRouteIcon />
               </span>
-              <span>
-                <strong>{refreshingUnlocked ? "Swapping…" : "Swap unlocked stops"}</strong>
-                <small>Keep locked stops, change the rest</small>
-              </span>
+              <strong>{refreshingUnlocked ? "Swapping…" : "Swap unlocked stops"}</strong>
+              <small>Locked stops stay put</small>
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                void generateOuting();
-              }}
+              disabled={status !== "ready"}
+              onClick={handleFreshVersion}
             >
-              <span aria-hidden="true">↻</span>
-              <span>
-                <strong>Build a fresh version</strong>
-                <small>Same plan, new picks</small>
+              <span aria-hidden="true">
+                <SparkleIcon />
               </span>
+              <strong>Fresh version</strong>
+              <small>Same plan, all new picks</small>
             </button>
           </section>
 

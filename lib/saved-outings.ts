@@ -103,6 +103,9 @@ export type GeneratedOutingPlan = {
   stops: GeneratedOutingStop[];
   warnings: string[];
   candidateCount: number;
+  // The builder answers this plan came from, kept with a saved outing so it
+  // can be reopened and edited later. Read it with parseOutingDraft.
+  sourceDraft?: unknown;
 };
 
 export function isGeneratedOutingPlan(

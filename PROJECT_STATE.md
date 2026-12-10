@@ -2,6 +2,31 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 16 (outing stops, drag, Saved)
+
+- Saved outings now open in the same results view as a fresh build
+  (`/build-outing/results?saved=<planId>`), eyebrow "SAVED OUTING".
+  The old `/saved/outings/<id>` address redirects there. Saving now keeps
+  the builder answers on the plan (`sourceDraft`); older saves get them
+  rebuilt by `draftForSavedPlan` in `lib/outings/outing-draft.ts` (+3
+  tests) so Swap / Add stop still work. "Fresh version" of a saved outing
+  builds a new plan from its answers.
+- Stop "•••" menu: small dropdown list (Swap, Lock/Unlock, Directions,
+  Remove) instead of the big icon grid. Details panel trimmed to hours,
+  "I went here" and "View listing" (no duplicate Lock/Replace/Remove).
+  Locked stops show a "Locked" badge on the photo.
+- Reorder: no more Reorder mode or arrow buttons. Every card has a grip;
+  hold and drag, the card follows the finger, the rest slide aside, and
+  times/travel recalculate once on drop. Arrow keys on the grip move it.
+- "Things to know" notes are now a calm "Good to know" info card; the
+  timing check is "Timing tip" with "Adjust times for me".
+- "Mark complete" is a "Been on this outing?" card; Swap unlocked / Fresh
+  version are two side-by-side tiles.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck, 122/122
+  tests, build. Screenshots at phone size with a mocked outing (menu,
+  details, drag, saved). Dark mode and a real phone not checked. Not
+  committed yet.
+
 ## 2026-12-10 — Claude session 15 (header, sizing, signed-out profile)
 
 - Explore "Show more" keeps your place (`scroll={false}`) instead of
