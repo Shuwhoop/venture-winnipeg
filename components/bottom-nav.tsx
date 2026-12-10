@@ -1,14 +1,20 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
-  useState
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent
 } from "react";
 
 import Link, { useLinkStatus } from "next/link";
 
 import {
-  usePathname
+  usePathname,
+  useRouter
 } from "next/navigation";
 
 import {
@@ -17,6 +23,10 @@ import {
 import {
   trackBetaEvent
 } from "@/lib/beta/client";
+import {
+  NAV_DRAG_START,
+  navIndexAt
+} from "@/lib/nav-bubble";
 
 import {
   getSavedListingReferences,
@@ -176,9 +186,165 @@ function NavigationFeedback({ label }: { label: string }) {
   ) : null;
 }
 
+function trackNavigation(item: NavItem, source: string) {
+  trackBetaEvent({
+    eventName: "navigation_selected",
+    pagePath: window.location.pathname,
+    properties: {
+      destination: item.href,
+      label: item.label,
+      source
+    }
+  });
+}
+
+type BubbleBox = { x: number; y: number; width: number; height: number };
+
+// The bubble: a pill behind the current tab. Press and slide along the bar
+// and it grows into a lens that follows your finger; let go on a tab to open
+// it (Prince, Dec 2026, after the Tims app).
+function useNavBubble(activeIndex: number) {
+  const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+  const [pressed, setPressed] = useState(false);
+  const [hoverIndex, setHoverIndex] = useState(-1);
+  const [pendingIndex, setPendingIndex] = useState(-1);
+  const [box, setBox] = useState<BubbleBox | null>(null);
+  const suppressClickRef = useRef(false);
+
+  // A new page has opened: the bubble follows the real current tab again.
+  const pathname = usePathname();
+  const [bubblePath, setBubblePath] = useState(pathname);
+  if (bubblePath !== pathname) {
+    setBubblePath(pathname);
+    setPendingIndex(-1);
+  }
+
+  const shownIndex = pressed && hoverIndex >= 0
+    ? hoverIndex
+    : pendingIndex >= 0
+      ? pendingIndex
+      : activeIndex;
+
+  const measure = useCallback(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelectorAll<HTMLElement>(".nav-link")[shownIndex];
+    if (!nav || !link) {
+      setBox(null);
+      return;
+    }
+    setBox({
+      x: link.offsetLeft,
+      y: link.offsetTop,
+      width: link.offsetWidth,
+      height: link.offsetHeight
+    });
+  }, [shownIndex]);
+
+  useLayoutEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  function tabEdges() {
+    const links = navRef.current?.querySelectorAll<HTMLElement>(".nav-link");
+    return Array.from(links ?? [], (link) => {
+      const rect = link.getBoundingClientRect();
+      return [rect.left, rect.right] as const;
+    });
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLElement>) {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const edges = tabEdges();
+    const startX = event.clientX;
+    const startIndex = navIndexAt(startX, edges);
+    let current = startIndex;
+    let dragging = false;
+
+    suppressClickRef.current = false;
+    setPressed(true);
+    setHoverIndex(startIndex);
+
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== event.pointerId) return;
+      if (!dragging && Math.abs(move.clientX - startX) < NAV_DRAG_START) return;
+      dragging = true;
+      const next = navIndexAt(move.clientX, edges);
+      if (next !== current) {
+        current = next;
+        setHoverIndex(next);
+        // A tiny tick on phones that support it (Android); iOS ignores it.
+        navigator.vibrate?.(6);
+      }
+    };
+
+    const finish = (up: PointerEvent) => {
+      if (up.pointerId !== event.pointerId) return;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      setPressed(false);
+      setHoverIndex(-1);
+      if (up.type === "pointercancel") return;
+
+      if (dragging) {
+        // A slide opens the tab it ends on; the browser's own click (if any)
+        // is swallowed so it can't open a second one.
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 400);
+        const item = items[current];
+        if (item && current !== activeIndex) {
+          setPendingIndex(current);
+          trackNavigation(item, "bottom-navigation-drag");
+          router.push(item.href);
+        }
+      } else if (startIndex !== activeIndex) {
+        // Plain tap: the Link opens it; move the bubble there right away.
+        setPendingIndex(startIndex);
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+  }
+
+  function onClickCapture(event: ReactMouseEvent<HTMLElement>) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  return {
+    navRef,
+    pressed,
+    hoverIndex,
+    box,
+    onPointerDown,
+    onClickCapture
+  };
+}
+
 export function BottomNav() {
   const pathname = usePathname();
   const profileAvatar = useProfileAvatar();
+  const activeIndex = items.findIndex((item) =>
+    isItemActive(pathname, item)
+  );
+  const {
+    navRef,
+    pressed,
+    hoverIndex,
+    box: bubbleBox,
+    onPointerDown,
+    onClickCapture
+  } = useNavBubble(activeIndex);
 
   const [savedCount, setSavedCount] =
     useState(0);
@@ -230,8 +396,26 @@ export function BottomNav() {
     <nav
       className="bottom-nav"
       aria-label="Primary navigation"
+      ref={navRef}
+      data-pressed={pressed ? "true" : undefined}
+      onPointerDown={onPointerDown}
+      onClickCapture={onClickCapture}
     >
-      {items.map((item) => {
+      <span
+        className="nav-bubble"
+        aria-hidden="true"
+        data-visible={bubbleBox ? "true" : undefined}
+        style={
+          bubbleBox
+            ? {
+                width: bubbleBox.width,
+                height: bubbleBox.height,
+                transform: `translate(${bubbleBox.x}px, ${bubbleBox.y}px)`
+              }
+            : undefined
+        }
+      />
+      {items.map((item, index) => {
         const active =
           isItemActive(pathname, item);
         const isSavedLink =
@@ -240,6 +424,12 @@ export function BottomNav() {
         return (
           <Link
             className={`nav-link ${item.special ? "special" : ""} ${active ? "active" : ""}`}
+            data-hover={
+              pressed && hoverIndex === index
+                ? "true"
+                : undefined
+            }
+            draggable={false}
             href={item.href}
             key={item.href}
             aria-current={active ? "page" : undefined}
@@ -251,15 +441,7 @@ export function BottomNav() {
                   : item.label
             }
             onClick={() => {
-              trackBetaEvent({
-                eventName: "navigation_selected",
-                pagePath: window.location.pathname,
-                properties: {
-                  destination: item.href,
-                  label: item.label,
-                  source: "bottom-navigation"
-                }
-              });
+              trackNavigation(item, "bottom-navigation");
             }}
           >
             <span className="nav-icon">

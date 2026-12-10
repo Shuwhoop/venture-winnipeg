@@ -15,6 +15,7 @@ import "./styles/venture-v1-tighten.css";
 import "./styles/venture-ux.css";
 import "./styles/venture-palette.css";
 import "./styles/venture-header.css";
+import "./styles/venture-motion.css";
 
 import {
   AdminRouteChrome,
