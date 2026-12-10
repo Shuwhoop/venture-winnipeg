@@ -100,3 +100,12 @@ test("stop mix summaries and recipe chips match the requested counts", () => {
     ["flexible"]
   );
 });
+
+test("stop clock reads both 24-hour and AM/PM times", () => {
+  assert.equal(helpers.formatStopClock("18:05"), "6:05 pm");
+  assert.equal(helpers.formatStopClock("6:05 PM"), "6:05 pm");
+  assert.equal(helpers.formatStopClock("12:30 AM"), "12:30 am");
+  assert.equal(helpers.formatStopClock("12:15 PM"), "12:15 pm");
+  assert.equal(helpers.formatStopClock("9:40 am"), "9:40 am");
+  assert.equal(helpers.formatStopClock("soon"), "soon");
+});

@@ -1,12 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+
+import {
+  getTodayInputValue,
+  getWinnipegNowMinutes
+} from "@/app/build-outing/builder-model";
 
 import { trackBetaEvent } from "@/lib/beta/client";
 import {
   formatFeaturedDates,
   type FeaturedOutingCard as FeaturedOuting
 } from "@/lib/featured-outing";
+import {
+  buildFeaturedOutingPlan,
+  FEATURED_OUTING_PLAN_KEY
+} from "@/lib/outings/featured-plan";
 import type { Listing } from "@/lib/types";
 
 import styles from "./featured-outing-card.module.css";
@@ -35,6 +45,36 @@ function getStopLine(listing: Listing) {
 }
 
 export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
+  const [startError, setStartError] = useState("");
+
+  // Opens the fixed stops on the results page (with times), where it can be
+  // saved, shared and edited like any outing.
+  function startOuting() {
+    const plan = buildFeaturedOutingPlan(outing, {
+      todayKey: getTodayInputValue(),
+      nowMinutes: getWinnipegNowMinutes(),
+      generatedAt: new Date().toISOString()
+    });
+
+    try {
+      window.localStorage.setItem(FEATURED_OUTING_PLAN_KEY, JSON.stringify(plan));
+    } catch {
+      setStartError("Your browser couldn't open this outing. Allow site storage, then try again.");
+      return;
+    }
+
+    trackBetaEvent({
+      eventName: "outing_builder_opened",
+      pagePath: window.location.pathname,
+      properties: {
+        source: "featured-outing",
+        featuredOutingId: outing.id,
+        sponsored: Boolean(outing.sponsorName)
+      }
+    });
+    window.location.assign("/build-outing/results?featured=1");
+  }
+
   function trackStopOpen(listing: Listing, order: number) {
     trackBetaEvent({
       eventName: "listing_card_selected",
@@ -92,6 +132,13 @@ export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
           );
         })}
       </ol>
+
+      <button type="button" className={styles.start} onClick={startOuting}>
+        Start this outing
+      </button>
+      {startError ? (
+        <p className={styles.error} role="alert">{startError}</p>
+      ) : null}
     </article>
   );
 }

@@ -115,3 +115,31 @@
 .arrow {
   color: var(--v-muted);
 }
+
+.start {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.start:hover {
+  background: var(--v-primary-strong);
+}
+
+.start:focus-visible {
+  outline: 3px solid var(--v-ink);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  color: var(--v-error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
