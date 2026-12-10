@@ -50,6 +50,7 @@ import {
   getSupabaseBrowserClient
 } from "@/lib/supabase/client";
 import { SignOutButton } from "@/components/profile/sign-out-button";
+import { ThemeSwitch } from "@/components/theme-toggle";
 import {
   WINNIPEG_NEIGHBOURHOODS
 } from "@/lib/winnipeg-neighbourhoods";
@@ -125,33 +126,52 @@ function GuestProfile() {
       setMessage("Your browser could not save these choices. You can still choose them in the outing builder.");
     }
   }
+  const savedTotal = counts.listings + counts.outings;
+  const name = preferences.displayName === "Guest" ? "" : preferences.displayName.trim();
+
   return (
     <div className={styles.guestDashboard}>
       <section className={styles.guestHero}>
-        <span>NOT SIGNED IN</span>
-        <h1>Your profile</h1>
-        <p>No account needed. Your saves stay in this browser.</p>
-        <div className={styles.guestActions}>
-          <Link className={styles.primaryButton} href="/saved">
-            My saves · {counts.listings + counts.outings}
-          </Link>
-          <Link className={styles.secondaryButton} href="/build-outing">Build an outing</Link>
-        </div>
+        <span className={styles.guestAvatar} aria-hidden="true">
+          {name ? name.charAt(0).toUpperCase() : (
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8.5" r="3.6" />
+              <path d="M5 19.5c1.4-3.4 4-5 7-5s5.6 1.6 7 5" />
+            </svg>
+          )}
+        </span>
+        <h1>{name ? `Hi, ${name}` : "Make Venture yours"}</h1>
+        <p>Sign in to keep your saves and plans on every device.</p>
+        <Link className={styles.primaryButton} href="/sign-in?next=/profile">
+          Sign in or create an account
+        </Link>
+        <small>Not signed in. Saves stay on this device for now.</small>
       </section>
+
+      <nav className={styles.guestMenu} aria-label="Your stuff">
+        <Link href="/saved">
+          <span>Saved</span>
+          <em>{savedTotal}</em>
+          <GuestChevron />
+        </Link>
+        <Link href="/build-outing">
+          <span>Build an outing</span>
+          <GuestChevron />
+        </Link>
+      </nav>
+
       <form className={styles.formCard} onSubmit={saveGuestPreferences} onChange={() => { setSaved(false); setMessage(""); }}>
-        <div><span className={styles.sectionEyebrow}>MY PREFERENCES</span>
-          <h2>My preferences</h2>
-          <p>Venture shows these first. You can change them anytime.</p>
+        <div>
+          <h2>What are you into?</h2>
+          <p>Pick a few. Venture shows these first, and you still see everything else.</p>
         </div>
+        <InterestPicker selected={preferences.interests}
+          onToggle={(value) => { setSaved(false); setMessage(""); setPreferences({ ...preferences, interests: toggleArray(preferences.interests, value) }); }} />
         <label className={styles.guestField}>What should we call you?
-          <input value={preferences.displayName === "Guest" ? "" : preferences.displayName}
-            maxLength={60} autoComplete="given-name" placeholder="Your first name (optional)"
+          <input value={name ? preferences.displayName : ""}
+            maxLength={60} autoComplete="given-name" placeholder="First name (optional)"
             onChange={(event) => setPreferences({ ...preferences, displayName: event.target.value })} />
         </label>
-        <fieldset className={styles.guestFieldset}><legend>Your interests</legend>
-          <OptionChips options={INTEREST_OPTIONS} selected={preferences.interests}
-            onToggle={(value) => { setSaved(false); setMessage(""); setPreferences({ ...preferences, interests: toggleArray(preferences.interests, value) }); }} />
-        </fieldset>
         <label className={styles.guestField}>Usual budget per person
           <select value={preferences.budget} onChange={(event) => setPreferences({
             ...preferences, budget: event.target.value as typeof preferences.budget
@@ -161,18 +181,84 @@ function GuestProfile() {
           </select>
         </label>
         <label className={styles.guestCheck}>
-          <input type="checkbox" checked={preferences.alcoholFree}
-            onChange={(event) => setPreferences({ ...preferences, alcoholFree: event.target.checked })} />
           <span><strong>Alcohol-free</strong><small>Leave out places that are mainly about drinking.</small></span>
+          <input type="checkbox" role="switch" checked={preferences.alcoholFree}
+            onChange={(event) => setPreferences({ ...preferences, alcoholFree: event.target.checked })} />
         </label>
-        <button type="submit" className={styles.primaryButton}>{saved ? "Preferences saved" : "Save preferences"}</button>
+        <button type="submit" className={styles.primaryButton}>{saved ? "Saved" : "Save"}</button>
         {message ? <p role="status">{message}</p> : null}
       </form>
-      <section className={styles.settingsCard}>
-        <h2>Sign in to keep them everywhere</h2>
-        <p>Keep your saves on every device.</p>
-        <Link className={styles.secondaryButton} href="/sign-in?next=/profile">Sign in or create an account</Link>
-      </section>
+
+      <nav className={styles.guestMenu} aria-label="App settings">
+        <ThemeSwitch />
+        <Link href="/support">
+          <span>Help &amp; feedback</span>
+          <GuestChevron />
+        </Link>
+      </nav>
+    </div>
+  );
+}
+
+function GuestChevron() {
+  return (
+    <svg className={styles.guestChevron} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+// One small line icon per interest, so the picker reads as a set of
+// tiles rather than a wall of words.
+const INTEREST_ICONS: Record<string, ReactNode> = {
+  Food: <><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2 1.5-3 4-3 7v3h3" /></>,
+  "Live music": <><circle cx="7" cy="17" r="3" /><circle cx="17" cy="15" r="3" /><path d="M10 17V5l10-2v12" /></>,
+  Comedy: <><circle cx="12" cy="12" r="9" /><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.5h.01M15 9.5h.01" /></>,
+  Sports: <><circle cx="12" cy="12" r="9" /><path d="M3.5 9.5c4 1 13 1 17 0M3.5 14.5c4-1 13-1 17 0M12 3c-3 5-3 13 0 18M12 3c3 5 3 13 0 18" /></>,
+  Markets: <><path d="M4 9h16l-1.5 11h-13z" /><path d="M8.5 9 12 4l3.5 5" /></>,
+  "Arts and culture": <><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.3.3-2.8 1.8-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z" /><path d="M7.5 11h.01M10 7h.01M14.5 7h.01" /></>,
+  Gaming: <><rect x="2.5" y="7" width="19" height="11" rx="5" /><path d="M7 10.5v4M5 12.5h4M15.5 12h.01M18 13.5h.01" /></>,
+  Nightlife: <><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></>,
+  "Outdoor activities": <><path d="m3 20 6.5-11 4 6.5 2.5-4L21 20z" /><circle cx="17" cy="5.5" r="1.8" /></>,
+  "Free activities": <><path d="M3.5 12.5 11 5h8.5v8.5L12 21z" /><circle cx="15.5" cy="9" r="1.3" /></>,
+  "Date ideas": <><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></>,
+  "Family-friendly": <><circle cx="8" cy="7" r="2.5" /><circle cx="16.5" cy="9" r="2" /><path d="M3.5 20c.4-4 2-6.5 4.5-6.5s4.1 2.5 4.5 6.5M13 20c.3-3 1.5-5 3.5-5s3.2 2 3.5 5" /></>
+};
+
+function InterestPicker({
+  selected,
+  onToggle
+}: {
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  const picked = selected.filter((value) => INTEREST_OPTIONS.includes(value)).length;
+
+  return (
+    <div className={styles.interestPicker} role="group" aria-label="Interests">
+      <p className={styles.interestCount} aria-live="polite">
+        {picked === 0 ? "None picked yet" : `${picked} picked`}
+      </p>
+      <div className={styles.interestGrid}>
+        {INTEREST_OPTIONS.map((option) => {
+          const active = selected.includes(option);
+
+          return (
+            <button
+              key={option}
+              type="button"
+              className={active ? styles.interestTileActive : styles.interestTile}
+              aria-pressed={active}
+              onClick={() => onToggle(option)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {INTEREST_ICONS[option] ?? <circle cx="12" cy="12" r="8" />}
+              </svg>
+              <span>{option}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -483,8 +569,8 @@ export function ProfilePreferencesEditor() {
             <b aria-hidden="true">+</b>
           </summary>
           <div className={styles.disclosureBody}>
-            <PreferenceSection title="Interests" description="Shown first in Explore and your outings.">
-              <OptionChips options={INTEREST_OPTIONS} selected={form.interests} onToggle={(value) => toggle("interests", value)} />
+            <PreferenceSection title="Interests" description="Pick a few. They're shown first; you still see everything else.">
+              <InterestPicker selected={form.interests} onToggle={(value) => toggle("interests", value)} />
             </PreferenceSection>
             <PreferenceSection title="Kinds of outings" description="The plans you make most often.">
               <OptionChips options={OUTING_STYLE_OPTIONS} selected={form.outingStyles} onToggle={(value) => toggle("outingStyles", value)} />
@@ -985,7 +1071,7 @@ export function ProfileOnboarding() {
 
         {step === 2 ? (
           <>
-            <PreferenceSection title="Interests" description="Pick as many or as few as you like. Explore shows these first."><OptionChips options={INTEREST_OPTIONS} selected={preferences.interests} onToggle={(value) => togglePreference("interests", value)} /></PreferenceSection>
+            <PreferenceSection title="What are you into?" description="Pick a few. Venture shows these first, and you still see everything else."><InterestPicker selected={preferences.interests} onToggle={(value) => togglePreference("interests", value)} /></PreferenceSection>
             <PreferenceSection title="Kinds of outings" description="The plans you make most often."><OptionChips options={OUTING_STYLE_OPTIONS} selected={preferences.outingStyles} onToggle={(value) => togglePreference("outingStyles", value)} /></PreferenceSection>
           </>
         ) : null}

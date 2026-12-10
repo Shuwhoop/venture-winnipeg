@@ -27,9 +27,6 @@ import {
 import {
   RouteAccessibilityRuntime
 } from "@/components/accessibility/route-accessibility";
-import {
-  ProfileHeaderAvatar
-} from "@/components/profile/profile-header-avatar";
 
 import {
   RouteScrollReset
@@ -38,8 +35,7 @@ import { ReturnPathTracker } from "@/components/return-path-tracker";
 
 import { VentureSupportAccess } from "@/components/venture-support-access";
 import {
-  THEME_INIT_SCRIPT,
-  ThemeToggle
+  THEME_INIT_SCRIPT
 } from "@/components/theme-toggle";
 export const metadata: Metadata = {
   title: "Venture",
@@ -117,31 +113,23 @@ export default function RootLayout({
         </Suspense>
 
         <div className="app-shell">
+          {/* Just the name. Search lives on the pages, Profile in the
+              bottom bar; buttons come back here only when a feature needs one. */}
           <header className="app-header">
             <Link
               className="brand"
               href="/"
-              aria-label="Venture by Boogie Bangers home"
+              aria-label="Venture home"
             >
-              <span className="brand-mark">
+              <span className="brand-mark" aria-hidden="true">
                 <span>V</span>
-                <i aria-hidden="true" />
+                <i />
               </span>
 
-              <span className="brand-copy">
-                <strong>
-                  Venture
-                </strong>
-
-                <small>
-                  Discover Your City.
-                </small>
+              <span className="brand-wordmark">
+                venture<i aria-hidden="true">.</i>
               </span>
             </Link>
-
-            <ThemeToggle />
-
-            <ProfileHeaderAvatar />
           </header>
 
           <AdminRouteChrome />

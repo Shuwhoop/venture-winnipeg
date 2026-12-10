@@ -36,6 +36,8 @@ import {
 } from "@/lib/visit-history";
 import { POPULAR_WINNIPEG_NEIGHBOURHOODS } from "@/lib/winnipeg-neighbourhoods";
 
+import { ThemeSwitch } from "@/components/theme-toggle";
+
 import { SignOutButton } from "./sign-out-button";
 import styles from "./profile-home.module.css";
 
@@ -300,6 +302,7 @@ export function ProfileHome({
           Account &amp; notifications
           <Chevron />
         </Link>
+        <ThemeSwitch className={styles.menuSwitch} />
         <Link href="/support">
           Help &amp; feedback
           <Chevron />

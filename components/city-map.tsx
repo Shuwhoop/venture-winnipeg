@@ -966,10 +966,22 @@ export function CityMap({
               : "status"
           }
         >
-          <span aria-hidden="true">
-            {mapStatus === "error"
-              ? "🗺"
-              : "⌖"}
+          {/* Loading: a brand-colour pin that bobs over a soft shadow.
+              Error: a folded map outline. */}
+          <span className={styles.mapStatusIcon} aria-hidden="true">
+            {mapStatus === "error" ? (
+              <svg viewBox="0 0 24 24">
+                <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
+              </svg>
+            ) : (
+              <>
+                <svg className={styles.mapStatusPin} viewBox="0 0 24 24">
+                  <path d="M12 21.5s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+                  <circle cx="12" cy="10.5" r="2.4" />
+                </svg>
+                <i />
+              </>
+            )}
           </span>
 
           <strong>

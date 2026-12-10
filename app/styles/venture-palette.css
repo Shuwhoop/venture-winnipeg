@@ -175,96 +175,175 @@ body {
   border-bottom-color: var(--v-surface);
 }
 
-/* Header theme switch. */
-.theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: auto;
-  margin-right: 8px;
-  border: 1px solid var(--v-line);
-  border-radius: 14px;
-  background: var(--v-surface);
-  color: var(--v-ink);
-}
-
-.theme-toggle:hover {
-  border-color: var(--v-line-strong);
-}
-
-.theme-toggle:focus-visible {
-  outline: 3px solid var(--v-primary);
-  outline-offset: 2px;
-}
-
-.theme-toggle svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Header tidy: one slim bar. Logo + name on the left; theme switch and a
-   round profile button grouped on the right, both plain and the same size. */
+/* ------------------------------------------------------------------------
+   Header (Dec 2026): just the Venture name, no buttons. iOS-sized bar
+   (52 px) with the logo tile and a lowercase wordmark with a brand dot.
+   ------------------------------------------------------------------------ */
 .app-header {
-  min-height: 56px;
-  padding: 8px 14px;
-  gap: 4px;
+  min-height: 52px;
+  padding: 6px 16px;
+  justify-content: flex-start;
   box-shadow: none;
 }
 
-.brand-copy small {
-  display: none;
-}
-
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  box-shadow: none;
-}
-
-.brand-copy strong {
-  font-size: 1.2rem;
-}
-
-.app-header .theme-toggle {
-  width: 40px;
-  height: 40px;
-  margin-right: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--v-muted, var(--v-ink));
-}
-
-.app-header .theme-toggle:hover {
-  background: var(--v-surface);
-}
-
-.app-header .profile-header-avatar {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin: 3px;
-  border: 1px solid var(--v-line);
-  border-radius: 999px;
-  background: var(--v-surface);
+.app-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--v-ink);
-  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.app-header .brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   box-shadow: none;
 }
 
-.app-header .profile-header-avatar svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
+.app-header .brand-mark > span {
+  font-size: 1rem;
+}
+
+.app-header .brand-mark > i {
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+}
+
+.app-header .brand .brand-wordmark {
+  display: inline;
+  color: var(--v-ink);
+  font-size: 1.45rem;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.app-header .brand-wordmark i {
+  display: inline;
+  position: static;
+  color: var(--v-primary);
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------------
+   Bottom bar: closer to the iOS tab bar (about 49 pt plus padding),
+   24 px icons, 11 px labels. Signed in, Profile shows your photo.
+   ------------------------------------------------------------------------ */
+.bottom-nav {
+  min-height: 60px;
+  padding: 5px 6px;
+  border-radius: 22px;
+}
+
+.bottom-nav .nav-link {
+  min-height: 48px;
+  gap: 2px;
+}
+
+.bottom-nav .nav-link .nav-icon {
+  width: 34px;
+  height: 28px;
+  border-radius: 10px;
+}
+
+.bottom-nav .nav-link .nav-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.bottom-nav .nav-link small {
+  font-size: 0.6875rem;
+  font-weight: 650;
+}
+
+.bottom-nav .nav-link.special .nav-icon {
+  width: 46px;
+  height: 28px;
+}
+
+.bottom-nav .nav-link.special .nav-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--v-surface-2);
+  color: var(--v-ink);
+  font-size: 0.66rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.nav-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Active Profile tab: a ring round the photo instead of a tinted square. */
+.nav-link.active .nav-icon:has(.nav-avatar) {
+  background: transparent;
+}
+
+.nav-link.active .nav-avatar {
+  box-shadow:
+    0 0 0 2px var(--v-base),
+    0 0 0 3.5px var(--v-primary);
+}
+
+/* Dark mode switch row (Profile page). */
+.theme-switch-track {
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--v-line-strong);
+  transition: background 160ms ease;
+}
+
+.theme-switch-track > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-track {
+  background: var(--v-primary);
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-track > span {
+  transform: translateX(20px);
+}
+
+.theme-switch:focus-visible {
+  outline: 3px solid var(--v-primary);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-track,
+  .theme-switch-track > span {
+    transition: none;
+  }
+}
+
+/* Phone sizing: one 16 px side margin for every page (iOS standard). */
+.page-content {
+  padding-inline: 16px;
 }

@@ -2,6 +2,31 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 14 (header, sizing, signed-out profile)
+
+- Explore "Show more" keeps your place (`scroll={false}`) instead of
+  jumping to the top. Photo placeholder on Explore cards is back.
+- Header: just the logo and a lowercase "venture." wordmark, 52 px tall,
+  no buttons. Theme switch moved to a "Dark mode" row on Profile
+  (signed in and out); `ThemeToggle` replaced by `ThemeSwitch`.
+- Bottom bar: slimmer (about 60 px, 11 px labels, 23 px icons). Signed
+  in, the Profile tab shows your photo (or initials) with a ring when
+  active (`components/profile/use-profile-avatar.ts`, replaces the old
+  header avatar).
+- Phone sizing: one 16 px side margin on every page (Today was 34 px in,
+  Explore 28), 48 px search bars with a plain icon so the placeholder
+  fits, Explore search no longer a box inside a box.
+- Signed-out profile rebuilt: centred welcome with one "Sign in" button,
+  list rows (Saved, Build an outing), preferences, Dark mode, Help.
+  Interests are now a 2-column grid of icon tiles with "N picked" and
+  "you still see everything else" wording (also on Preferences and
+  onboarding).
+- Map loading icon: brand pin bobbing over its shadow, centred above the
+  results sheet on phones.
+- Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 115/115
+  tests, build. Screenshots at iPhone 15 size, light/dark, signed in
+  (mocked) and out. Not checked on a real phone.
+
 ## 2026-12-09 — Claude session 13 (Prince's polish list)
 
 - Outing builder ✕ now returns to the page you opened it from (with its

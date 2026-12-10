@@ -12,6 +12,9 @@ import {
 } from "next/navigation";
 
 import {
+  useProfileAvatar
+} from "@/components/profile/use-profile-avatar";
+import {
   trackBetaEvent
 } from "@/lib/beta/client";
 
@@ -175,6 +178,7 @@ function NavigationFeedback({ label }: { label: string }) {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const profileAvatar = useProfileAvatar();
 
   const [savedCount, setSavedCount] =
     useState(0);
@@ -259,7 +263,25 @@ export function BottomNav() {
             }}
           >
             <span className="nav-icon">
-              <NavigationIcon name={item.icon} />
+              {/* Signed in: your photo (or initials) instead of the
+                  person icon, like Instagram. */}
+              {item.icon === "profile" &&
+              (profileAvatar.avatarUrl ||
+                profileAvatar.initials) ? (
+                <span className="nav-avatar">
+                  {profileAvatar.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profileAvatar.avatarUrl}
+                      alt=""
+                    />
+                  ) : (
+                    profileAvatar.initials
+                  )}
+                </span>
+              ) : (
+                <NavigationIcon name={item.icon} />
+              )}
 
               {isSavedLink && savedCount > 0 ? (
                 <b
