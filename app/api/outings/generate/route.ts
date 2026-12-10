@@ -65,6 +65,12 @@ import {
 } from "@/lib/outings/listing-match";
 
 import {
+  buildRequestedSlots,
+  countSequence,
+  type RequestedSlot
+} from "@/lib/outings/stop-sequence";
+
+import {
   neighbourhoodMatchesPreference
 } from "@/lib/winnipeg-neighbourhoods";
 
@@ -111,11 +117,6 @@ type ProposedStop = {
   travelFromPreviousMinutes:
     | number
     | null;
-};
-
-type RequestedSlot = {
-  kind: StopKind;
-  listingKey?: string;
 };
 
 const outingTypeKeywords:
@@ -679,255 +680,6 @@ function getStopDuration(
   }
 
   return 60;
-}
-
-function countSequence(
-  sequence: StopKind[]
-): StopMix {
-  return sequence.reduce<StopMix>(
-    (counts, kind) => {
-      if (kind === "event") {
-        counts.events += 1;
-      } else {
-        counts[kind] += 1;
-      }
-
-      return counts;
-    },
-    {
-      food: 0,
-      events: 0,
-      drinks: 0
-    }
-  );
-}
-
-function buildMixSequence(
-  mix: StopMix
-): StopKind[] {
-  let food =
-    mix.food;
-  let events =
-    mix.events;
-  let drinks =
-    mix.drinks;
-
-  const sequence:
-    StopKind[] = [];
-
-  if (food > 0) {
-    sequence.push("food");
-    food -= 1;
-  }
-
-  while (
-    events > 0 ||
-    food > 0
-  ) {
-    if (events > 0) {
-      sequence.push("event");
-      events -= 1;
-    }
-
-    if (food > 0) {
-      sequence.push("food");
-      food -= 1;
-    }
-  }
-
-  while (drinks > 0) {
-    sequence.push("drinks");
-    drinks -= 1;
-  }
-
-  return sequence.slice(0, 5);
-}
-
-function buildSurpriseSequence(
-  draft: GenerateOutingRequest,
-  candidates: Candidate[]
-): StopKind[] {
-  const availableKinds =
-    new Set(
-      candidates.map(
-        (candidate) =>
-          candidate.kind
-      )
-    );
-
-  let allowed =
-    draft.allowedKinds.filter(
-      (kind) =>
-        availableKinds.has(kind) &&
-        !(
-          draft.alcoholFree &&
-          kind === "drinks"
-        )
-    );
-
-  if (allowed.length === 0) {
-    allowed =
-      Array.from(
-        availableKinds
-      ).filter(
-        (kind) =>
-          !(
-            draft.alcoholFree &&
-            kind === "drinks"
-          )
-      );
-  }
-
-  if (allowed.length === 0) {
-    return [];
-  }
-
-  const patterns:
-    Record<number, StopKind[]> = {
-      1: ["food"],
-      2: [
-        "food",
-        "event"
-      ],
-      3: [
-        "food",
-        "event",
-        "drinks"
-      ],
-      4: [
-        "food",
-        "event",
-        "food",
-        "drinks"
-      ],
-      5: [
-        "food",
-        "event",
-        "food",
-        "event",
-        "drinks"
-      ]
-    };
-
-  const preferred =
-    patterns[
-      draft.totalStops
-    ] ?? patterns[3];
-
-  const sequence =
-    preferred.filter(
-      (kind) =>
-        allowed.includes(kind)
-    );
-
-  let fillIndex = 0;
-
-  while (
-    sequence.length <
-    draft.totalStops
-  ) {
-    sequence.push(
-      allowed[
-        fillIndex %
-        allowed.length
-      ]
-    );
-
-    fillIndex += 1;
-  }
-
-  return sequence.slice(
-    0,
-    draft.totalStops
-  );
-}
-
-function buildRequestedSlots(
-  draft: GenerateOutingRequest,
-  candidates: Candidate[],
-  anchorCandidate:
-    | Candidate
-    | null
-): RequestedSlot[] {
-  if (
-    draft.buildMethod ===
-    "surprise"
-  ) {
-    return buildSurpriseSequence(
-      draft,
-      candidates
-    ).map(
-      (kind) => ({
-        kind
-      })
-    );
-  }
-
-  const sequence =
-    buildMixSequence(
-      draft.stopMix
-    );
-
-  if (
-    draft.buildMethod !==
-      "anchor" ||
-    !anchorCandidate
-  ) {
-    return sequence.map(
-      (kind) => ({
-        kind
-      })
-    );
-  }
-
-  const slots =
-    sequence.map(
-      (kind) => ({
-        kind
-      })
-    );
-
-  const anchorSlot:
-    RequestedSlot = {
-      kind:
-        anchorCandidate.kind,
-      listingKey:
-        getListingKey(
-          anchorCandidate.listing
-        )
-    };
-
-  if (
-    anchorCandidate.kind ===
-    "food"
-  ) {
-    slots.unshift(
-      anchorSlot
-    );
-  } else if (
-    anchorCandidate.kind ===
-    "drinks"
-  ) {
-    slots.push(
-      anchorSlot
-    );
-  } else {
-    const firstFoodIndex =
-      slots.findIndex(
-        (slot) =>
-          slot.kind === "food"
-      );
-
-    slots.splice(
-      firstFoodIndex >= 0
-        ? firstFoodIndex + 1
-        : 0,
-      0,
-      anchorSlot
-    );
-  }
-
-  return slots.slice(0, 5);
 }
 
 function getCandidateForSlot(
@@ -1809,6 +1561,15 @@ async function handleGeneratePost(
       draft,
       candidates,
       anchorCandidate
+        ? {
+            kind:
+              anchorCandidate.kind,
+            listingKey:
+              getListingKey(
+                anchorCandidate.listing
+              )
+          }
+        : null
     );
 
   const budgetLimit =

@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 20 (outing builder split, slice 1)
+
+- Goal: break `app/api/outings/generate/route.ts` (was ~2,200 lines) into
+  small tested helpers in `lib/outings/`, one slice per session. No change
+  to how outings are built.
+- Slice 1: the stop order (which kinds come in which order: food / event /
+  drinks, surprise patterns, where the anchor goes) moved to
+  `lib/outings/stop-sequence.ts`. It takes only the anchor's kind and key,
+  so it has type-only imports. 7 tests in `tests/stop-sequence.test.mjs`.
+  Route is now 1,970 lines.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  132/132 tests, build (Node 22, dummy env). Not tried against real data.
+- Next slices: (2) scoring and candidates (`scoreListing`, `createCandidate`,
+  `getStopReason`, `getStopDuration`, ~450 lines); (3) picking stops and
+  timing (`chooseForwardStop`/`Backward`, `buildPlanForSlots`); (4) slim
+  the request handler.
+
 ## 2026-12-10 — Claude session 19 (old share-outing branch)
 
 - `refactor/share-outing` was already on `main` (it came in with PR #23),
