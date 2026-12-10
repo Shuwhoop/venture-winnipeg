@@ -382,6 +382,7 @@ async function handleSharePost(
       pagePath: "/build-outing/results",
       properties: {
         shareCode,
+        planId: plan.planId,
         planningMode: draft.planningMode,
         stopCount: plan.stops.length,
         estimatedTotalCad:

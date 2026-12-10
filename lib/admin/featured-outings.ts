@@ -235,7 +235,7 @@ async function readAllPages(query: StatsQuery): Promise<FeaturedStatsEventRow[] 
   return rows;
 }
 
-// Views, taps and saves per featured outing since the earliest start date
+// Views, taps, saves and shares per featured outing since the earliest start date
 // given. Returns null when the numbers could not be loaded.
 export async function getFeaturedOutingStats(
   sinceDate: string
@@ -266,7 +266,7 @@ export async function getFeaturedOutingStats(
       supabase
         .from("beta_events")
         .select(fields)
-        .eq("event_name", "outing_saved")
+        .in("event_name", ["outing_saved", "outing_shared"])
         .like("properties->>planId", "featured-%")
         .gte("created_at", sinceIso)
         .order("id", { ascending: true })

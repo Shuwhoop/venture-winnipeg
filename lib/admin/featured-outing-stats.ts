@@ -1,4 +1,4 @@
-// Counts views, taps and saves per featured outing from beta_events rows, for
+// Counts views, taps, saves and shares per featured outing from beta_events rows, for
 // the numbers shown to partners. Pure, no imports, so
 // tests/featured-outing-stats.test.mjs can load it directly.
 
@@ -21,6 +21,8 @@ export type FeaturedOutingStats = {
   starts: number;
   // Outing saved from the results page.
   saves: number;
+  // Share link made for the outing.
+  shares: number;
 };
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
@@ -42,7 +44,8 @@ export function emptyFeaturedOutingStats(): FeaturedOutingStats {
     stopTaps: 0,
     stopTapsByListing: {},
     starts: 0,
-    saves: 0
+    saves: 0,
+    shares: 0
   };
 }
 
@@ -75,11 +78,11 @@ export function summarizeFeaturedOutingEvents(
       continue;
     }
 
-    if (row.event_name === "outing_saved") {
+    if (row.event_name === "outing_saved" || row.event_name === "outing_shared") {
       const outingId = getOutingIdFromPlanId(properties.planId);
 
       if (outingId) {
-        statsFor(outingId).saves += 1;
+        statsFor(outingId)[row.event_name === "outing_saved" ? "saves" : "shares"] += 1;
       }
 
       continue;

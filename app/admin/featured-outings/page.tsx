@@ -60,7 +60,8 @@ function FeaturedStats({
     ["Times seen", stats?.views ?? 0],
     ["Stop taps", stats?.stopTaps ?? 0],
     ["Started the outing", stats?.starts ?? 0],
-    ["Saved the outing", stats?.saves ?? 0]
+    ["Saved the outing", stats?.saves ?? 0],
+    ["Shared the outing", stats?.shares ?? 0]
   ];
 
   return (
