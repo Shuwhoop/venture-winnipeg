@@ -2,6 +2,13 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 19 (old share-outing branch)
+
+- `refactor/share-outing` was already on `main` (it came in with PR #23),
+  and the results page now uses `share-outing.ts`. The separate button
+  component wasn't worth bringing back after the redesign. Prince to delete the
+  old branch on GitHub (cloud session may not). Updated "Next up" in `CLAUDE.md`.
+
 ## 2026-12-10 — Claude session 18 (Tims-style motion)
 
 - Bottom bar: a bubble sits behind the current tab. Press and it swells into a
