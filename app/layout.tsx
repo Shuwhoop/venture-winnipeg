@@ -4,7 +4,6 @@ import type {
   Viewport
 } from "next";
 
-import Link from "next/link";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
@@ -15,6 +14,7 @@ import "./styles/venture-dakota-polish.css";
 import "./styles/venture-v1-tighten.css";
 import "./styles/venture-ux.css";
 import "./styles/venture-palette.css";
+import "./styles/venture-header.css";
 
 import {
   AdminRouteChrome,
@@ -27,6 +27,7 @@ import {
 import {
   RouteAccessibilityRuntime
 } from "@/components/accessibility/route-accessibility";
+import { AppHeader } from "@/components/app-header";
 
 import {
   RouteScrollReset
@@ -34,9 +35,7 @@ import {
 import { ReturnPathTracker } from "@/components/return-path-tracker";
 
 import { VentureSupportAccess } from "@/components/venture-support-access";
-import {
-  THEME_INIT_SCRIPT
-} from "@/components/theme-toggle";
+import { THEME_INIT_SCRIPT } from "@/components/theme-toggle";
 export const metadata: Metadata = {
   title: "Venture",
 
@@ -113,24 +112,7 @@ export default function RootLayout({
         </Suspense>
 
         <div className="app-shell">
-          {/* Just the name. Search lives on the pages, Profile in the
-              bottom bar; buttons come back here only when a feature needs one. */}
-          <header className="app-header">
-            <Link
-              className="brand"
-              href="/"
-              aria-label="Venture home"
-            >
-              <span className="brand-mark" aria-hidden="true">
-                <span>V</span>
-                <i />
-              </span>
-
-              <span className="brand-wordmark">
-                venture<i aria-hidden="true">.</i>
-              </span>
-            </Link>
-          </header>
+          <AppHeader />
 
           <AdminRouteChrome />
 

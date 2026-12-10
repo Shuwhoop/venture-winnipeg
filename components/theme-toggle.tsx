@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 export const THEME_STORAGE_KEY = "venture-theme";
 
@@ -14,20 +14,33 @@ function readTheme(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
+const THEME_EVENT = "venture:theme-change";
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
 // "Dark mode" on/off row for the Profile page (the header has no buttons).
 export function ThemeSwitch({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme | null>(null);
+  const dark =
+    useSyncExternalStore(
+      subscribeTheme,
+      () => readTheme() === "dark",
+      () => false
+    );
 
   useEffect(() => {
-    setTheme(readTheme());
-
     // Follow device changes until the person picks a theme themselves.
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (event: MediaQueryListEvent) => {
       if (window.localStorage.getItem(THEME_STORAGE_KEY)) return;
-      const next: Theme = event.matches ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      setTheme(next);
+      document.documentElement.dataset.theme = event.matches ? "dark" : "light";
+      window.dispatchEvent(new Event(THEME_EVENT));
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
@@ -41,10 +54,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
     } catch {
       // Private mode: the choice lasts for this page only.
     }
-    setTheme(next);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
-
-  const dark = theme === "dark";
 
   return (
     <button

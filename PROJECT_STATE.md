@@ -2,13 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
-## 2026-12-10 — Claude session 14 (header, sizing, signed-out profile)
+## 2026-12-10 — Claude session 15 (header, sizing, signed-out profile)
 
 - Explore "Show more" keeps your place (`scroll={false}`) instead of
   jumping to the top. Photo placeholder on Explore cards is back.
 - Header: just the logo and a lowercase "venture." wordmark, 52 px tall,
-  no buttons. Theme switch moved to a "Dark mode" row on Profile
-  (signed in and out); `ThemeToggle` replaced by `ThemeSwitch`.
+  no buttons (Prince didn't want session 14's profile + search up top:
+  doubles of the bottom bar and the page search). Session 14's
+  hide-on-scroll is kept. Its profile menu and Light/Dark/Device choice
+  are gone; dark mode is a "Dark mode" row on Profile (signed in and
+  out), `ThemeSwitch` in `components/theme-toggle.tsx`.
 - Bottom bar: slimmer (about 60 px, 11 px labels, 23 px icons). Signed
   in, the Profile tab shows your photo (or initials) with a ring when
   active (`components/profile/use-profile-avatar.ts`, replaces the old
@@ -23,9 +26,25 @@ Short running log so each session can pick up without rereading old conversation
   onboarding).
 - Map loading icon: brand pin bobbing over its shadow, centred above the
   results sheet on phones.
-- Checks: `npm run check` lint 31 warnings / 0 errors, typecheck, 115/115
+- Checks: `npm run check` lint 30 warnings / 0 errors, typecheck, 119/119
   tests, build. Screenshots at iPhone 15 size, light/dark, signed in
   (mocked) and out. Not checked on a real phone.
+## 2026-12-09 — Claude session 14 (new top header)
+
+- Header redone like the big social apps: profile picture on the left,
+  "Venture" centred (logo mark dropped), search icon on the right
+  (`components/app-header.tsx`, styles in `app/styles/venture-header.css`).
+  The search icon is hidden on Explore, which has its own search bar; from
+  other pages it opens Explore with the cursor in the search box.
+- Scrolling down slides the header away; scrolling up brings it back
+  (`lib/header-scroll.ts`, +4 tests). Slow scrolls add up. It stays put while
+  the profile menu is open. Phones set to "reduce motion" get a fade, no slide.
+- Dark mode moved out of the header into the profile menu: tap the picture
+  for "Your profile" (or "Sign in") and Appearance: Light / Dark / Match my
+  device (`components/theme-toggle.tsx` now holds `AppearanceChoice`).
+- Checks: `npm run check` lint 30 warnings / 0 errors, typecheck, 119/119
+  tests, build. Browser check at 390 px, light and dark, menu open,
+  hide/show, reduced motion. Not committed yet.
 
 ## 2026-12-09 — Claude session 13 (Prince's polish list)
 

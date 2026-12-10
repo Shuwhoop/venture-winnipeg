@@ -1,0 +1,35 @@
+/* Top header: just the Venture name (look in venture-palette.css).
+   Slides away on scroll down, returns on scroll up (see components/app-header.tsx).
+   Loaded last so it settles the older header rules. */
+
+.app-header {
+  transition: transform 220ms ease, opacity 220ms ease;
+  will-change: transform;
+}
+
+.app-header[data-hidden="true"] {
+  transform: translateY(-100%);
+}
+
+/* Keep it in view while something in it has keyboard focus. */
+.app-header[data-hidden="true"]:focus-within {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sliding: a quick fade instead. */
+  .app-header {
+    transition: opacity 150ms linear;
+  }
+
+  .app-header[data-hidden="true"] {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app-header[data-hidden="true"]:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
