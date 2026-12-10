@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 23, part 3 (featured outing: public Today card)
+
+- Today page shows "This week's featured outing" above Ready made plans,
+  only while one is live: published and today (Winnipeg) is inside its
+  dates. If two overlap, the newer start wins.
+- Card: "Sponsored by ..." pill when a sponsor is set, title, dates
+  ("Dec 11 – 17") and stop count, description, numbered stops (name, area,
+  time or hours, admin note), each linking to the listing page.
+- Stops that are no longer published, or events already over, are skipped;
+  fewer than 2 left and the card hides. Any load error (or the migration
+  not run) just hides the card; the Today page never breaks.
+- Taps are tracked as `listing_card_selected` with `source:
+  "featured-outing"`, `featuredOutingId`, `sponsored`, `stopOrder` (no
+  new event names). A "card seen" count is not tracked yet.
+- Files: `lib/featured-outing.ts` (pure: today's date, live pick, date
+  label; 4 tests), `lib/data/featured-outing.ts`,
+  `components/featured-outing-card.tsx` (+ CSS), `app/page.tsx`,
+  `components/today-discovery.tsx`.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  160/160 tests, build. Card checked with fake data on a local dev
+  server at phone size, light and dark. Not tried with real data.
+- Next: a "Start this outing" button that opens the fixed stops as an
+  outing (save/share), then view/tap/save numbers for partners.
+
 ## 2026-12-10 — Claude session 23, part 2 (featured outings: table + admin form)
 
 - Idea: "This week's featured outing", a hand-picked route with fixed stops

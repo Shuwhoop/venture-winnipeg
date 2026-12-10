@@ -46,11 +46,14 @@ import {
   getVisitedListingKeys
 } from "@/lib/visit-history";
 import { formatDegrees, type HomeWeather } from "@/lib/weather";
+import { FeaturedOutingCard } from "@/components/featured-outing-card";
+import type { FeaturedOutingCard as FeaturedOuting } from "@/lib/featured-outing";
 
 type TodayDiscoveryProps = {
   events: Listing[];
   places: Listing[];
   weather: HomeWeather | null;
+  featuredOuting?: FeaturedOuting | null;
 };
 
 type HomeListingSource =
@@ -573,7 +576,8 @@ function ReadyPlanCard({
 export function TodayDiscovery({
   events,
   places,
-  weather
+  weather,
+  featuredOuting = null
 }: TodayDiscoveryProps) {
   const router = useRouter();
   const [daypart, setDaypart] = useState<Daypart | null>(null);
@@ -961,6 +965,13 @@ export function TodayDiscovery({
               )}
             </div>
           )}
+        </section>
+      ) : null}
+
+      {featuredOuting ? (
+        <section className={styles.section}>
+          <SectionHeading title="This week's featured outing" />
+          <FeaturedOutingCard outing={featuredOuting} />
         </section>
       ) : null}
 
