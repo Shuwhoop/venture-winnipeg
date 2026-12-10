@@ -138,7 +138,7 @@
 
 .tabActive {
   background: var(--saved-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .section {
@@ -245,7 +245,7 @@
   border: 2px solid var(--saved-ink);
   border-radius: 15px;
   background: var(--saved-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
   box-shadow: 0 12px 35px rgba(36, 31, 32, 0.25);
 }
 
@@ -383,7 +383,7 @@
 .page.page .tabActive {
   border-color: var(--saved-ink);
   background: var(--saved-ink);
-  color: #ffffff;
+  color: var(--v-on-inverse);
 }
 
 .page.page .section {

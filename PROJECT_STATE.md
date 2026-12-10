@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 17 (Saved tabs in dark mode)
+
+- Fixed: on Saved, the selected filter pill (All / Places / Events / Outings)
+  and the "removed" toast used hardcoded white text on `--v-ink`, which is light
+  in dark mode, so the label vanished. Now uses `var(--v-on-inverse)`
+  (`app/saved/saved-v1.module.css`). `npm run check` passed.
+- Not committed yet; branch `claude/adoring-einstein-qtd5el`.
+- Next idea from Prince: make Venture feel more like the new Tim Hortons app
+  (feel, not branding). Needs Prince to name the specific moments he likes first.
+
 ## 2026-12-10 — Claude session 16 (outing stops, drag, Saved)
 
 - Saved outings now open in the same results view as a fresh build
