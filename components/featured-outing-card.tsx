@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   getTodayInputValue,
@@ -46,6 +46,41 @@ function getStopLine(listing: Listing) {
 
 export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
   const [startError, setStartError] = useState("");
+  const cardRef = useRef<HTMLElement>(null);
+  const outingId = outing.id;
+  const sponsored = Boolean(outing.sponsorName);
+
+  // Counts a view once per page load, when at least half the card is on screen.
+  useEffect(() => {
+    const card = cardRef.current;
+
+    if (!card || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
+
+        observer.disconnect();
+        trackBetaEvent({
+          eventName: "featured_outing_viewed",
+          pagePath: window.location.pathname,
+          properties: {
+            source: "featured-outing",
+            featuredOutingId: outingId,
+            sponsored
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [outingId, sponsored]);
 
   // Opens the fixed stops on the results page (with times), where it can be
   // saved, shared and edited like any outing.
@@ -95,7 +130,7 @@ export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
   }
 
   return (
-    <article className={styles.card}>
+    <article className={styles.card} ref={cardRef}>
       <header className={styles.header}>
         {outing.sponsorName ? (
           <p className={styles.sponsor}>Sponsored by {outing.sponsorName}</p>

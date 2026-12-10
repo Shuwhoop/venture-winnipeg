@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 24 (featured outing: numbers for partners)
+
+- `/admin/featured-outings` now shows "Numbers for partners" on each
+  outing: people who saw it, times seen, stop taps (total and per stop),
+  started the outing, saved the outing.
+- New event `featured_outing_viewed`: fired once per page load when at
+  least half the Today card is on screen (`components/featured-outing-card.tsx`).
+  Taps and starts use the existing events (`source: "featured-outing"`);
+  saves are `outing_saved` whose plan id is `featured-<outingId>-<date>`.
+  No migration needed (beta_events takes any event name).
+- Counts only the live site (`environment: production`), from a day
+  before the outing's start date. Prince's own visits count too.
+- Files: `lib/admin/featured-outing-stats.ts` (pure, 3 tests),
+  `getFeaturedOutingStats` in `lib/admin/featured-outings.ts` (reads
+  1000 rows per page, up to 50 pages), admin page + `featured-stats.module.css`.
+  Removed the stale "Not shown to the public yet" line on that page.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  168/168 tests, build. Not tried in a browser or with real data.
+- Possible next: count shares too (add `planId` to the `outing_shared`
+  event in the two share routes).
+
 ## 2026-12-10 — Claude session 23, part 4 (featured outing: Start this outing)
 
 - "Start this outing" button on the Today featured card. It turns the
