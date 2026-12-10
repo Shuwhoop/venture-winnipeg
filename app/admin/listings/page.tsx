@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { getDataHealthReport } from "@/lib/admin/data-health";
 import type { HubRecord, HubTab } from "@/lib/admin/listings-hub";
+import { describeLoadError } from "@/lib/admin/load-error";
 import { requireVentureAdmin } from "@/lib/auth/admin";
 import { WINNIPEG_NEIGHBOURHOODS } from "@/lib/winnipeg-neighbourhoods";
 
+import styles from "../page.module.css";
 import ListingsHub from "./listings-hub";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,20 @@ export default async function ListingsHubPage({ searchParams }: PageProps) {
   const rawSearch = Array.isArray(params.q) ? params.q[0] : params.q;
   const initialTab = TABS.includes(rawTab as HubTab) ? (rawTab as HubTab) : "drafts";
 
-  const report = await getDataHealthReport({ limit: 5000 });
+  let report: Awaited<ReturnType<typeof getDataHealthReport>>;
+
+  try {
+    report = await getDataHealthReport({ limit: 5000 });
+  } catch (error) {
+    console.error("Admin listings could not be loaded", error);
+    return (
+      <main className={styles.page}>
+        <p className={styles.loadError} role="alert">
+          <strong>Listings could not be loaded.</strong> {describeLoadError(error)}
+        </p>
+      </main>
+    );
+  }
 
   const records: HubRecord[] = report.records.map((record) => ({
     key: record.key,

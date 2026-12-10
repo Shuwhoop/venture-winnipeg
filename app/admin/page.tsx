@@ -4,8 +4,12 @@ import type {
 import Link from "next/link";
 
 import {
-  getAdminHubOverview
+  getAdminHubOverview,
+  type AdminHubOverview
 } from "@/lib/admin/admin-hub";
+import {
+  describeLoadError
+} from "@/lib/admin/load-error";
 import {
   requireVentureAdmin
 } from "@/lib/auth/admin";
@@ -34,16 +38,26 @@ const JOBS: readonly (readonly [href: string, title: string, description: string
 
 export default async function AdminHomePage() {
   await requireVentureAdmin();
-  const overview =
-    await getAdminHubOverview();
+  // If the counts fail, the rest of the page still loads and says why.
+  let overview: AdminHubOverview | null = null;
+  let loadError = "";
+
+  try {
+    overview = await getAdminHubOverview();
+  } catch (error) {
+    console.error("Admin home counts could not be loaded", error);
+    loadError = describeLoadError(error);
+  }
 
   // Counts that mean "you have something to do" are highlighted when above zero.
-  const counts: readonly (readonly [href: string, label: string, value: number, isTodo: boolean])[] = [
-    ["/admin/data-health", "Upcoming events", overview.futureEvents, false],
-    ["/admin/data-health", "Listings to fix", overview.needsAttention, true],
-    ["/admin/reports", "Open reports", overview.openReports, true],
-    ["/admin/submissions", "New submissions", overview.pendingSubmissions, true]
-  ];
+  const counts: readonly (readonly [href: string, label: string, value: number, isTodo: boolean])[] = overview
+    ? [
+        ["/admin/data-health", "Upcoming events", overview.futureEvents, false],
+        ["/admin/data-health", "Listings to fix", overview.needsAttention, true],
+        ["/admin/reports", "Open reports", overview.openReports, true],
+        ["/admin/submissions", "New submissions", overview.pendingSubmissions, true]
+      ]
+    : [];
 
   return (
     <main className={styles.page}>
@@ -51,6 +65,12 @@ export default async function AdminHomePage() {
         <h1>Admin</h1>
         <Link href="/">View public site ›</Link>
       </header>
+
+      {loadError ? (
+        <p className={styles.loadError} role="alert">
+          <strong>Counts unavailable.</strong> {loadError}
+        </p>
+      ) : null}
 
       <section
         aria-label="Today at a glance"

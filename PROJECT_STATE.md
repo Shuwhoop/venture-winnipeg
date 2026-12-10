@@ -2,6 +2,22 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 24, part 3 (admin pages crash: show the reason)
+
+- Problem: on production, `/admin` and `/admin/listings` show "That part
+  did not load". Public site, `/api/health/supabase` and `/admin/submissions`
+  work, so the database and admin key are fine. Both broken pages load
+  the data-health report (every place, event, source). Cause not known yet.
+- Ruled out: the featured-outings tables (tested with a local PostgREST
+  12: the `venue:places(...)` embed is not made ambiguous by
+  `featured_outing_stops`).
+- Change: admin home now loads with "Counts unavailable. <reason>" and
+  Listings shows "Listings could not be loaded. <reason>" instead of the
+  crash page; the error is also logged. `lib/admin/load-error.ts` (1 test).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  169/169 tests, build. Not tried in a browser (needs admin login).
+- Next: Prince merges, reloads `/admin`, sends the reason; then fix it.
+
 ## 2026-12-10 — Claude session 24, part 2 (featured outing: shares)
 
 - "Shared the outing" added to the partner numbers. Both share routes
