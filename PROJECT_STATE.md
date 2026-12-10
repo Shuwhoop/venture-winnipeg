@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-10 — Claude session 24, part 2 (featured outing: shares)
+
+- "Shared the outing" added to the partner numbers. Both share routes
+  now put `planId` on the `outing_shared` event, so shares of a featured
+  plan (`featured-<outingId>-<date>`) are counted. Shares made before
+  this deploy had no plan id and can't be counted.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  168/168 tests (share case added), build. Not tried in a browser.
+
 ## 2026-12-10 — Claude session 24 (featured outing: numbers for partners)
 
 - `/admin/featured-outings` now shows "Numbers for partners" on each
@@ -20,8 +29,6 @@ Short running log so each session can pick up without rereading old conversation
   Removed the stale "Not shown to the public yet" line on that page.
 - Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
   168/168 tests, build. Not tried in a browser or with real data.
-- Possible next: count shares too (add `planId` to the `outing_shared`
-  event in the two share routes).
 
 ## 2026-12-10 — Claude session 23, part 4 (featured outing: Start this outing)
 

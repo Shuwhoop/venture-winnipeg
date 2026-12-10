@@ -36,7 +36,9 @@ test("counts views, people, stop taps, starts and saves per outing", () => {
     row("listing_card_selected", featured({ listingId: "event-b" })),
     row("outing_builder_opened", featured()),
     row("outing_saved", { planId: `featured-${OUTING}-2026-12-11` }),
-    row("outing_saved", { planId: `featured-${OTHER}-2026-12-11` })
+    row("outing_saved", { planId: `featured-${OTHER}-2026-12-11` }),
+    row("outing_shared", { planId: `featured-${OUTING}-2026-12-11`, shareCode: "abc" }),
+    row("outing_shared", { planId: "plan-123", shareCode: "def" })
   ]);
 
   assert.deepEqual(result.get(OUTING), {
@@ -45,7 +47,8 @@ test("counts views, people, stop taps, starts and saves per outing", () => {
     stopTaps: 3,
     stopTapsByListing: { "place-a": 2, "event-b": 1 },
     starts: 1,
-    saves: 1
+    saves: 1,
+    shares: 1
   });
   assert.equal(result.get(OTHER).saves, 1);
 });
