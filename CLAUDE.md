@@ -56,7 +56,8 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
   scraped. Online hours often conflict, so don't guess hours.
 
 ## Next up
-1. Prince: import the Dec 18–30 events CSV; run `npm run apply:places` (preview, then `--write`).
+1. Prince: fix 529 Wellington's neighbourhood (Wellington Crescent); hide the
+   test place `/listings/prince-panashe-malimbiza` if it isn't real.
 2. Prince is filling in the hours sheet; check and help load batches when asked.
 3. Prince: try the session 18 bottom bar/glow on his phone, then name the next
    Tim Hortons-app moments he wants Venture to feel like.

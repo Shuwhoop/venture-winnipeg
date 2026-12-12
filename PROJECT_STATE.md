@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Data loaded (Prince, with Claude)
+
+- Dec 18–30 events CSV rebuilt from official pages (16 events: RWB
+  Nutcracker x12, Jets Dec 19/20/28, Trooper Dec 30) and imported by Prince.
+- `npm run apply:places` run with `--write`: 23 of 23 places hidden (16 to
+  draft, 7 duplicates archived). Undo file on Prince's machine:
+  `reports/undo-places-2026-12-12T07-03-41.csv`.
+- Prince's project folder: `C:\Users\ppmal\venture-winnipeg` (use PowerShell,
+  not Command Prompt).
+- Still open from that audit: 529 Wellington's neighbourhood (should be
+  Wellington Crescent); test place `/listings/prince-panashe-malimbiza`.
+
 ## 2026-12-12 — Claude session 26 (outing builder slice 4; saved-listings limit)
 
 - Slice 4 (last): the planning steps left in the generate route (time
