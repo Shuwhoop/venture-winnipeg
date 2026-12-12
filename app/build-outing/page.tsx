@@ -180,6 +180,7 @@ export default function BuildOutingPage() {
     const preferences = loadPreferences();
     const requestedAnchor = new URLSearchParams(window.location.search).get("anchor");
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
     setTodayKey(today);
     setNowMinutes(getWinnipegNowMinutes());
     setDateKey(today);

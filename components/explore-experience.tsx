@@ -254,16 +254,22 @@ export function ExploreExperience({
       [nearbyRequested]
     );
 
-  useEffect(() => {
+  // "Near me" switched on or off: start from its matching sort.
+  const [sortForNearby, setSortForNearby] =
+    useState(nearbyRequested);
+
+  if (sortForNearby !== nearbyRequested) {
+    setSortForNearby(nearbyRequested);
     setSort(
       nearbyRequested
         ? "nearest"
         : "recommended"
     );
-  }, [nearbyRequested]);
+  }
 
   useEffect(() => {
     if (!nearbyRequested) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the location when Near me is turned off
       setNearbyLocationStatus("idle");
       setUserLocation(null);
       return;
@@ -297,6 +303,7 @@ export function ExploreExperience({
       );
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
     setVisitHistoryReady(true);
     refreshVisitHistory();
 
@@ -513,6 +520,7 @@ export function ExploreExperience({
       );
 
     if (!selectedStillExists) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the selection in step when filters change
       setSelectedListingKey(
         visibleListings[0]
           ? getListingKey(

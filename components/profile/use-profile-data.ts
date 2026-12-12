@@ -81,6 +81,7 @@ export function useProfileData() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts loading from the server when the page opens
     void refresh();
 
     const onProfileChanged = () => {

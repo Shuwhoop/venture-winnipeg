@@ -249,6 +249,7 @@ export function VentureSupportAccess() {
     if (
       pathname !== "/profile"
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs with what the page currently shows
       setMenu(null);
       return;
     }

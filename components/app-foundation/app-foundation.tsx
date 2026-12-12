@@ -116,6 +116,7 @@ export function AppFoundationRuntime({
   const reconnectTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
     setStandalone(isStandaloneMode());
     setIOS(isIOSDevice());
     setSafari(isSafariBrowser());
@@ -322,6 +323,7 @@ export function AppStatusCard() {
   const [serviceWorker, setServiceWorker] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
     setStandalone(isStandaloneMode());
     setOnline(window.navigator.onLine);
     setServiceWorker("serviceWorker" in navigator);

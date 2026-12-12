@@ -41,6 +41,7 @@ export default function SignInPage() {
         window.location.search
       );
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
     setNextPath(
       safeNextPath(
         searchParams.get("next")

@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 26, part 4 (the 22 set-state-in-effect warnings)
+
+- Prince chose to clear them before the beta (Claude advised waiting).
+- 2 real fixes: offline page reads online/offline with
+  `useSyncExternalStore` (`app/offline/offline-status.tsx`); Explore
+  resets its sort when Near me changes during render instead of in an
+  effect (`components/explore-experience.tsx`). Offline page checked in a
+  test browser: online → offline → online text updates, no hydration errors.
+- The other 20 are the right pattern (read phone-only data after the first
+  render so it matches the server HTML; load from the server on open; copy
+  loaded profile into a form; sync with the page). Rewriting them risks
+  flicker, so each has an `eslint-disable-next-line` with a one-line reason.
+- Checks: `npm run check` lint 7 warnings / 0 errors (4 `<img>`, 3 hook
+  dependency lists, unchanged), typecheck, 237/237 tests, build.
+- To check on the preview: Explore with and without Near me (sort switches),
+  Profile edit pages load your data, the offline page.
+
 ## 2026-12-12 — Claude session 26, part 3 (lint: in-app navigation)
 
 - The Next 16.5 lint rule flagged 5 `window.location.assign` calls (full
