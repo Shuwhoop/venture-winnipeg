@@ -7,7 +7,7 @@ import {
 } from "@/lib/profile-server";
 
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
@@ -28,7 +28,7 @@ export async function DELETE(request: Request) {
       supabase,
       user
     } = await requireProfileUser();
-    const rateLimit = consumeRateLimit({
+    const rateLimit = await consumeSharedRateLimit({
       key: `avatar:delete:${user.id}:${getRequestAddress(request)}`,
       limit: 20,
       windowMs: 15 * 60 * 1000
