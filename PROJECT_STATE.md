@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 6 (tests: outing generate input)
+
+- The planning steps (scoring, stop planner, scheduling) already had
+  tests; the request checks did not. 12 tests in
+  `tests/outing-generate-input.test.mjs` cover what the generate route
+  accepts: required fields, real dates and clock times, 2–6 hour
+  length, list caps at their exact limits, number ranges, clamping
+  (party size, travel time, stops), never more than 5 stops (even with a
+  5/5/5 mix or an anchor), alcohol-free removes drinks everywhere,
+  requests that can't make a plan, unknown choices fall back safely.
+- **Bug fixed:** impossible dates (e.g. 2026-02-31, 2026-13-01) passed
+  the format check and silently rolled over to another day. New
+  `isCalendarDate` in `lib/api/request-validation.ts`, used by both the
+  shape check and `parseOutingDraft` (so add/replace stop and sharing
+  get it too). Years limited to 2000–2100. Test fails on the old code.
+- Checked and fine: stop count is capped at 5 in `buildMixSequence` and
+  `buildRequestedSlots`; the route is rate limited (18 per 10 min) and
+  body size limited (256 KB).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  214/214 tests, build.
+- "Tests for the riskiest server code" is now done (account deletion,
+  group outings, generate). Left from that review: saved-listings route
+  has no rate limit (reads public data only; low risk).
+
 ## 2026-12-12 — Claude session 25, part 5 (tests: who can change a group outing)
 
 - Saved outings and the `outings` table are protected by database row

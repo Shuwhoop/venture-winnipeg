@@ -6,6 +6,20 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 const SHARE_CODE_PATTERN = /^[a-f0-9]{12}$/;
 
+// A real day on the calendar (rejects 2026-02-31, 2026-13-01, 0000-01-01),
+// so dates can't silently roll over into a different day.
+export function isCalendarDate(value: unknown): boolean {
+  if (typeof value !== "string" || !DATE_PATTERN.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 2000 || year > 2100) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
@@ -78,7 +92,7 @@ export function validateGenerateOutingShape(value: unknown): RequestShapeResult 
     }
   }
 
-  if (!DATE_PATTERN.test(String(value.date))) {
+  if (!isCalendarDate(value.date)) {
     return { ok: false, error: "The outing date format is invalid." };
   }
 
