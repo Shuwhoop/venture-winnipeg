@@ -20,83 +20,80 @@ import {
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
+import {
+  deleteAccount,
+  isDeleteConfirmed,
+  type AccountDeletionStore
+} from "@/lib/profile/account-deletion";
 
 export const runtime = "nodejs";
 
-type DeleteBody = {
-  confirmation?: unknown;
-};
+const AVATAR_PAGE_SIZE = 100;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === "object" && !Array.isArray(value));
-}
-
-async function scrubSharedGroupIdentity(
-  admin: ReturnType<typeof getSupabaseAdminClient>,
-  userId: string
-) {
-  const result = await admin
-    .from("outings")
-    .select("id, owner_id, generated_plan")
-    .eq("planning_mode", "group")
-    .eq("visibility", "shared")
-    .limit(500);
-
-  if (result.error) {
-    throw result.error;
-  }
-
-  for (const row of result.data ?? []) {
-    if (row.owner_id === userId || !isRecord(row.generated_plan)) {
-      continue;
+// The real database and email calls behind each deletion step.
+function createDeletionStore(
+  admin: ReturnType<typeof getSupabaseAdminClient>
+): AccountDeletionStore {
+  return {
+    async listAvatarPaths(userId) {
+      const paths: string[] = [];
+      for (let offset = 0; offset < 10_000; offset += AVATAR_PAGE_SIZE) {
+        const result = await admin.storage
+          .from("avatars")
+          .list(userId, { limit: AVATAR_PAGE_SIZE, offset });
+        if (result.error) throw result.error;
+        const files = result.data ?? [];
+        paths.push(...files.map((item) => `${userId}/${item.name}`));
+        if (files.length < AVATAR_PAGE_SIZE) break;
+      }
+      return paths;
+    },
+    async removeAvatarPaths(paths) {
+      const result = await admin.storage.from("avatars").remove(paths);
+      if (result.error) throw result.error;
+    },
+    async listSharedGroupOutings(offset, limit) {
+      const result = await admin
+        .from("outings")
+        .select("id, owner_id, generated_plan")
+        .eq("planning_mode", "group")
+        .eq("visibility", "shared")
+        .order("id")
+        .range(offset, offset + limit - 1);
+      if (result.error) throw result.error;
+      return result.data ?? [];
+    },
+    async updateOutingPlan(outingId, plan) {
+      const result = await admin
+        .from("outings")
+        .update({ generated_plan: plan })
+        .eq("id", outingId);
+      if (result.error) throw result.error;
+    },
+    async deleteOwnedOutings(userId) {
+      const result = await admin.from("outings").delete().eq("owner_id", userId);
+      if (result.error) throw result.error;
+    },
+    async markNewsletterUnsubscribed(email, nowIso) {
+      const result = await admin
+        .from("newsletter_subscribers")
+        .update({
+          first_name: "Former subscriber",
+          status: "unsubscribed",
+          unsubscribed_at: nowIso,
+          updated_at: nowIso
+        })
+        .eq("email_normalized", email);
+      if (result.error) throw result.error;
+    },
+    async unsubscribeEmailContact(email) {
+      await unsubscribeResendContact(email);
+    },
+    async deleteAuthUser(userId) {
+      const result = await admin.auth.admin.deleteUser(userId, false);
+      if (result.error) throw result.error;
     }
-
-    const collaboration = isRecord(row.generated_plan.collaboration)
-      ? row.generated_plan.collaboration
-      : null;
-
-    if (!collaboration) {
-      continue;
-    }
-
-    const members = Array.isArray(collaboration.members)
-      ? collaboration.members.filter((item) => !(isRecord(item) && item.userId === userId))
-      : [];
-    const votes = Array.isArray(collaboration.votes)
-      ? collaboration.votes.filter((item) => !(isRecord(item) && item.userId === userId))
-      : [];
-    const vibes = Array.isArray(collaboration.vibes)
-      ? collaboration.vibes.filter((item) => !(isRecord(item) && item.userId === userId))
-      : [];
-
-    const hadIdentity =
-      (Array.isArray(collaboration.members) && members.length !== collaboration.members.length) ||
-      (Array.isArray(collaboration.votes) && votes.length !== collaboration.votes.length) ||
-      (Array.isArray(collaboration.vibes) && vibes.length !== collaboration.vibes.length);
-
-    if (!hadIdentity) {
-      continue;
-    }
-
-    const updateResult = await admin
-      .from("outings")
-      .update({
-        generated_plan: {
-          ...row.generated_plan,
-          collaboration: {
-            ...collaboration,
-            members,
-            votes,
-            vibes
-          }
-        }
-      })
-      .eq("id", row.id);
-
-    if (updateResult.error) {
-      throw updateResult.error;
-    }
-  }
+  };
 }
 
 export async function POST(request: Request) {
@@ -107,10 +104,10 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: DeleteBody;
+  let body: unknown;
 
   try {
-    body = await request.json() as DeleteBody;
+    body = await request.json();
   } catch {
     return NextResponse.json(
       { error: "The deletion request could not be read." },
@@ -118,7 +115,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (body.confirmation !== "DELETE") {
+  if (!isDeleteConfirmed(body)) {
     return NextResponse.json(
       { error: "Type DELETE to confirm permanent account deletion." },
       { status: 400 }
@@ -143,70 +140,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const admin = getSupabaseAdminClient();
-    const email = user.email?.trim().toLowerCase() ?? "";
-
-    const avatarList = await admin.storage
-      .from("avatars")
-      .list(user.id, { limit: 100 });
-
-    if (avatarList.error) {
-      throw avatarList.error;
-    }
-
-    const avatarPaths = (avatarList.data ?? []).map(
-      (item) => `${user.id}/${item.name}`
+    await deleteAccount(
+      createDeletionStore(getSupabaseAdminClient()),
+      user,
+      new Date()
     );
-
-    if (avatarPaths.length > 0) {
-      const removeResult = await admin.storage
-        .from("avatars")
-        .remove(avatarPaths);
-
-      if (removeResult.error) {
-        throw removeResult.error;
-      }
-    }
-
-    await scrubSharedGroupIdentity(admin, user.id);
-
-    const hostedOutingsResult = await admin
-      .from("outings")
-      .delete()
-      .eq("owner_id", user.id);
-
-    if (hostedOutingsResult.error) {
-      throw hostedOutingsResult.error;
-    }
-
-    if (email) {
-      const now = new Date().toISOString();
-
-      const newsletterResult = await admin
-        .from("newsletter_subscribers")
-        .update({
-          first_name: "Former subscriber",
-          status: "unsubscribed",
-          unsubscribed_at: now,
-          updated_at: now
-        })
-        .eq("email_normalized", email);
-
-      if (newsletterResult.error) {
-        throw newsletterResult.error;
-      }
-
-      await unsubscribeResendContact(email);
-    }
-
-    const deleteResult = await admin.auth.admin.deleteUser(
-      user.id,
-      false
-    );
-
-    if (deleteResult.error) {
-      throw deleteResult.error;
-    }
 
     return NextResponse.json(
       {

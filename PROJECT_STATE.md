@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 4 (tests: account deletion)
+
+- First slice of "tests for the riskiest server code". Account deletion
+  (permanent) had no tests. Its steps moved out of
+  `app/api/profile/delete/route.ts` into `lib/profile/account-deletion.ts`
+  (`deleteAccount`, given the database calls), so tests can use a fake
+  database. Same steps, same order, same messages.
+- 7 tests (`tests/account-deletion.test.mjs`): only "DELETE" confirms;
+  every step runs and the sign-in account is deleted last; a failure at
+  any step stops before the account is deleted; removes the person from
+  friends' group outings without touching anyone else; odd plan shapes.
+- **Bug fixed:** removing the person from friends' group outings only
+  looked at the first 500 shared group outings; it now pages through all
+  of them. Avatar files are paged too (was first 100).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  tests pass, build. Not tried against a real account (needs the
+  database); try deleting a throwaway test account on the preview.
+- Next slices: saved outings / outing edits (who may change what), then
+  outing generate.
+
 ## 2026-12-12 — Claude session 25, part 3 (sitemap and robots file)
 
 - New `/sitemap.xml` (`app/sitemap.ts`): 10 main public pages plus every
