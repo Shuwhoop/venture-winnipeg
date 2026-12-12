@@ -1051,7 +1051,7 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 **Branch `fix/repeat-event-dates`:** "Add another date" saved only the first date, because every date shared one source URL and the importer skipped the rest as duplicates.
 - Events now count as a duplicate source only when the source URL **and** start time match (`lib/admin/event-source-key.ts`), checked against existing events in `listing_sources` and earlier CSV rows. Places keep the old source-URL rule. Title + start time and slug checks unchanged.
 - Form event slugs now include the start time (`buildEventSlug`): `nutcracker-2026-12-19-1830`, so a matinee and evening show on the same day don't clash.
-- Still true: a CSV upload without a `slug` column gives repeat dates the same slug (from the title). Fill in `slug` for repeat dates in CSVs.
+- ~~Still true: a CSV upload without a `slug` column gives repeat dates the same slug.~~ Fixed 2026-12-12 (see below).
 - 4 new tests (52 on this branch). Lint 40 warnings / 0 errors, typecheck, build pass in the cloud sandbox.
 - **To check on Prince's machine:** add an event by form, "Add another date" twice (one the same day), confirm all three save.
 
@@ -1202,3 +1202,15 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   cloud sandbox (29 warnings, 211/211 tests, build).
 - PR #89 (branch `claude/compassionate-ptolemy-xs2qtw`), waiting for Prince to
   check travel times on his phone and merge.
+
+## 2026-12-12 — CSV event slugs include date and time
+- CSV event rows with no `slug` used the title alone, so repeat shows (12
+  Nutcracker performances) clashed and all but the first were skipped.
+- `lib/admin/event-slug.ts`: no slug → title + Winnipeg date + start time
+  (`nutcracker-2026-12-19-1830`), the same shape the form builds. A slug in the
+  CSV is still used as given. Places unchanged. Max 120 chars, time kept.
+- Used in `analyzeEventRow` (`lib/admin/inventory-import.ts`). No database change.
+- 7 tests in `tests/event-slug.test.mjs`. `npm run check` passes in the cloud
+  sandbox (29 warnings, 230/230 tests, build).
+- Branch `fix/csv-event-slugs`, not pushed. After merge, the Dec 18–30 events
+  CSV imports without hand-typed slugs.

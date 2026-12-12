@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { eventSourceKey } from "@/lib/admin/event-source-key";
+import { buildCsvEventSlug } from "@/lib/admin/event-slug";
 import type { VentureAdmin } from "@/lib/auth/admin";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import type {
@@ -567,9 +568,12 @@ function analyzeEventRow(
 ): AnalyzedRow {
   const messages: string[] = [];
   const title = cleanText(record.title, 200);
-  const slug = slugify(record.slug || title);
   const sourceUrl = parseSourceUrl(record.source_url);
   const startAt = parseIso(record.start_at);
+  // A slug from the CSV is used as given; otherwise title + date + time.
+  const slug = cleanText(record.slug, 200)
+    ? slugify(record.slug)
+    : buildCsvEventSlug(slugify(title), startAt);
   const endAt = parseIso(record.end_at);
   const doorsAt = parseIso(record.doors_at);
   const venueSlug = cleanText(record.venue_slug, 160).toLowerCase();
