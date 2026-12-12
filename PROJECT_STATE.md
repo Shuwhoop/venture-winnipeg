@@ -2,6 +2,70 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 5 (tests: who can change a group outing)
+
+- Saved outings and the `outings` table are protected by database row
+  rules (owner only). The risky spot is the group outing route
+  (`app/api/outings/[shareCode]/group/route.ts`): it uses the admin key,
+  which skips those rules, so its own checks are the only protection.
+- Its rules moved into `lib/outings/group-collaboration.ts`
+  (`applyGroupAction`, plus the types and parsing, unchanged). The route
+  still loads the profile/preferences and does remix and saving.
+- 13 tests (`tests/group-collaboration.test.mjs`): non-members can't
+  change anything; only the creator becomes host (a request can't claim
+  it); RSVP, votes and vibes change only your own; votes only on real
+  stops; remix only by the creator as host with 2+ vibes; host can't
+  leave; leaving removes only your entries; forged saved data is
+  dropped; the input is never changed. Checked that loosening the remix
+  rule makes a test fail.
+- **Bug fixed:** a 31st person joining a full group got a success reply
+  but was silently left out. Now they're told the group is full (409).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  202/202 tests, build. Not tried against real data: join, vote, leave
+  and remix a group outing on the preview.
+- Next slice: outing generate (input checks and limits).
+
+## 2026-12-12 — Claude session 25, part 4 (tests: account deletion)
+
+- First slice of "tests for the riskiest server code". Account deletion
+  (permanent) had no tests. Its steps moved out of
+  `app/api/profile/delete/route.ts` into `lib/profile/account-deletion.ts`
+  (`deleteAccount`, given the database calls), so tests can use a fake
+  database. Same steps, same order, same messages.
+- 7 tests (`tests/account-deletion.test.mjs`): only "DELETE" confirms;
+  every step runs and the sign-in account is deleted last; a failure at
+  any step stops before the account is deleted; removes the person from
+  friends' group outings without touching anyone else; odd plan shapes.
+- **Bug fixed:** removing the person from friends' group outings only
+  looked at the first 500 shared group outings; it now pages through all
+  of them. Avatar files are paged too (was first 100).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  tests pass, build. Not tried against a real account (needs the
+  database); try deleting a throwaway test account on the preview.
+- Next slices: saved outings / outing edits (who may change what), then
+  outing generate.
+
+## 2026-12-12 — Claude session 25, part 3 (sitemap and robots file)
+
+- New `/sitemap.xml` (`app/sitemap.ts`): 10 main public pages plus every
+  published place and every published, not-expired event
+  (`/listings/<slug>`, with last-updated date). Same rules as the listing
+  page, so it never points at a 404. Read per request (no redeploy needed
+  for new listings), 1000 rows a page. If the database fails it still
+  serves the main pages and logs the reason.
+- New `/robots.txt` (`app/robots.ts`): live site allows crawling, points
+  to the sitemap, and blocks admin, API, sign-in/auth, profile, saved,
+  outing share links (`/outings/`), outing results, newsletter
+  confirm/unsubscribe, offline. Preview deployments and local dev block
+  everything, so copies of Venture aren't indexed.
+- Site address: `NEXT_PUBLIC_APP_URL`, else Vercel's production address.
+- Pure helpers `lib/seo/site-map.ts` (4 tests).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  182/182 tests, build. Served the build: live robots/sitemap correct
+  (no database here, so only main pages), preview robots = `Disallow: /`.
+- Prince: after merge, add the sitemap in Google Search Console
+  (`<site>/sitemap.xml`) so Google reads it sooner.
+
 ## 2026-12-12 — Claude session 25, part 2 (browser crash alerts)
 
 - Crashes that happen only in the visitor's browser now email Prince too.

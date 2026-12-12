@@ -27,76 +27,26 @@ import {
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
 
+import {
+  applyGroupAction,
+  buildJoinProfile,
+  buildVibeContribution,
+  isRecord,
+  parseCollaboration,
+  validStopKeys,
+  type Budget,
+  type GroupCollaboration,
+  type GroupOutingRow,
+  safeStringArray,
+  type GroupVibeContribution,
+  type Transport,
+  type VoteChoice
+} from "@/lib/outings/group-collaboration";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SHARE_CODE_PATTERN = /^[a-f0-9]{12}$/;
-const RSVP_VALUES = new Set(["going", "maybe", "not-going"]);
-const VOTE_VALUES = new Set(["love", "okay", "swap"]);
-const BUDGET_VALUES = new Set(["free", "under-40", "under-80", "flexible"]);
-const TRANSPORT_VALUES = new Set(["any", "walk", "transit", "bike", "drive", "rideshare"]);
-
-type Rsvp = "going" | "maybe" | "not-going";
-type VoteChoice = "love" | "okay" | "swap";
-type Budget = "free" | "under-40" | "under-80" | "flexible";
-type Transport = "any" | "walk" | "transit" | "bike" | "drive" | "rideshare";
-
-type GroupMember = {
-  userId: string;
-  displayName: string;
-  avatarPath: string | null;
-  role: "host" | "member";
-  rsvp: Rsvp;
-  joinedAt: string;
-};
-
-type GroupVote = {
-  userId: string;
-  stopKey: string;
-  choice: VoteChoice;
-  updatedAt: string;
-};
-
-type GroupVibeContribution = {
-  userId: string;
-  interests: string[];
-  cuisines: string[];
-  dietaryNeeds: string[];
-  accessibilityNeeds: string[];
-  preferredNeighbourhoods: string[];
-  outingStyles: string[];
-  defaultBudget: Budget;
-  defaultTransport: Transport;
-  alcoholFree: boolean;
-  likesFreeEvents: boolean;
-  likesNightlife: boolean;
-  likesOutdoors: boolean;
-  likesDateIdeas: boolean;
-  updatedAt: string;
-};
-
-type GroupCollaboration = {
-  version: 2;
-  members: GroupMember[];
-  votes: GroupVote[];
-  vibes: GroupVibeContribution[];
-  lastBlendRemixAt: string | null;
-};
-
-type GroupOutingRow = {
-  id: string;
-  owner_id: string | null;
-  share_code: string;
-  planning_mode: string;
-  visibility: string;
-  status: string;
-  title: string;
-  budget_cad: number | null;
-  builder_answers: Record<string, unknown>;
-  generated_plan: Record<string, unknown>;
-  updated_at: string;
-};
-
 type RouteContext = {
   params: Promise<{
     shareCode: string;
@@ -126,124 +76,6 @@ type BlendSummary = {
   protectedNeedsCount: number;
   lastRemixedAt: string | null;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === "object" && !Array.isArray(value));
-}
-
-function safeStringArray(value: unknown, limit = 30): string[] {
-  if (!Array.isArray(value)) return [];
-  return Array.from(new Set(
-    value
-      .filter((item): item is string => typeof item === "string")
-      .map((item) => item.trim())
-      .filter(Boolean)
-  )).slice(0, limit);
-}
-
-function parseCollaboration(value: unknown): GroupCollaboration {
-  if (!isRecord(value)) {
-    return {
-      version: 2,
-      members: [],
-      votes: [],
-      vibes: [],
-      lastBlendRemixAt: null
-    };
-  }
-
-  const rawMembers = Array.isArray(value.members) ? value.members : [];
-  const rawVotes = Array.isArray(value.votes) ? value.votes : [];
-  const rawVibes = Array.isArray(value.vibes) ? value.vibes : [];
-
-  const members = rawMembers.flatMap((item): GroupMember[] => {
-    if (!isRecord(item)) return [];
-    const role = item.role === "host" ? "host" : "member";
-    const rsvp = RSVP_VALUES.has(String(item.rsvp)) ? item.rsvp as Rsvp : "going";
-    if (typeof item.userId !== "string" || typeof item.displayName !== "string") return [];
-    return [{
-      userId: item.userId,
-      displayName: item.displayName.slice(0, 60),
-      avatarPath: typeof item.avatarPath === "string" ? item.avatarPath : null,
-      role,
-      rsvp,
-      joinedAt: typeof item.joinedAt === "string" ? item.joinedAt : new Date(0).toISOString()
-    }];
-  }).slice(0, 30);
-
-  const memberIds = new Set(members.map((member) => member.userId));
-
-  const votes = rawVotes.flatMap((item): GroupVote[] => {
-    if (!isRecord(item)) return [];
-    if (
-      typeof item.userId !== "string" ||
-      typeof item.stopKey !== "string" ||
-      !VOTE_VALUES.has(String(item.choice)) ||
-      !memberIds.has(item.userId)
-    ) return [];
-    return [{
-      userId: item.userId,
-      stopKey: item.stopKey.slice(0, 180),
-      choice: item.choice as VoteChoice,
-      updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date(0).toISOString()
-    }];
-  }).slice(0, 500);
-
-  const vibes = rawVibes.flatMap((item): GroupVibeContribution[] => {
-    if (!isRecord(item) || typeof item.userId !== "string" || !memberIds.has(item.userId)) {
-      return [];
-    }
-
-    const budget = BUDGET_VALUES.has(String(item.defaultBudget))
-      ? item.defaultBudget as Budget
-      : "under-80";
-    const transport = TRANSPORT_VALUES.has(String(item.defaultTransport))
-      ? item.defaultTransport as Transport
-      : "any";
-
-    return [{
-      userId: item.userId,
-      interests: safeStringArray(item.interests),
-      cuisines: safeStringArray(item.cuisines),
-      dietaryNeeds: safeStringArray(item.dietaryNeeds),
-      accessibilityNeeds: safeStringArray(item.accessibilityNeeds),
-      preferredNeighbourhoods: safeStringArray(item.preferredNeighbourhoods, 20),
-      outingStyles: safeStringArray(item.outingStyles),
-      defaultBudget: budget,
-      defaultTransport: transport,
-      alcoholFree: item.alcoholFree === true,
-      likesFreeEvents: item.likesFreeEvents === true,
-      likesNightlife: item.likesNightlife === true,
-      likesOutdoors: item.likesOutdoors === true,
-      likesDateIdeas: item.likesDateIdeas === true,
-      updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date(0).toISOString()
-    }];
-  }).slice(0, 30);
-
-  return {
-    version: 2,
-    members,
-    votes,
-    vibes,
-    lastBlendRemixAt: typeof value.lastBlendRemixAt === "string"
-      ? value.lastBlendRemixAt
-      : null
-  };
-}
-
-function validStopKeys(plan: Record<string, unknown>) {
-  const stops = Array.isArray(plan.stops) ? plan.stops : [];
-  return new Set(
-    stops.flatMap((stop) => {
-      if (!isRecord(stop) || !isRecord(stop.listing)) return [];
-      const type = stop.listing.type;
-      const id = stop.listing.id;
-      const order = stop.order;
-      if (typeof type !== "string" || typeof id !== "string" || typeof order !== "number") return [];
-      return [`${type}:${id}:${order}`];
-    })
-  );
-}
 
 function popularValues(values: string[][], limit: number): PopularValue[] {
   const counts = new Map<string, { label: string; count: number }>();
@@ -748,124 +580,54 @@ export async function POST(
     }
 
     const admin = getSupabaseAdminClient();
-    const collaboration = parseCollaboration(row.generated_plan.collaboration);
+    let collaboration = parseCollaboration(row.generated_plan.collaboration);
     const now = new Date().toISOString();
-    let member = collaboration.members.find((item) => item.userId === user.id) ?? null;
     let remixed = false;
     let nextPlan: Record<string, unknown> = row.generated_plan;
 
+    // Only the joiner's own profile and the contributor's own preferences
+    // are read, and only for the action that needs them.
+    let joinProfile: { displayName: string; avatarPath: string | null } | undefined;
     if (body.action === "join") {
       const profileResult = await admin
         .from("profiles")
         .select("display_name, avatar_path")
         .eq("id", user.id)
         .maybeSingle();
-
       if (profileResult.error) throw profileResult.error;
+      joinProfile = buildJoinProfile(profileResult.data, user.email);
+    }
 
-      const displayName = typeof profileResult.data?.display_name === "string"
-        ? profileResult.data.display_name.trim().slice(0, 60)
-        : "";
-      const fallbackName = user.email?.split("@")[0] || "Venture friend";
-      const rsvp = RSVP_VALUES.has(String(body.rsvp)) ? body.rsvp as Rsvp : "going";
-      const nextMember: GroupMember = {
-        userId: user.id,
-        displayName: displayName || fallbackName,
-        avatarPath: typeof profileResult.data?.avatar_path === "string" ? profileResult.data.avatar_path : null,
-        role: row.owner_id === user.id ? "host" : "member",
-        rsvp,
-        joinedAt: member?.joinedAt || now
-      };
-
-      collaboration.members = [
-        ...collaboration.members.filter((item) => item.userId !== user.id),
-        nextMember
-      ].slice(0, 30);
-      member = nextMember;
-    } else if (body.action === "rsvp") {
-      if (!member) {
-        return NextResponse.json({ error: "Join the group plan before changing your RSVP." }, { status: 409 });
-      }
-      if (!RSVP_VALUES.has(String(body.rsvp))) {
-        return NextResponse.json({ error: "Choose Going, Maybe, or Can't make it." }, { status: 400 });
-      }
-      collaboration.members = collaboration.members.map((item) =>
-        item.userId === user.id ? { ...item, rsvp: body.rsvp as Rsvp } : item
-      );
-    } else if (body.action === "vote") {
-      if (!member) {
-        return NextResponse.json({ error: "Join the group plan before voting on stops." }, { status: 409 });
-      }
-      if (typeof body.stopKey !== "string" || !validStopKeys(row.generated_plan).has(body.stopKey)) {
-        return NextResponse.json({ error: "That stop is not part of this itinerary." }, { status: 400 });
-      }
-      if (!VOTE_VALUES.has(String(body.choice))) {
-        return NextResponse.json({ error: "Choose Love it, Fine, or Swap it." }, { status: 400 });
-      }
-      collaboration.votes = [
-        ...collaboration.votes.filter((vote) => !(vote.userId === user.id && vote.stopKey === body.stopKey)),
-        {
-          userId: user.id,
-          stopKey: body.stopKey,
-          choice: body.choice as VoteChoice,
-          updatedAt: now
-        }
-      ].slice(-500);
-    } else if (body.action === "contribute-vibe") {
-      if (!member) {
-        return NextResponse.json({ error: "Join the group plan before blending your vibe." }, { status: 409 });
-      }
-
+    let vibe: GroupVibeContribution | undefined;
+    if (
+      body.action === "contribute-vibe" &&
+      collaboration.members.some((item) => item.userId === user.id)
+    ) {
       const preferencesResult = await supabase
         .from("user_preferences")
         .select("interests, cuisines, dietary_needs, accessibility_needs, preferred_neighbourhoods, outing_styles, default_budget, default_transport, alcohol_free, likes_free_events, likes_nightlife, likes_outdoors, likes_date_ideas")
         .eq("user_id", user.id)
         .maybeSingle();
-
       if (preferencesResult.error) throw preferencesResult.error;
-      const preferences: Record<string, unknown> = isRecord(preferencesResult.data) ? preferencesResult.data : {};
-      const defaultBudget = BUDGET_VALUES.has(String(preferences.default_budget))
-        ? preferences.default_budget as Budget
-        : "under-80";
-      const defaultTransport = TRANSPORT_VALUES.has(String(preferences.default_transport))
-        ? preferences.default_transport as Transport
-        : "any";
+      vibe = buildVibeContribution(user.id, preferencesResult.data, now);
+    }
 
-      const contribution: GroupVibeContribution = {
-        userId: user.id,
-        interests: safeStringArray(preferences.interests),
-        cuisines: safeStringArray(preferences.cuisines),
-        dietaryNeeds: safeStringArray(preferences.dietary_needs),
-        accessibilityNeeds: safeStringArray(preferences.accessibility_needs),
-        preferredNeighbourhoods: safeStringArray(preferences.preferred_neighbourhoods, 20),
-        outingStyles: safeStringArray(preferences.outing_styles),
-        defaultBudget,
-        defaultTransport,
-        alcoholFree: preferences.alcohol_free === true,
-        likesFreeEvents: preferences.likes_free_events !== false,
-        likesNightlife: preferences.likes_nightlife === true,
-        likesOutdoors: preferences.likes_outdoors === true,
-        likesDateIdeas: preferences.likes_date_ideas === true,
-        updatedAt: now
-      };
+    const decision = applyGroupAction({
+      userId: user.id,
+      ownerId: row.owner_id,
+      collaboration,
+      body,
+      stopKeys: validStopKeys(row.generated_plan),
+      now,
+      joinProfile,
+      vibe
+    });
 
-      collaboration.vibes = [
-        ...collaboration.vibes.filter((vibe) => vibe.userId !== user.id),
-        contribution
-      ].slice(0, 30);
-    } else if (body.action === "remove-vibe") {
-      if (!member) {
-        return NextResponse.json({ error: "Join the group plan before changing your vibe contribution." }, { status: 409 });
-      }
-      collaboration.vibes = collaboration.vibes.filter((vibe) => vibe.userId !== user.id);
-    } else if (body.action === "remix") {
-      if (!member || member.role !== "host" || row.owner_id !== user.id) {
-        return NextResponse.json({ error: "Only the host can remix the shared itinerary." }, { status: 403 });
-      }
-      if (collaboration.vibes.length < 2) {
-        return NextResponse.json({ error: "At least two people need to share their vibe before Venture can blend the group." }, { status: 409 });
-      }
+    if (!decision.ok) {
+      return NextResponse.json({ error: decision.error }, { status: decision.status });
+    }
 
+    if (decision.kind === "remix") {
       const remixLimit = consumeRateLimit({
         key: `group-remix:${shareCode}:${user.id}:${getRequestAddress(request)}`,
         limit: 6,
@@ -881,15 +643,8 @@ export async function POST(
 
       nextPlan = await remixPlan(request, row, collaboration);
       remixed = true;
-    } else if (body.action === "leave") {
-      if (member?.role === "host") {
-        return NextResponse.json({ error: "The host stays attached to the group plan." }, { status: 409 });
-      }
-      collaboration.members = collaboration.members.filter((item) => item.userId !== user.id);
-      collaboration.votes = collaboration.votes.filter((vote) => vote.userId !== user.id);
-      collaboration.vibes = collaboration.vibes.filter((vibe) => vibe.userId !== user.id);
     } else {
-      return NextResponse.json({ error: "That group action is not supported." }, { status: 400 });
+      collaboration = decision.collaboration;
     }
 
     if (!remixed) {
