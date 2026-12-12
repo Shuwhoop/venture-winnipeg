@@ -1170,8 +1170,11 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   driving 30 km/h + 7 (parking); rideshare 30 km/h + 6 (pickup). If walking is
   quicker, walking time is used. Minimum 3 min; no location → 20 min (unchanged).
 - Effect: short Downtown hops by transit/car drop (a 400 m hop: 10 → 9 min);
-  longer transit trips rise (5 km: 25 → 36 min). The map's "≈ min walk" label
-  (`lib/explore-map-utils.ts`) still uses its own simple formula.
-- 8 tests in `tests/travel-estimate.test.mjs`. `npm run check` passes in the
-  cloud sandbox (29 warnings, 210/210 tests, build).
-- Branch `feat/better-travel-estimates`, not pushed.
+  longer transit trips rise (5 km: 25 → 36 min).
+- The map's "≈ min walk / drive" label (`lib/explore-map-utils.ts`) now uses the
+  same estimate (walk up to 1.6 km, drive beyond). Its numbers rise: 1 km walk
+  13 → 19 min, 1.6 km 20 → 28 min, 3 km drive 10 → 15 min.
+- 9 tests in `tests/travel-estimate.test.mjs`. `npm run check` passes in the
+  cloud sandbox (29 warnings, 211/211 tests, build).
+- PR #89 (branch `claude/compassionate-ptolemy-xs2qtw`), waiting for Prince to
+  check travel times on his phone and merge.

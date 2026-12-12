@@ -60,3 +60,11 @@ test("missing location falls back to a safe guess", () => {
     UNKNOWN_TRAVEL_MINUTES
   );
 });
+
+test("map label uses the same estimate", async () => {
+  const { estimateTravelLabel } = await import("../lib/explore-map-utils.ts");
+  assert.equal(estimateTravelLabel(1), "≈ 19 min walk");
+  assert.equal(estimateTravelLabel(1.6), "≈ 28 min walk");
+  // 3 km straight = 3.9 km at 30 km/h (7.8 min) + 7 min parking.
+  assert.equal(estimateTravelLabel(3), "≈ 15 min drive");
+});
