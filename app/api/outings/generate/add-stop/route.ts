@@ -44,6 +44,10 @@ import {
 } from "@/lib/outings/constraints";
 
 import {
+  renumberWithTravel
+} from "@/lib/outings/travel-estimate";
+
+import {
   formatMinutes,
   getListingKey,
   getListingKind,
@@ -800,7 +804,7 @@ async function handleAddStopPost(
         selected.listing
     };
 
-  const updatedStops = [
+  const stopsInOrder = [
     ...orderedStops.slice(
       0,
       selected.insertionIndex
@@ -809,22 +813,10 @@ async function handleAddStopPost(
     ...orderedStops.slice(
       selected.insertionIndex
     )
-  ].map(
-    (stop, index, allStops) => ({
-      ...stop,
-      order:
-        index + 1,
-      travelFromPreviousMinutes:
-        index === 0
-          ? null
-          : getTravelMinutes(
-              allStops[
-                index - 1
-              ].listing,
-              stop.listing,
-              draft.transportation
-            )
-    })
+  ];
+  const updatedStops = renumberWithTravel(
+    stopsInOrder,
+    draft.transportation
   );
 
   const previousRequestedStopCount =

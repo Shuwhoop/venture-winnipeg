@@ -26,12 +26,11 @@ import {
 } from "@/lib/outing-schedule-validation";
 
 import {
-  estimateTravelMinutes
+  renumberWithTravel
 } from "@/lib/outings/travel-estimate";
 
 import type {
-  GeneratedOutingPlan,
-  GeneratedOutingStop
+  GeneratedOutingPlan
 } from "@/lib/saved-outings";
 
 type RemoveStopRequest = {
@@ -86,24 +85,6 @@ function parseRequest(
     plan,
     stopOrder: Math.round(body.stopOrder)
   };
-}
-
-function rebuildTravel(
-  stops: GeneratedOutingStop[],
-  transportation: string
-): GeneratedOutingStop[] {
-  return stops.map((stop, index, allStops) => ({
-    ...stop,
-    order: index + 1,
-    travelFromPreviousMinutes:
-      index === 0
-        ? null
-        : estimateTravelMinutes(
-            allStops[index - 1].listing,
-            stop.listing,
-            transportation
-          )
-  }));
 }
 
 async function handleRemoveStopPost(request: Request) {
@@ -178,7 +159,7 @@ async function handleRemoveStopPost(request: Request) {
     );
   }
 
-  const updatedStops = rebuildTravel(
+  const updatedStops = renumberWithTravel(
     orderedStops.filter(
       (stop) => stop.order !== stopOrder
     ),
