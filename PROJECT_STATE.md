@@ -2,6 +2,29 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 5 (tests: who can change a group outing)
+
+- Saved outings and the `outings` table are protected by database row
+  rules (owner only). The risky spot is the group outing route
+  (`app/api/outings/[shareCode]/group/route.ts`): it uses the admin key,
+  which skips those rules, so its own checks are the only protection.
+- Its rules moved into `lib/outings/group-collaboration.ts`
+  (`applyGroupAction`, plus the types and parsing, unchanged). The route
+  still loads the profile/preferences and does remix and saving.
+- 13 tests (`tests/group-collaboration.test.mjs`): non-members can't
+  change anything; only the creator becomes host (a request can't claim
+  it); RSVP, votes and vibes change only your own; votes only on real
+  stops; remix only by the creator as host with 2+ vibes; host can't
+  leave; leaving removes only your entries; forged saved data is
+  dropped; the input is never changed. Checked that loosening the remix
+  rule makes a test fail.
+- **Bug fixed:** a 31st person joining a full group got a success reply
+  but was silently left out. Now they're told the group is full (409).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  202/202 tests, build. Not tried against real data: join, vote, leave
+  and remix a group outing on the preview.
+- Next slice: outing generate (input checks and limits).
+
 ## 2026-12-12 — Claude session 25, part 4 (tests: account deletion)
 
 - First slice of "tests for the riskiest server code". Account deletion
