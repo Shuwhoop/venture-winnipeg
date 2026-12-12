@@ -2,6 +2,25 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 26, part 2 (npm vulnerabilities)
+
+- `npm audit` showed 19 (3 critical). The ones that matter for the live
+  site: **Next.js** (several server issues, incl. remote code execution in
+  image optimization) and **MapLibre** (map popup text sanitizer bypass).
+  The rest were build/lint tools that never reach visitors.
+- Fixed with minor/patch upgrades only, no `--force`: next and
+  eslint-config-next 16.2.10 → 16.5.1, maplibre-gl 5.24.0 → 5.24.1,
+  postcss pin (package.json `overrides`) 8.5.19 → 8.5.35, and `npm audit
+  fix` for the tools. `npm audit`: 0 vulnerabilities.
+- Checks: `npm run check` passes: typecheck, 237/237 tests, build (Node 22,
+  dummy env). Lint 34 warnings / 0 errors: the 5 extra come from a new
+  Next lint rule (`no-location-assign-relative-destination`) flagging
+  existing `window.location.assign` calls in `featured-outing-card.tsx`,
+  `today-discovery.tsx` and 3 others, not from new code. Changing them
+  changes navigation, so left for a separate task.
+- To check on the preview: map loads and popups open; images load;
+  build an outing; sign in and out.
+
 ## 2026-12-12 — Data loaded (Prince, with Claude)
 
 - Dec 18–30 events CSV rebuilt from official pages (16 events: RWB
