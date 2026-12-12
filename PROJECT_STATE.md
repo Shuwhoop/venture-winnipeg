@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 26 (outing builder slice 4; saved-listings limit)
+
+- Slice 4 (last): the planning steps left in the generate route (time
+  window, ranking, anchor checks, picking stops, shaping the reply) moved
+  to `generateOutingPlan` in `lib/outings/generate-plan.ts`. It returns
+  the plan or `{ status, error }` (400 bad start time, 409 anchor not
+  available / not connectable). Route is now 150 lines (was ~2,200 before
+  the split): read and check the request, load listings, record the beta
+  event, reply. No behaviour change; same messages and reply fields.
+  6 tests in `tests/generate-plan.test.mjs`. The outing builder split is done.
+- Saved-listings route (`app/api/saved-listings/route.ts`) now has the same
+  protection as other routes: same-origin check, 60 requests per 10 min
+  per visitor, 32 KB body cap. Also a `null` item in the list used to
+  crash it (500); now it's skipped. If limited, the Saved page just shows
+  its stored snapshots.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  237/237 tests, build (Node 22, dummy env). Not tried against real data:
+  build an outing (surprise, mix, anchor) and open Saved on the preview.
+- Not committed yet; branch `claude/bold-keller-hbftoy`.
+
 ## 2026-12-12 — Claude session 25, part 6 (tests: outing generate input)
 
 - The planning steps (scoring, stop planner, scheduling) already had

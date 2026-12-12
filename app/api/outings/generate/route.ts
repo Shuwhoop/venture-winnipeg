@@ -27,38 +27,9 @@ import {
 } from "@/lib/outings/outing-draft";
 
 import {
-  getBudgetLimit
-} from "@/lib/outings/constraints";
-
-import {
-  parseClockTime,
-  parseDurationHours
-} from "@/lib/outings/scheduling";
-
-import {
-  getListingKey
-} from "@/lib/outings/listing-match";
-
-import {
-  rankCandidates
-} from "@/lib/outings/outing-scoring";
-
-import {
-  buildRequestedSlots
-} from "@/lib/outings/stop-sequence";
-
-import {
-  buildPlanForSlots
-} from "@/lib/outings/stop-planner";
-
-import {
-  getPlanTitle,
-  summarizePlan,
-  toPlannedStops
-} from "@/lib/outings/plan-summary";
-
-const RECOMMENDATION_VERSION =
-  "route-score-v1";
+  RECOMMENDATION_VERSION,
+  generateOutingPlan
+} from "@/lib/outings/generate-plan";
 
 async function handleGeneratePost(
   request: Request
@@ -100,149 +71,27 @@ async function handleGeneratePost(
     );
   }
 
-  const startMinutes =
-    parseClockTime(
-      draft.startTime
-    );
-
-  if (
-    startMinutes === null
-  ) {
-    return NextResponse.json(
-      {
-        error:
-          "The selected start time is invalid."
-      },
-      {
-        status: 400
-      }
-    );
-  }
-
-  const durationHours =
-    parseDurationHours(
-      draft.duration
-    );
-
-  const windowStart =
-    startMinutes;
-
-  const windowEnd =
-    startMinutes +
-    durationHours * 60;
-
   const [
     events,
     places
   ] = await Promise.all([
-    getPublishedEventListings(
-      180
-    ),
-    getPublishedPlaceListings(
-      220
-    )
+    getPublishedEventListings(180),
+    getPublishedPlaceListings(220)
   ]);
 
-  const candidates =
-    rankCandidates(
-      [...events, ...places],
-      draft,
-      windowStart,
-      windowEnd
-    );
+  const result = generateOutingPlan(
+    draft,
+    [...events, ...places]
+  );
 
-  const anchorCandidate =
-    draft.anchorListingKey
-      ? candidates.find(
-          (candidate) =>
-            getListingKey(
-              candidate.listing
-            ) ===
-            draft.anchorListingKey
-        ) ?? null
-      : null;
-
-  if (
-    draft.buildMethod ===
-      "anchor" &&
-    !anchorCandidate
-  ) {
+  if (!result.ok) {
     return NextResponse.json(
-      {
-        error:
-          "Your chosen starting point is not available inside this date and time window. Change the time, length, or starting listing."
-      },
-      {
-        status: 409
-      }
+      { error: result.error },
+      { status: result.status }
     );
   }
 
-  const requestedSlots =
-    buildRequestedSlots(
-      draft,
-      candidates,
-      anchorCandidate
-        ? {
-            kind:
-              anchorCandidate.kind,
-            listingKey:
-              getListingKey(
-                anchorCandidate.listing
-              )
-          }
-        : null
-    );
-
-  const budgetLimit =
-    getBudgetLimit(
-      draft.budget
-    );
-
-  const proposedStops =
-    buildPlanForSlots(
-      requestedSlots,
-      candidates,
-      draft,
-      windowStart,
-      windowEnd,
-      budgetLimit
-    );
-
-  if (
-    draft.anchorListingKey &&
-    !proposedStops.some(
-      (stop) =>
-        getListingKey(
-          stop.candidate
-            .listing
-        ) ===
-        draft.anchorListingKey
-    )
-  ) {
-    return NextResponse.json(
-      {
-        error:
-          "Venture could not safely connect the chosen starting point to the requested stops inside this time and travel window."
-      },
-      {
-        status: 409
-      }
-    );
-  }
-
-  const stops =
-    toPlannedStops(
-      proposedStops,
-      draft
-    );
-
-  const summary =
-    summarizePlan(
-      stops,
-      requestedSlots,
-      draft
-    );
+  const { plan, summary } = result;
 
   await recordServerBetaEvent({
     request,
@@ -257,7 +106,7 @@ async function handleGeneratePost(
       requestedStopCount: summary.requestedStopCount,
       actualStopCount: summary.actualStopCount,
       missingStopCount: summary.missingStopCount,
-      candidateCount: candidates.length,
+      candidateCount: plan.candidateCount,
       categoryDiversity: summary.categoryDiversity,
       neighbourhoodDiversity: summary.neighbourhoodDiversity,
       stopKindDiversity: summary.stopKindDiversity,
@@ -267,74 +116,7 @@ async function handleGeneratePost(
     }
   });
 
-  return NextResponse.json({
-    planId:
-      crypto.randomUUID(),
-    generatedAt:
-      new Date().toISOString(),
-    recommendationVersion:
-      RECOMMENDATION_VERSION,
-    title:
-      getPlanTitle(
-        draft,
-        proposedStops
-      ),
-    date:
-      draft.date,
-    requestedStartTime:
-      draft.startTime,
-    requestedDuration:
-      draft.duration,
-    transportation:
-      draft.transportation,
-    alcoholFree:
-      draft.alcoholFree,
-    planningMode:
-      draft.planningMode,
-    buildMethod:
-      draft.buildMethod,
-    discoveryPreference:
-      draft.discoveryPreference,
-    partySize:
-      draft.partySize,
-    maxTravelMinutes:
-      draft.maxTravelMinutes,
-    mustIncludeTerms:
-      draft.mustIncludeTerms,
-    avoidTerms:
-      draft.avoidTerms,
-    requestedMix: summary.requestedMix,
-    actualMix: summary.actualMix,
-    requestedStopCount: summary.requestedStopCount,
-    actualStopCount: summary.actualStopCount,
-    missingStopCount: summary.missingStopCount,
-    planStatus: summary.planStatus,
-    anchorListingKey:
-      draft.anchorListingKey,
-    anchorListingName:
-      draft.anchorListingName,
-    soloVibe:
-      draft.soloVibe,
-    soloPace:
-      draft.soloPace,
-    groupVibe:
-      draft.groupVibe,
-    groupPriority:
-      draft.groupPriority,
-    estimatedTotalCad:
-      summary.estimatedTotalCad,
-    estimatedGroupTotalCad:
-      summary.estimatedTotalCad ===
-      null
-        ? null
-        : summary.estimatedTotalCad *
-          draft.partySize,
-    stops,
-    warnings:
-      summary.warnings,
-    candidateCount:
-      candidates.length
-  });
+  return NextResponse.json(plan);
 }
 
 export async function POST(
