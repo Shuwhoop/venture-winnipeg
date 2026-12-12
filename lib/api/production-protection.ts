@@ -1,6 +1,6 @@
 import "server-only";
 
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import {
   consumeSharedRateLimit,
@@ -8,6 +8,7 @@ import {
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
+import { sendErrorAlert } from "@/lib/notifications/error-alert";
 
 export type MutationPolicy = {
   scope: string;
@@ -198,6 +199,15 @@ export function reportApiFailure(
       ...normalized
     })
   );
+
+  // Email after the reply is sent, so the visitor is not kept waiting.
+  try {
+    after(() =>
+      sendErrorAlert({ source: `api ${scope}`, path, error, reference: requestId })
+    );
+  } catch {
+    // Called outside a request (e.g. a script): skip the email.
+  }
 
   return requestId;
 }
