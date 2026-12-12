@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import {
   VentureErrorState
 } from "@/components/reliability/venture-state";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function ErrorPage({
   error,
@@ -17,6 +18,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error("Venture route error", error);
+    reportClientError(error, "page");
   }, [error]);
 
   return (

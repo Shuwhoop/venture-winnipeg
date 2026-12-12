@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import {
   VentureErrorState
 } from "@/components/reliability/venture-state";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function GlobalError({
   error,
@@ -17,6 +18,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("Venture global error", error);
+    reportClientError(error, "whole-app");
   }, [error]);
 
   return (
