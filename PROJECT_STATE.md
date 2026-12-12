@@ -2,6 +2,22 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 26, part 3 (lint: in-app navigation)
+
+- The Next 16.5 lint rule flagged 5 `window.location.assign` calls (full
+  page reloads). Now client navigation (`router.push`), so no reload:
+  builder → results (`app/build-outing/page.tsx`), Today ready plan →
+  results and "Near me" → Explore (`components/today-discovery.tsx`),
+  featured outing → results (`components/featured-outing-card.tsx`).
+  Offline page "Return home" is now a `Link` styled as before
+  (`app/offline/offline-status.tsx`, `page.module.css`).
+- Checked: results and Explore read their URL and saved plan when they
+  open, so they work the same after client navigation.
+- Checks: `npm run check` lint 29 warnings / 0 errors (back from 34),
+  typecheck, 237/237 tests, build. Not tried in a real browser: on the
+  preview, build an outing, start a Today ready plan and the featured
+  outing, tap Near me, and check each lands with the right plan.
+
 ## 2026-12-12 — Claude session 26, part 2 (npm vulnerabilities)
 
 - `npm audit` showed 19 (3 critical). The ones that matter for the live

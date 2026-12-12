@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import styles from "./page.module.css";
@@ -32,7 +33,7 @@ export function OfflineStatus() {
           : "Venture will reconnect automatically when your signal returns."}
       </small>
       {online ? (
-        <button type="button" onClick={() => window.location.assign("/")}>Return home</button>
+        <Link className={styles.homeLink} href="/">Return home</Link>
       ) : null}
     </div>
   );

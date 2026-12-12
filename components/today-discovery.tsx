@@ -715,7 +715,7 @@ export function TodayDiscovery({
         plan: plan.id
       }
     });
-    window.location.assign("/build-outing/results");
+    router.push("/build-outing/results");
   }
 
   function findNearby() {
@@ -761,7 +761,7 @@ export function TodayDiscovery({
           }
         });
 
-        window.location.assign("/explore?near=me");
+        router.push("/explore?near=me");
       },
       (error) => {
         setLocationState("error");

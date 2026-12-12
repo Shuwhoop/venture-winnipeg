@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -45,6 +46,7 @@ function getStopLine(listing: Listing) {
 }
 
 export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
+  const router = useRouter();
   const [startError, setStartError] = useState("");
   const cardRef = useRef<HTMLElement>(null);
   const outingId = outing.id;
@@ -107,7 +109,7 @@ export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
         sponsored: Boolean(outing.sponsorName)
       }
     });
-    window.location.assign("/build-outing/results?featured=1");
+    router.push("/build-outing/results?featured=1");
   }
 
   function trackStopOpen(listing: Listing, order: number) {

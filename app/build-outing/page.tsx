@@ -539,7 +539,7 @@ export default function BuildOutingPage() {
 
     setLaunching(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => window.location.assign("/build-outing/results"), reduced ? 220 : 350);
+    window.setTimeout(() => router.push("/build-outing/results"), reduced ? 220 : 350);
   }
 
   const copy = STEP_COPY[step];
