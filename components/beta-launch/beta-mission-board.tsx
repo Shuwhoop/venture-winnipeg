@@ -143,6 +143,7 @@ export function BetaMissionBoard() {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
         setCompleted(JSON.parse(saved) as Record<string, boolean>);
       }
     } catch {

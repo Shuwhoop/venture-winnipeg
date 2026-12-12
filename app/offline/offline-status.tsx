@@ -1,27 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import styles from "./page.module.css";
 
+function subscribeToOnline(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
+
 export function OfflineStatus() {
-  const [online, setOnline] = useState(false);
-
-  useEffect(() => {
-    setOnline(window.navigator.onLine);
-
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
-  }, []);
+  // The server can't know, so it renders "offline"; the browser's real
+  // state takes over once the page loads.
+  const online = useSyncExternalStore(subscribeToOnline, () => window.navigator.onLine, () => false);
 
   return (
     <div className={styles.status} role="status">

@@ -567,6 +567,7 @@ export default function OutingResultsPage() {
     const savedId = params.get("saved");
 
     if (params.get("featured")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
       if (!openFeaturedOuting()) {
         setStatus("missing");
       }

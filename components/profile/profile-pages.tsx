@@ -399,6 +399,7 @@ export function ProfileEditor() {
 
   useEffect(() => {
     if (state === "ready") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- copies the loaded profile into an editable form once it arrives
       setForm(payload.profile);
     }
   }, [payload.profile, state]);
@@ -507,6 +508,7 @@ export function ProfilePreferencesEditor() {
 
   useEffect(() => {
     if (state === "ready") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- copies the loaded profile into an editable form once it arrives
       setForm(payload.preferences);
     }
   }, [payload.preferences, state]);
@@ -713,6 +715,7 @@ export function ProfileSettings() {
 
   useEffect(() => {
     if (state === "ready" && payload.user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- copies the loaded profile into an editable form once it arrives
       setNotifications(payload.notifications);
       setEmail(payload.user.email);
     }
@@ -957,6 +960,7 @@ export function ProfileOnboarding() {
 
   useEffect(() => {
     if (state === "ready") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- copies the loaded profile into an editable form once it arrives
       setProfile(payload.profile);
       setPreferences(payload.preferences);
       setNotifications(payload.notifications);

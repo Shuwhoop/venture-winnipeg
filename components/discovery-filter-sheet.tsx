@@ -78,6 +78,7 @@ export function DiscoveryFilterSheet({
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the sheet to the current filters each time it opens
     setFilter(
       currentFilter === "open"
         ? "food"
