@@ -1109,7 +1109,7 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 ## Biggest risks (carried forward)
 1. **Content.** 156 published places but only 1 event. Published ≠ recently checked. The beta lives or dies on real, current Downtown/Exchange data.
 2. **Database drift and permissions.** 27 repo migrations vs 20 live entries; `public.spatial_ref_sys` grants write access to `anon`/`authenticated`. Back up and reproduce in staging before touching either.
-3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and straight-line travel times.
+3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and estimated travel times (street-adjusted, no routing service).
 
 ## Next three actions
 1. **Prince:** preview then apply the 23 hides with `npm run apply:places`; fix 529 Wellington's neighbourhood; hide the test place `/listings/prince-panashe-malimbiza` if it isn't real.
@@ -1158,3 +1158,20 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   query in `lib/admin/data-health.ts` asked for `address_line_1`; the real column is
   `address_line1`. Renamed in that file (3 spots). No database change.
 - `npm run check` passes (29 warnings, 169/169 tests, build).
+
+## 2026-12-12 — Better travel estimates (no routing service)
+- Prince chose better estimates over a paid routing API (Google/Mapbox) for now.
+- New `lib/outings/travel-estimate.ts` is the one place travel minutes are worked
+  out. It replaced three slightly different copies (`lib/outings/constraints.ts`,
+  `lib/outing-reorder.ts`, the remove-stop API route), which handled "Bike" and
+  mode names inconsistently.
+- Model: straight-line distance × 1.3 for streets, then per mode: walking 4.8 km/h
+  + 2 min; transit 18 km/h + 14 min (walk to stop + wait); bike 15 km/h + 4;
+  driving 30 km/h + 7 (parking); rideshare 30 km/h + 6 (pickup). If walking is
+  quicker, walking time is used. Minimum 3 min; no location → 20 min (unchanged).
+- Effect: short Downtown hops by transit/car drop (a 400 m hop: 10 → 9 min);
+  longer transit trips rise (5 km: 25 → 36 min). The map's "≈ min walk" label
+  (`lib/explore-map-utils.ts`) still uses its own simple formula.
+- 8 tests in `tests/travel-estimate.test.mjs`. `npm run check` passes in the
+  cloud sandbox (29 warnings, 210/210 tests, build).
+- Branch `feat/better-travel-estimates`, not pushed.

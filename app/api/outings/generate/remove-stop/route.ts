@@ -25,14 +25,14 @@ import {
   repairOutingSchedule
 } from "@/lib/outing-schedule-validation";
 
+import {
+  estimateTravelMinutes
+} from "@/lib/outings/travel-estimate";
+
 import type {
   GeneratedOutingPlan,
   GeneratedOutingStop
 } from "@/lib/saved-outings";
-
-import type {
-  Listing
-} from "@/lib/types";
 
 type RemoveStopRequest = {
   draft: {
@@ -88,91 +88,6 @@ function parseRequest(
   };
 }
 
-function normalize(value: string): string {
-  return value.trim().toLowerCase();
-}
-
-function toRadians(value: number): number {
-  return value * Math.PI / 180;
-}
-
-function getDistanceKm(
-  first: Listing,
-  second: Listing
-): number | null {
-  if (
-    first.latitude === undefined ||
-    first.longitude === undefined ||
-    second.latitude === undefined ||
-    second.longitude === undefined
-  ) {
-    return null;
-  }
-
-  const latitudeDifference = toRadians(
-    second.latitude - first.latitude
-  );
-
-  const longitudeDifference = toRadians(
-    second.longitude - first.longitude
-  );
-
-  const firstLatitude = toRadians(
-    first.latitude
-  );
-
-  const secondLatitude = toRadians(
-    second.latitude
-  );
-
-  const calculation =
-    Math.sin(latitudeDifference / 2) ** 2 +
-    Math.cos(firstLatitude) *
-      Math.cos(secondLatitude) *
-      Math.sin(longitudeDifference / 2) ** 2;
-
-  return 6371 *
-    2 *
-    Math.atan2(
-      Math.sqrt(calculation),
-      Math.sqrt(1 - calculation)
-    );
-}
-
-function getTravelMinutes(
-  first: Listing,
-  second: Listing,
-  transportation: string
-): number {
-  const distance = getDistanceKm(first, second);
-
-  if (distance === null) {
-    return 20;
-  }
-
-  const mode = normalize(transportation);
-  let speedKmPerHour = 18;
-  let fixedBuffer = 8;
-
-  if (mode === "walking") {
-    speedKmPerHour = 4.5;
-    fixedBuffer = 3;
-  } else if (
-    mode === "driving" ||
-    mode === "rideshare"
-  ) {
-    speedKmPerHour = 30;
-    fixedBuffer = 8;
-  }
-
-  return Math.max(
-    5,
-    Math.ceil(
-      distance / speedKmPerHour * 60 + fixedBuffer
-    )
-  );
-}
-
 function rebuildTravel(
   stops: GeneratedOutingStop[],
   transportation: string
@@ -183,7 +98,7 @@ function rebuildTravel(
     travelFromPreviousMinutes:
       index === 0
         ? null
-        : getTravelMinutes(
+        : estimateTravelMinutes(
             allStops[index - 1].listing,
             stop.listing,
             transportation
