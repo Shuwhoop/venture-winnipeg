@@ -3,6 +3,11 @@ import {
 } from "next/server";
 
 import {
+  protectMutationRequest,
+  readProtectedJson
+} from "@/lib/api/production-protection";
+
+import {
   getPublishedEventListingBySlug
 } from "@/lib/data/events";
 
@@ -25,9 +30,40 @@ const slugPattern =
 export async function POST(
   request: Request
 ) {
+  // Reads only public listings, but each call can look up 100 of them,
+  // so keep one visitor from hammering the database.
+  const blocked = await protectMutationRequest(
+    request,
+    {
+      scope: "saved-listings",
+      limit: 60,
+      windowMs: 10 * 60 * 1000,
+      maxBodyBytes: 32_000,
+      rateLimitMessage:
+        "Saved listings were refreshed several times quickly. Try again in a moment."
+    }
+  );
+
+  if (blocked) {
+    return blocked;
+  }
+
   try {
+    const bodyResult = await readProtectedJson(
+      request,
+      {
+        maxBodyBytes: 32_000,
+        invalidJsonMessage:
+          "Saved listings are invalid."
+      }
+    );
+
+    if (!bodyResult.ok) {
+      return bodyResult.response;
+    }
+
     const body =
-      (await request.json()) as RequestBody;
+      (bodyResult.value ?? {}) as RequestBody;
 
     if (!Array.isArray(body.items)) {
       return NextResponse.json(
@@ -45,6 +81,8 @@ export async function POST(
       body.items
         .filter((item) => {
           return (
+            typeof item === "object" &&
+            item !== null &&
             typeof item.slug ===
               "string" &&
             slugPattern.test(item.slug) &&
