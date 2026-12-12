@@ -2,6 +2,29 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25 (error alerts)
+
+- Live-site server errors now email Prince. Two sources:
+  - `instrumentation.ts` (`onRequestError`): any error Next did not handle
+    (page crash while rendering, API route that throws, server action).
+  - `reportApiFailure` in `lib/api/production-protection.ts`: errors API
+    routes catch themselves (16 routes); sent after the reply via `after()`.
+- `lib/notifications/error-alert.ts` sends through Resend (existing
+  `RESEND_API_KEY`). One email per error per hour, 20 a day max (shared
+  rate limiter; in-memory until the Dec 9 migration runs). Never throws.
+- Only when `VERCEL_ENV=production`. Off switch: `VENTURE_ERROR_ALERTS=off`.
+  Recipient: `VENTURE_ERROR_ALERT_EMAIL`, else `VENTURE_NOTIFICATION_EMAIL`,
+  else first `VENTURE_ADMIN_EMAILS`. Email has page (no query string),
+  error, time and the Vercel reference; no request body or headers.
+- Pure helper `lib/notifications/error-alert-format.ts` (5 tests).
+- Not covered yet: crashes that happen only in the browser (client
+  components). Possible next slice: report them from `app/error.tsx` /
+  `global-error.tsx` to a small API route.
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  174/174 tests, build. Dev server with a throwaway crashing route:
+  first crash tried to email (Resend blocked in the sandbox, as expected),
+  repeats were held back by the hourly limit.
+
 ## 2026-12-10 — Claude session 24, part 3 (admin pages crash: show the reason)
 
 - Problem: on production, `/admin` and `/admin/listings` show "That part
