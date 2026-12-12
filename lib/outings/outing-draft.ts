@@ -4,6 +4,9 @@ import type {
 import type {
   GeneratedOutingPlan
 } from "@/lib/saved-outings";
+import {
+  isCalendarDate
+} from "../api/request-validation.ts";
 
 export const OUTING_DRAFT_KEY =
   "venture:outing-draft:v1";
@@ -394,7 +397,7 @@ export function parseOutingDraft(
   }
 
   if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
+    !isCalendarDate(value.date) ||
     !/^\d{2}:\d{2}$/.test(value.startTime)
   ) {
     return null;
