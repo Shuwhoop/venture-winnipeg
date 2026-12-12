@@ -1,3 +1,7 @@
+import {
+  estimateTravelMinutes
+} from "./outings/travel-estimate.ts";
+
 import type {
   GeneratedOutingPlan,
   GeneratedOutingStop
@@ -12,84 +16,12 @@ function getStopKey(
   return `${stop.listing.type}-${stop.listing.id}`;
 }
 
-function toRadians(value: number): number {
-  return value * Math.PI / 180;
-}
-
-function getDistanceKm(
-  first: GeneratedOutingStop["listing"],
-  second: GeneratedOutingStop["listing"]
-): number | null {
-  if (
-    typeof first.latitude !== "number" ||
-    typeof first.longitude !== "number" ||
-    typeof second.latitude !== "number" ||
-    typeof second.longitude !== "number"
-  ) {
-    return null;
-  }
-
-  const earthRadiusKm = 6371;
-  const latitudeDifference = toRadians(
-    second.latitude - first.latitude
-  );
-  const longitudeDifference = toRadians(
-    second.longitude - first.longitude
-  );
-  const firstLatitude = toRadians(first.latitude);
-  const secondLatitude = toRadians(second.latitude);
-
-  const calculation =
-    Math.sin(latitudeDifference / 2) ** 2 +
-    Math.cos(firstLatitude) *
-      Math.cos(secondLatitude) *
-      Math.sin(longitudeDifference / 2) ** 2;
-
-  const angle =
-    2 *
-    Math.atan2(
-      Math.sqrt(calculation),
-      Math.sqrt(1 - calculation)
-    );
-
-  return earthRadiusKm * angle;
-}
-
 function getTravelMinutes(
   first: GeneratedOutingStop["listing"],
   second: GeneratedOutingStop["listing"],
   transportation: string
 ): number {
-  const distance = getDistanceKm(first, second);
-
-  if (distance === null) {
-    return 20;
-  }
-
-  const normalizedMode = transportation
-    .trim()
-    .toLowerCase();
-
-  let speedKmPerHour = 18;
-  let fixedBuffer = 8;
-
-  if (normalizedMode.includes("walk")) {
-    speedKmPerHour = 4.5;
-    fixedBuffer = 3;
-  } else if (
-    normalizedMode.includes("driv") ||
-    normalizedMode.includes("ride")
-  ) {
-    speedKmPerHour = 30;
-    fixedBuffer = 8;
-  }
-
-  return Math.max(
-    5,
-    Math.ceil(
-      distance / speedKmPerHour * 60 + fixedBuffer
-    )
-  );
+  return estimateTravelMinutes(first, second, transportation);
 }
 
 function parseClock(value: string): number | null {

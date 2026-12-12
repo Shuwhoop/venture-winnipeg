@@ -1,3 +1,7 @@
+import {
+  estimateTravelMinutesForDistance
+} from "./outings/travel-estimate.ts";
+
 import type {
   Listing
 } from "@/lib/types";
@@ -198,35 +202,16 @@ function formatDistance(
   )} km away`;
 }
 
-function estimateTravelLabel(
+// Same estimate the outing planner uses, so the map and plans agree.
+// Up to 1.6 km we show a walk; further than that, a drive.
+export function estimateTravelLabel(
   distanceKilometres: number
 ): string {
   if (distanceKilometres <= 1.6) {
-    const walkingMinutes =
-      Math.max(
-        3,
-        Math.round(
-          distanceKilometres /
-            4.8 *
-            60
-        )
-      );
-
-    return `≈ ${walkingMinutes} min walk`;
+    return `≈ ${estimateTravelMinutesForDistance(distanceKilometres, "Walking")} min walk`;
   }
 
-  const drivingMinutes =
-    Math.max(
-      5,
-      Math.round(
-        distanceKilometres /
-          28 *
-          60 +
-          3
-      )
-    );
-
-  return `≈ ${drivingMinutes} min drive`;
+  return `≈ ${estimateTravelMinutesForDistance(distanceKilometres, "Driving")} min drive`;
 }
 
 export function getListingProximity(

@@ -1,3 +1,8 @@
+import {
+  estimateTravelMinutes,
+  getStraightLineKm
+} from "./travel-estimate.ts";
+
 import type {
   BudgetPreference
 } from "@/lib/profile-preferences";
@@ -87,63 +92,11 @@ export function isWithinBudget(
   );
 }
 
-function toRadians(
-  value: number
-): number {
-  return value * Math.PI / 180;
-}
-
 export function getDistanceKm(
   first: Coordinates,
   second: Coordinates
 ): number | null {
-  if (
-    first.latitude === undefined ||
-    first.longitude === undefined ||
-    second.latitude === undefined ||
-    second.longitude === undefined
-  ) {
-    return null;
-  }
-
-  const earthRadiusKm = 6371;
-
-  const latitudeDifference =
-    toRadians(
-      second.latitude -
-      first.latitude
-    );
-
-  const longitudeDifference =
-    toRadians(
-      second.longitude -
-      first.longitude
-    );
-
-  const firstLatitude =
-    toRadians(first.latitude);
-
-  const secondLatitude =
-    toRadians(second.latitude);
-
-  const calculation =
-    Math.sin(
-      latitudeDifference / 2
-    ) ** 2 +
-    Math.cos(firstLatitude) *
-      Math.cos(secondLatitude) *
-      Math.sin(
-        longitudeDifference / 2
-      ) ** 2;
-
-  const angle =
-    2 *
-    Math.atan2(
-      Math.sqrt(calculation),
-      Math.sqrt(1 - calculation)
-    );
-
-  return earthRadiusKm * angle;
+  return getStraightLineKm(first, second);
 }
 
 export function getTravelMinutes(
@@ -151,43 +104,7 @@ export function getTravelMinutes(
   second: Coordinates,
   transportation: string
 ): number {
-  const distance =
-    getDistanceKm(first, second);
-
-  if (distance === null) {
-    return 20;
-  }
-
-  const normalizedMode =
-    transportation
-      .trim()
-      .toLowerCase();
-
-  let speedKmPerHour = 18;
-  let fixedBuffer = 8;
-
-  if (normalizedMode === "walking") {
-    speedKmPerHour = 4.5;
-    fixedBuffer = 3;
-  }
-
-  if (
-    normalizedMode === "driving" ||
-    normalizedMode === "rideshare"
-  ) {
-    speedKmPerHour = 30;
-    fixedBuffer = 8;
-  }
-
-  return Math.max(
-    5,
-    Math.ceil(
-      distance /
-        speedKmPerHour *
-        60 +
-        fixedBuffer
-    )
-  );
+  return estimateTravelMinutes(first, second, transportation);
 }
 
 export function fitsTransportation(
