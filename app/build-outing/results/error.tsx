@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import {
   VentureErrorState
 } from "@/components/reliability/venture-state";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function OutingResultsError({
   error,
@@ -15,6 +16,7 @@ export default function OutingResultsError({
 }) {
   useEffect(() => {
     console.error("Venture outing results error", error);
+    reportClientError(error, "page");
   }, [error]);
 
   return (

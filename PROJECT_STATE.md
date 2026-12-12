@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 2 (browser crash alerts)
+
+- Crashes that happen only in the visitor's browser now email Prince too.
+  All 9 error pages (`app/error.tsx`, `global-error.tsx` and the 7 section
+  ones) call `reportClientError` (`lib/report-client-error.ts`), which
+  posts to the new `/api/client-errors` route; that uses `sendErrorAlert`
+  (same limits: live site only, 1 per error per hour, 20 a day).
+- Errors with a digest are skipped: those happened on the server and
+  were already emailed by `instrumentation.ts`.
+- Route: same-site only, 10 reports per visitor per hour, 8 KB max, strict
+  shape check (`lib/client-error-report.ts`, 4 tests). Sends the page
+  (no query string), error name, message and first 8 stack lines.
+- Not covered: errors in click handlers or timers that don't crash a page
+  (they don't show the error page, so visitors mostly don't notice).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  178/178 tests, build. Real browser on a dev server with a throwaway
+  crashing page: error page shown, one report sent (204), query string
+  dropped, email attempted (Resend blocked in the sandbox). Cross-site
+  post → 403, bad shape → 400.
+
 ## 2026-12-12 — Claude session 25 (error alerts)
 
 - Live-site server errors now email Prince. Two sources:

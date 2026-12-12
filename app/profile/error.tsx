@@ -1,15 +1,23 @@
 "use client";
 
+import { useEffect } from "react";
+
 import {
   VentureErrorState
 } from "@/components/reliability/venture-state";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function ProfileError({
+  error,
   reset
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    reportClientError(error, "page");
+  }, [error]);
+
   return (
     <VentureErrorState
       eyebrow="PROFILE DETOUR"

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import {
   VentureErrorState
 } from "@/components/reliability/venture-state";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function SharedOutingError({
   error,
@@ -15,6 +16,7 @@ export default function SharedOutingError({
 }) {
   useEffect(() => {
     console.error("Venture shared outing error", error);
+    reportClientError(error, "page");
   }, [error]);
 
   return (
