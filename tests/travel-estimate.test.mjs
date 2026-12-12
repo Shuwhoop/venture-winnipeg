@@ -68,3 +68,16 @@ test("map label uses the same estimate", async () => {
   // 3 km straight = 3.9 km at 30 km/h (7.8 min) + 7 min parking.
   assert.equal(estimateTravelLabel(3), "≈ 15 min drive");
 });
+
+test("renumbers stops and redoes travel after an edit", async () => {
+  const { renumberWithTravel } = await import("../lib/outings/travel-estimate.ts");
+  const stops = [
+    { order: 3, travelFromPreviousMinutes: 99, listing: forks },
+    { order: 1, travelFromPreviousMinutes: 99, listing: oldMarketSquare }
+  ];
+  const result = renumberWithTravel(stops, "Walking");
+  assert.deepEqual(result.map((stop) => stop.order), [1, 2]);
+  assert.equal(result[0].travelFromPreviousMinutes, null);
+  assert.equal(result[1].travelFromPreviousMinutes, 25);
+  assert.equal(stops[0].order, 3, "does not change the original stops");
+});

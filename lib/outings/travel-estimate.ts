@@ -106,3 +106,20 @@ export function estimateTravelMinutes(
 
   return estimateTravelMinutesForDistance(distance, transportation);
 }
+
+// After a stop is added or removed: number the stops 1, 2, 3… in their
+// current order and redo the travel time from each stop to the next.
+// The first stop has no travel (null).
+export function renumberWithTravel<T extends { listing: TravelPoint }>(
+  stops: readonly T[],
+  transportation: string
+): Array<T & { order: number; travelFromPreviousMinutes: number | null }> {
+  return stops.map((stop, index) => ({
+    ...stop,
+    order: index + 1,
+    travelFromPreviousMinutes:
+      index === 0
+        ? null
+        : estimateTravelMinutes(stops[index - 1].listing, stop.listing, transportation)
+  }));
+}

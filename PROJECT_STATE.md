@@ -1223,4 +1223,17 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   runs, the shared limiter falls back to the in-memory counter, so behaviour
   is unchanged until then.
 - `npm run check` passes in the cloud sandbox (29 warnings, 230/230 tests, build).
-- Branch `fix/shared-rate-limits-forms`, not pushed.
+- Merged as PR #91. Limits become shared once Prince runs the migration.
+
+## 2026-12-12 — Last shared piece of the stop routes
+- Checked the "one copy of outing-builder logic" idea: the big merge was
+  already done on 2026-12-09 (add/replace share `lib/outings/stop-edit.ts`).
+- What was still copied: "number the stops and redo travel" in the add-stop
+  and remove-stop routes. Now one `renumberWithTravel` in
+  `lib/outings/travel-estimate.ts`, used by both. Same results as before.
+- Left as is (different jobs, not copies): reorder also redoes stop times;
+  replace only redoes travel next to the swapped stop; remove-stop reads a
+  smaller request than add/replace on purpose.
+- 1 new test (`tests/travel-estimate.test.mjs`). `npm run check` passes in the
+  cloud sandbox (29 warnings, 231/231 tests, build).
+- Branch `refactor/shared-stop-route-helpers`, not pushed.
