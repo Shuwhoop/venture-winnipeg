@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 25, part 3 (sitemap and robots file)
+
+- New `/sitemap.xml` (`app/sitemap.ts`): 10 main public pages plus every
+  published place and every published, not-expired event
+  (`/listings/<slug>`, with last-updated date). Same rules as the listing
+  page, so it never points at a 404. Read per request (no redeploy needed
+  for new listings), 1000 rows a page. If the database fails it still
+  serves the main pages and logs the reason.
+- New `/robots.txt` (`app/robots.ts`): live site allows crawling, points
+  to the sitemap, and blocks admin, API, sign-in/auth, profile, saved,
+  outing share links (`/outings/`), outing results, newsletter
+  confirm/unsubscribe, offline. Preview deployments and local dev block
+  everything, so copies of Venture aren't indexed.
+- Site address: `NEXT_PUBLIC_APP_URL`, else Vercel's production address.
+- Pure helpers `lib/seo/site-map.ts` (4 tests).
+- Checks: `npm run check` lint 29 warnings / 0 errors, typecheck,
+  182/182 tests, build. Served the build: live robots/sitemap correct
+  (no database here, so only main pages), preview robots = `Disallow: /`.
+- Prince: after merge, add the sitemap in Google Search Console
+  (`<site>/sitemap.xml`) so Google reads it sooner.
+
 ## 2026-12-12 — Claude session 25, part 2 (browser crash alerts)
 
 - Crashes that happen only in the visitor's browser now email Prince too.
