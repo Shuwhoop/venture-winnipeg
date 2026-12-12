@@ -190,7 +190,7 @@ export default async function DataHealthPage({
         <article>
           <span>Future events</span>
           <strong>{metrics.futureEvents}</strong>
-          <small>Published and current · {metrics.expiredEvents} past or expired</small>
+          <small>Published and current · {metrics.draftFutureEvents} drafts waiting to publish · {metrics.expiredEvents} past or expired</small>
         </article>
       </section>
 
