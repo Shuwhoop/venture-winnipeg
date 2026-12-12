@@ -2,6 +2,32 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 26, part 5 (Review & publish queue)
+
+- Data Health showed 147 listings "Needs verification" and only 12 usable
+  in outings; fixing one meant opening the full editor. Prince picked a
+  check-and-approve queue.
+- New page `/admin/data-health/review` (button at the top of Data Health):
+  one card per listing that is unverified or unpublished (live ones first,
+  then drafts; hidden, closed and finished ones left out). Each card: name,
+  category, address, "Open official source", what's still missing, and
+  buttons: "Checked: mark verified" (live) or "Checked: verify & publish" /
+  "Verify only" (drafts), plus Hide and Edit.
+- Server action `app/admin/data-health/review/actions.ts` reloads the
+  listing, applies `planReview` (`lib/admin/listing-review.ts`): needs a
+  source link to verify; publishing also needs a map location (places) or
+  venue (events) and refuses closed places / finished events. Sets
+  `verification_status` (keeps official_source etc.), `source_checked_at`,
+  and `status`/`published_at`; writes `audit_log`
+  (`admin_listing_verify` / `admin_listing_verify_publish`).
+- Hours stay a separate job (hours sheet); they don't block publishing.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 246/246
+  tests (9 new in `tests/listing-review.test.mjs`), build. Not tried with
+  real data: open the page on the preview, verify one listing, check it
+  leaves the queue and Data Health's "Needs verification" drops by one.
+- Spotted in Prince's screenshot: Data Health shows 1 event and 0 future
+  events, so the Dec 18–30 import (16 events) doesn't appear to have saved.
+
 ## 2026-12-12 — Claude session 26, part 4 (the 22 set-state-in-effect warnings)
 
 - Prince chose to clear them before the beta (Claude advised waiting).

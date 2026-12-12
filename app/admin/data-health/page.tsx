@@ -141,6 +141,7 @@ export default async function DataHealthPage({
         </div>
 
         <div className={styles.headerActions}>
+          <Link href="/admin/data-health/review">Review &amp; publish</Link>
           <Link href="/admin/analytics">Analytics Lab</Link>
           <Link href="/admin/beta">Beta inbox</Link>
           <Link href="/admin/import">Import inventory</Link>
