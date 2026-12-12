@@ -15,7 +15,7 @@ import {
 } from "@/lib/profile-server";
 
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
@@ -195,7 +195,7 @@ export async function PATCH(request: Request) {
       user
     } = await requireProfileUser();
 
-    const rateLimit = consumeRateLimit({
+    const rateLimit = await consumeSharedRateLimit({
       key: `profile:update:${user.id}:${getRequestAddress(request)}`,
       limit: 60,
       windowMs: 15 * 60 * 1000

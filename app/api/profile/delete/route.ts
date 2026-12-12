@@ -15,7 +15,7 @@ import {
 } from "@/lib/profile-server";
 
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
 
   try {
     const { user } = await requireProfileUser();
-    const rateLimit = consumeRateLimit({
+    const rateLimit = await consumeSharedRateLimit({
       key: `account:delete:${user.id}:${getRequestAddress(request)}`,
       limit: 5,
       windowMs: 60 * 60 * 1000

@@ -22,7 +22,7 @@ import {
   getSupabaseServerClient
 } from "@/lib/supabase/server";
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
@@ -561,7 +561,7 @@ export async function POST(
 
   try {
     const { user, supabase } = await requireProfileUser();
-    const rateLimit = consumeRateLimit({
+    const rateLimit = await consumeSharedRateLimit({
       key: `group-plan:${shareCode}:${user.id}:${getRequestAddress(request)}`,
       limit: 60,
       windowMs: 60 * 60 * 1000
@@ -628,7 +628,7 @@ export async function POST(
     }
 
     if (decision.kind === "remix") {
-      const remixLimit = consumeRateLimit({
+      const remixLimit = await consumeSharedRateLimit({
         key: `group-remix:${shareCode}:${user.id}:${getRequestAddress(request)}`,
         limit: 6,
         windowMs: 60 * 60 * 1000

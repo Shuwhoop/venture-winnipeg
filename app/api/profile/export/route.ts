@@ -11,7 +11,7 @@ import {
 } from "@/lib/profile-server";
 
 import {
-  consumeRateLimit,
+  consumeSharedRateLimit,
   getRequestAddress,
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
@@ -21,7 +21,7 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
     const { user } = await requireProfileUser();
-    const rateLimit = consumeRateLimit({
+    const rateLimit = await consumeSharedRateLimit({
       key: `data:export:${user.id}:${getRequestAddress(request)}`,
       limit: 5,
       windowMs: 60 * 60 * 1000

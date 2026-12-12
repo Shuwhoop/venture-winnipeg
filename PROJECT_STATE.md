@@ -676,8 +676,8 @@ Prince's phone review of the merged listing page (PR #61). Changes:
   Before, profile and outing routes used only the app URL when it was set,
   which would block them on Vercel preview links. Other sites are still blocked.
 - Error messages per route are unchanged.
-- Still to do from that review: the newsletter and support forms keep their
-  own old in-memory rate limiters (`limitPublicWrite` now covers them).
+- ~~Still to do: newsletter and support forms keep old limiters.~~ Already on
+  `limitPublicWrite`; the last in-memory limiters were moved on 2026-12-12.
 - Check: lint 31 warnings, 95 tests pass, build OK.
 
 ## 2026-12-09 — Claude session 8, part 6 (outing builder clean-up)
@@ -1133,7 +1133,7 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 ## Biggest risks (carried forward)
 1. **Content.** 156 published places but only 1 event. Published ≠ recently checked. The beta lives or dies on real, current Downtown/Exchange data.
 2. **Database drift and permissions.** 27 repo migrations vs 20 live entries; `public.spatial_ref_sys` grants write access to `anon`/`authenticated`. Back up and reproduce in staging before touching either.
-3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are per-process. Plans use estimated costs and estimated travel times (street-adjusted, no routing service).
+3. **Untested real-user paths.** No fresh phone test of discover → build → edit → save/share, no group/permission test, rate limits are shared once the Dec 9 migration runs. Plans use estimated costs and estimated travel times (street-adjusted, no routing service).
 
 ## Next three actions
 1. **Prince:** preview then apply the 23 hides with `npm run apply:places`; fix 529 Wellington's neighbourhood; hide the test place `/listings/prince-panashe-malimbiza` if it isn't real.
@@ -1200,8 +1200,7 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   13 → 19 min, 1.6 km 20 → 28 min, 3 km drive 10 → 15 min.
 - 9 tests in `tests/travel-estimate.test.mjs`. `npm run check` passes in the
   cloud sandbox (29 warnings, 211/211 tests, build).
-- PR #89 (branch `claude/compassionate-ptolemy-xs2qtw`), waiting for Prince to
-  check travel times on his phone and merge.
+- Merged as PR #89.
 
 ## 2026-12-12 — CSV event slugs include date and time
 - CSV event rows with no `slug` used the title alone, so repeat shows (12
@@ -1212,5 +1211,16 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - Used in `analyzeEventRow` (`lib/admin/inventory-import.ts`). No database change.
 - 7 tests in `tests/event-slug.test.mjs`. `npm run check` passes in the cloud
   sandbox (29 warnings, 230/230 tests, build).
-- Branch `fix/csv-event-slugs`, not pushed. After merge, the Dec 18–30 events
-  CSV imports without hand-typed slugs.
+- Merged as PR #90. The Dec 18–30 events CSV now imports without hand-typed
+  slugs.
+
+## 2026-12-12 — Last in-memory rate limits moved to the shared limiter
+- 7 limits still counted per server instance (easy to get around on Vercel):
+  profile update, export, avatar, delete, newsletter preference, group-plan
+  updates and group remix. All now use `consumeSharedRateLimit` (same keys,
+  limits and messages). Newsletter signup and support were already shared.
+- No database change. Until migration `20261209141000_shared_rate_limits.sql`
+  runs, the shared limiter falls back to the in-memory counter, so behaviour
+  is unchanged until then.
+- `npm run check` passes in the cloud sandbox (29 warnings, 230/230 tests, build).
+- Branch `fix/shared-rate-limits-forms`, not pushed.
