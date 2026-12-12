@@ -22,7 +22,7 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 ## Workflow
 - Branch off `main` for each task (`fix/...`, `feat/...`, `refactor/...`, `chore/...`).
 - Run `npm run check` (lint, typecheck, tests, build) before saying work is done.
-  The 40 existing lint warnings are known; don't add new ones.
+  The 29 existing lint warnings are known; don't add new ones.
 - Dev server: `npm run dev` (webpack CSS error fixed in PR #20) or `npx next dev`.
 - Commit and push a branch only when Prince asks. Never push to `main`; Prince
   merges. Merging to `main` deploys to production.

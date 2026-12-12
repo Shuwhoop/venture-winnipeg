@@ -142,7 +142,10 @@
 .offline { background: var(--v-primary); }
 .status strong { font-size: 0.82rem; }
 .status small { color: var(--v-ink-soft); font-size: 0.69rem; }
-.status button {
+.status .homeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   grid-column: 1 / -1;
   min-height: 42px;
   margin-top: 8px;
@@ -152,6 +155,7 @@
   color: var(--v-on-primary);
   font: inherit;
   font-weight: 900;
+  text-decoration: none;
 }
 
 .note {
