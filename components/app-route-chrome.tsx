@@ -96,6 +96,8 @@ export function AdminRouteChrome() {
         .venture-body.venture-admin-route .app-shell {
           width: min(100%, 1440px);
           padding-bottom: 28px;
+          /* clip, not hidden: keeps rounded corners but lets sticky bars stick */
+          overflow: clip;
         }
 
         .venture-body.venture-admin-route .page-content {

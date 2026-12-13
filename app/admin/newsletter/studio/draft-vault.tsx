@@ -66,30 +66,23 @@ export function NewsletterDraftVault({ unsaved = false }: { unsaved?: boolean })
     }
   }
 
+  const locked = busy !== "" || unsaved;
+  const lockReason = unsaved ? "Save the issue first" : undefined;
+
   return (
-    <section className={styles.vault} aria-label="Newsletter review and handoff">
-      <div className={styles.copy}>
-        <span>5 · REVIEW & SEND</span>
-        <strong>{unsaved ? "Save first, then test." : "Test it, then hand it to Resend."}</strong>
-        <p>
-          Send yourself a private test and read it on your phone. When it feels finished,
-          create a Resend draft. Nothing goes to subscribers until you send it from Resend.
-        </p>
-      </div>
-
+    <div className={styles.send}>
       <div className={styles.actions}>
-        <a className={styles.secondary} href="/api/admin/newsletter/issues/preview" rel="noreferrer" target="_blank">
-          Open saved issue
+        <a className={styles.secondary} href="/api/admin/newsletter/issues/preview" rel="noreferrer" target="_blank" title="The saved issue in a new tab">
+          Open saved
         </a>
-        <button className={styles.secondary} disabled={busy !== "" || unsaved} onClick={sendEditorialTest} type="button">
-          {busy === "test" ? "Sending test…" : "Send issue test to me"}
+        <button className={styles.secondary} disabled={locked} onClick={sendEditorialTest} title={lockReason || "Sends the saved issue to your admin email only"} type="button">
+          {busy === "test" ? "Sending…" : "Send me a test"}
         </button>
-        <button disabled={busy !== "" || unsaved} onClick={createEditorialBroadcast} type="button">
-          {busy === "broadcast" ? "Creating Resend draft…" : "Create Resend draft"}
+        <button disabled={locked} onClick={createEditorialBroadcast} title={lockReason || "Makes a draft in Resend. Nothing goes to subscribers until you send it there."} type="button">
+          {busy === "broadcast" ? "Creating…" : "Create Resend draft"}
         </button>
       </div>
-
       {notice ? <p className={`${styles.notice} ${styles[notice.tone]}`} role="status">{notice.text}</p> : null}
-    </section>
+    </div>
   );
 }
