@@ -140,6 +140,16 @@ export function buildNewsletterIssueCampaign({
 
   let previousSection = "";
   let storyNumber = 0;
+  // "In this issue": a numbered list so readers can skim before scrolling.
+  const contentsHtml = items.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5e9ff" style="margin-top:20px;background-color:#f5e9ff;border:2px solid #241f20;border-radius:16px;">
+    <tr><td style="padding:15px 17px 6px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;">In this issue · ${items.length} ${items.length === 1 ? "pick" : "picks"}</td></tr>
+    ${items.map((item, index) => {
+      const date = formatDate(item.event_date);
+      return `<tr><td style="padding:5px 17px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#241f20;"><span style="display:inline-block;min-width:26px;color:#8d0c10;font-weight:900;">${String(index + 1).padStart(2, "0")}</span><strong>${escapeHtml(item.custom_title?.trim() || "Untitled pick")}</strong>${date ? `<span style="color:#6d5f60;"> · ${escapeHtml(date)}</span>` : ""}</td></tr>`;
+    }).join("")}
+    <tr><td style="padding:0 0 10px;font-size:0;line-height:0;">&nbsp;</td></tr>
+  </table>` : "";
+
   const itemHtml = items.map((item) => {
     storyNumber += 1;
     const title = item.custom_title?.trim() || "Untitled pick";
@@ -205,14 +215,14 @@ export function buildNewsletterIssueCampaign({
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td style="font-family:Arial,Helvetica,sans-serif;font-size:34px;line-height:36px;color:#241f20;font-weight:900;letter-spacing:-1.5px;">Venture</td><td align="right" style="font-family:Georgia,serif;font-size:13px;line-height:18px;color:#8d0c10;font-style:italic;">Winnipeg, Thursday.</td></tr>
   </table>
-  <p style="margin:9px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.7px;text-transform:uppercase;">THE THURSDAY VENTURE · THE WEEKEND DROP</p>
+  <p style="margin:9px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.7px;text-transform:uppercase;">THE THURSDAY VENTURE · WINNIPEG, EDITED</p>
 </td>
 </tr>
 <tr><td style="padding:30px 26px 22px;">
   <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;">${escapeHtml(issue.title)}</p>
   <h1 style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:40px;line-height:41px;color:#241f20;font-weight:900;letter-spacing:-1.8px;">Hi {{{contact.first_name|there}}}.<br>Winnipeg has plans.</h1>
   ${paragraphsHtml(intro, "font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:28px;color:#5f5556;", "18px 0 0")}
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr><td bgcolor="#f5e9ff" style="padding:8px 11px;background-color:#f5e9ff;border:2px solid #241f20;border-radius:999px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;color:#241f20;font-weight:900;">${items.length} things on our radar</td></tr></table>
+  ${contentsHtml}
 </td></tr>
 ${itemHtml}
 <tr><td style="padding:22px 26px 28px;">

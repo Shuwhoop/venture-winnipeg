@@ -1593,3 +1593,18 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   by itself only when something needs attention.
 - No database change. Not tried against the live database from the cloud
   session (needs admin sign-in): Prince to try it after deploy.
+
+## 2026-12-13 — Newsletter studio layout fixes + "In this issue"
+- Fixed (Prince's screenshot): the live preview didn't follow while scrolling
+  and the "Review & send" box squashed to one letter per line. Cause: the
+  admin page frame used `overflow: hidden`, which stops sticky bars; now
+  `overflow: clip` (same look) in `components/app-route-chrome.tsx`, admin only.
+- Send buttons (Open saved, Send me a test, Create Resend draft) moved into the
+  sticky top bar next to Save; the big Review box is gone.
+- Stories now sit under section headings, like the email, each with its tip
+  and "+ Add here"; collapsed stories show the first lines of the write-up.
+- Preview: Desktop/Phone width switch and the inbox subject + preview line.
+- Email: new "In this issue" numbered list near the top (skimmable, per
+  research on city newsletters like 6AM City); header no longer repeats the
+  issue title. Phones: top bar scrolls away so it doesn't cover the writing.
+- Checked with a local harness and fake data (desktop + phone screenshots).

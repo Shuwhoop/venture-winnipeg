@@ -1,19 +1,22 @@
 .builder { display: grid; gap: 14px; }
 
 .toolbar {
-  position: sticky; top: 8px; z-index: 5;
+  position: sticky; top: 8px; z-index: 21; /* above the page's top glow (19) */
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border: 2px solid var(--v-ink); border-radius: 16px;
   background: var(--v-base); box-shadow: 3px 3px 0 rgba(36, 31, 32, 0.13);
 }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .status strong { font-size: 0.9rem; }
-.status small { color: var(--v-ink-soft); font-size: 0.72rem; }
+.statusOk, .statusFix { padding: 3px 9px; border: 1.5px solid var(--v-ink); border-radius: 999px; font: inherit; font-size: 0.72rem; font-weight: 850; cursor: pointer; }
+.statusOk { background: var(--v-surface); color: var(--v-ink-soft); }
+.statusFix { background: var(--v-error-soft); color: var(--v-error); }
+.toolbarActions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dotSaved, .dotDirty { width: 10px; height: 10px; border: 1.5px solid var(--v-ink); border-radius: 50%; }
 .dotSaved { background: var(--v-open-soft); }
 .dotDirty { background: var(--v-accent); }
 .save {
-  min-height: 44px; padding: 10px 18px; border: 2px solid var(--v-ink); border-radius: 13px;
+  min-height: 40px; padding: 8px 16px; border: 2px solid var(--v-ink); border-radius: 13px;
   background: var(--v-primary); color: var(--v-on-primary, #fff); font: inherit; font-weight: 950; cursor: pointer;
 }
 .save:disabled { background: var(--v-surface); color: var(--v-ink-soft); cursor: default; }
@@ -21,15 +24,23 @@
 .viewSwitch button { min-height: 36px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--v-ink); font: inherit; font-weight: 900; cursor: pointer; }
 .viewSwitch .viewOn { background: var(--v-ink); color: var(--v-base); }
 
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr); gap: 16px; align-items: start; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); gap: 16px; align-items: start; }
 .editorColumn { display: grid; gap: 14px; }
 .previewColumn {
   position: sticky; top: 84px; display: grid; gap: 8px; padding: 10px;
   border: 2px solid var(--v-ink); border-radius: 20px; background: var(--v-surface);
 }
-.previewHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 4px; }
+.previewHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 4px; }
+.previewHead > div:first-child { display: grid; }
 .previewHead small { color: var(--v-ink-soft); font-size: 0.7rem; }
-.previewFrame { width: 100%; height: calc(100vh - 150px); min-height: 520px; border: 1.5px solid var(--v-line-strong); border-radius: 14px; background: #fff8ef; }
+.sizeSwitch { display: flex; gap: 3px; padding: 3px; border: 1.5px solid var(--v-ink); border-radius: 11px; }
+.sizeSwitch button { min-height: 30px; padding: 4px 11px; border: 0; border-radius: 8px; background: transparent; color: var(--v-ink); font: inherit; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+.sizeSwitch .viewOn { background: var(--v-ink); color: var(--v-base); }
+.inboxLine { display: grid; gap: 2px; padding: 9px 12px; border: 1.5px solid var(--v-line-strong); border-radius: 12px; background: var(--v-base); font-size: 0.78rem; }
+.inboxLine strong, .inboxLine span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inboxLine span { color: var(--v-muted); }
+.previewFrame { display: block; width: 100%; height: calc(100vh - 230px); min-height: 480px; margin: 0 auto; border: 1.5px solid var(--v-line-strong); border-radius: 14px; background: #fff8ef; transition: width 0.2s ease; }
+.phoneFrame { width: min(100%, 390px); border: 6px solid var(--v-ink); border-radius: 28px; }
 
 .card {
   display: grid; gap: 12px; padding: 16px; border: 2px solid var(--v-ink); border-radius: 20px;
@@ -70,17 +81,28 @@
 
 .stories { display: grid; gap: 10px; }
 .story { overflow: hidden; border: 2px solid var(--v-ink); border-radius: 16px; background: var(--v-surface); }
-.storyHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; background: var(--v-accent-soft); }
+.storyHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; background: var(--v-surface); }
+.story:has(.details) .storyHead { background: var(--v-accent-soft); }
 .storyOpen { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 2px; border: 0; background: transparent; color: var(--v-ink); font: inherit; text-align: left; cursor: pointer; }
 .thumb { flex: none; width: 54px; height: 54px; border: 1.5px solid var(--v-ink); border-radius: 11px; object-fit: cover; background: var(--v-surface-2); }
 .placeholder { display: grid; place-items: center; color: var(--v-ink-soft); font-size: 1rem; font-weight: 950; }
 .storyTitle { display: grid; gap: 3px; min-width: 0; }
 .storyTitle strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .storyTitle small { color: var(--v-ink-soft); font-size: 0.7rem; }
+.snippet { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--v-ink-soft); font-size: 0.76rem; line-height: 1.4; }
+.sectionBlock { display: grid; gap: 8px; }
+.sectionBlock + .story, .sectionBlock + .sectionBlock { margin-top: 0; }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; padding: 8px 2px 2px; border-top: 2px solid var(--v-ink); }
+.sectionHead > div { display: grid; gap: 2px; }
+.sectionHead strong { color: var(--v-primary); font-size: 0.72rem; font-weight: 950; letter-spacing: 0.1em; text-transform: uppercase; }
+.sectionHead small { color: var(--v-muted); font-size: 0.7rem; line-height: 1.4; }
 .pill { justify-self: start; padding: 2px 7px; border: 1.5px solid var(--v-ink); border-radius: 999px; background: var(--v-base); font-size: 0.58rem; font-weight: 950; text-transform: uppercase; }
-.storyActions, .storyFooter { display: flex; flex-wrap: wrap; gap: 6px; }
+.storyActions { display: flex; flex-direction: column; gap: 4px; }
+.storyActions .smallBtn { min-height: 28px; padding: 2px 9px; }
+.storyFooter { display: flex; flex-wrap: wrap; gap: 6px; }
 .storyFooter { justify-content: flex-end; }
 .smallBtn {
+  white-space: nowrap;
   min-height: 36px; padding: 6px 11px; border: 1.5px solid var(--v-ink); border-radius: 9px;
   background: var(--v-surface); color: var(--v-ink); font: inherit; font-size: 0.74rem; font-weight: 900; cursor: pointer;
 }
@@ -119,7 +141,9 @@
 @media (max-width: 640px) {
   .two, .triples { grid-template-columns: 1fr; }
   .photoRow { grid-template-columns: 1fr; }
-  .toolbar { top: 4px; }
-  .save { flex: 1; }
+  /* On phones the bar scrolls away so it doesn't cover the writing. */
+  .toolbar { position: static; }
+  .toolbarActions { width: 100%; }
+  .save { flex: 1 0 100%; }
   .thumb { width: 46px; height: 46px; }
 }

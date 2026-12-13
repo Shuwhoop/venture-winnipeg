@@ -1,127 +1,31 @@
-.vault {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  gap: 1rem;
-  margin: 1.5rem 0;
-  padding: 1.25rem;
-  border: 2px solid var(--v-ink);
-  border-radius: 1.35rem;
-  background:
-    radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--v-surface) 90%, transparent) 0 7%, transparent 7.5%),
-    linear-gradient(135deg, var(--v-accent) 0%, var(--v-accent-soft) 54%, var(--v-primary-soft) 100%);
-  box-shadow: 7px 7px 0 rgba(11,43,80,.14);
-}
+.send { display: contents; }
 
-.vault::before {
-  content: "THURSDAY →";
-  position: absolute;
-  right: -20px;
-  top: 16px;
-  transform: rotate(7deg);
-  padding: 7px 24px;
-  border: 2px solid var(--v-ink);
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font-size: .64rem;
-  font-weight: 950;
-  letter-spacing: .12em;
-}
-
-.copy {
-  display: grid;
-  gap: 0.35rem;
-  padding-right: 56px;
-}
-
-.copy > span {
-  color: var(--v-primary);
-  font-size: 0.68rem;
-  font-weight: 950;
-  letter-spacing: 0.13em;
-}
-
-.copy > strong {
-  max-width: 620px;
-  font-size: 1.14rem;
-  letter-spacing: -.02em;
-}
-
-.copy > p {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--v-ink-soft);
-  line-height: 1.55;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-}
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .actions button,
 .actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.9rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--v-ink);
-  border-radius: 999px;
-  background: var(--v-inverse);
-  color: var(--v-on-inverse);
-  font: inherit;
-  font-weight: 900;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(11,43,80,.14);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 8px 13px;
+  border: 2px solid var(--v-ink); border-radius: 12px;
+  background: var(--v-inverse); color: var(--v-on-inverse);
+  font: inherit; font-size: 0.8rem; font-weight: 900; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
 }
 
-.actions button:hover:not(:disabled),
-.actions a:hover {
-  transform: translate(-1px,-1px);
-  box-shadow: 5px 5px 0 rgba(11,43,80,.14);
-}
-
-.actions button:disabled {
-  cursor: wait;
-  opacity: 0.56;
-}
-
-.actions .secondary {
-  background: var(--v-base);
-  color: var(--v-ink);
-}
+.actions button:disabled { cursor: not-allowed; opacity: 0.45; }
+.actions .secondary { background: var(--v-surface); color: var(--v-ink); }
 
 .notice {
-  margin: 0;
-  padding: 0.78rem 0.9rem;
-  border: 2px solid var(--v-ink);
-  border-radius: 0.85rem;
-  font-size: 0.86rem;
-  font-weight: 750;
-  line-height: 1.45;
+  flex-basis: 100%; margin: 0; padding: 10px 12px;
+  border: 2px solid var(--v-ink); border-radius: 12px;
+  font-size: 0.8rem; font-weight: 750; line-height: 1.45;
 }
 
 .success { background: var(--v-open-soft); }
 .error { background: var(--v-error-soft); color: var(--v-error); }
 .info { background: var(--v-surface-2); }
 
-@media (min-width: 900px) {
-  .vault {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .notice {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 640px) {
-  .vault::before { display: none; }
-  .copy { padding-right: 0; }
-  .actions button,
-  .actions a { width: 100%; }
+  .actions { width: 100%; }
+  .actions button, .actions a { flex: 1 1 30%; padding: 8px 6px; white-space: normal; text-align: center; font-size: 0.74rem; }
 }

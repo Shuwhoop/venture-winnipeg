@@ -81,6 +81,8 @@ export function NewsletterEditorialBuilder() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [loadError, setLoadError] = useState("");
   const [view, setView] = useState<"write" | "preview">("write");
+  const [previewSize, setPreviewSize] = useState<"desktop" | "phone">("desktop");
+  const checkRef = useRef<HTMLDivElement | null>(null);
 
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewState, setPreviewState] = useState<"idle" | "updating" | "error">("idle");
@@ -177,6 +179,22 @@ export function NewsletterEditorialBuilder() {
 
   function addStory() {
     insertStory(emptyNewsletterEditorialItem((issue?.items.length || 0) * 10 + 10));
+  }
+
+  // Adds a blank story at the end of one section, so it lands under that heading.
+  function addToSection(section: NewsletterEditorialItem["section"]) {
+    if (!issue) return;
+    const key = newKey();
+    const last = issue.items.map((item) => item.section).lastIndexOf(section);
+    const item = { ...emptyNewsletterEditorialItem(), section, id: key };
+    setIssue((current) => {
+      if (!current) return current;
+      const items = [...current.items];
+      items.splice(last < 0 ? items.length : last + 1, 0, item);
+      return { ...current, items };
+    });
+    setOpenKey(key);
+    window.setTimeout(() => storyRefs.current.get(key)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
   }
 
   function duplicateStory(index: number) {
@@ -303,13 +321,18 @@ export function NewsletterEditorialBuilder() {
       <div className={styles.status}>
         <span className={dirty ? styles.dotDirty : styles.dotSaved} aria-hidden="true" />
         <strong>{busy === "save" ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}</strong>
-        <small>{storyCount} {storyCount === 1 ? "story" : "stories"} · {fixes.length ? `${fixes.length} to fix` : "nothing to fix"}</small>
+        <button className={fixes.length ? styles.statusFix : styles.statusOk} onClick={() => checkRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} type="button">
+          {storyCount} {storyCount === 1 ? "story" : "stories"} · {fixes.length ? `${fixes.length} to fix` : `${tips.length} tip${tips.length === 1 ? "" : "s"}`}
+        </button>
       </div>
       <div className={styles.viewSwitch} role="tablist" aria-label="Editor view">
         <button aria-selected={view === "write"} className={view === "write" ? styles.viewOn : ""} onClick={() => setView("write")} role="tab" type="button">Write</button>
         <button aria-selected={view === "preview"} className={view === "preview" ? styles.viewOn : ""} onClick={() => setView("preview")} role="tab" type="button">Preview</button>
       </div>
-      <button className={styles.save} disabled={busy !== "" || !dirty} onClick={() => void saveIssue()} title="Ctrl+S" type="button">{busy === "save" ? "Saving…" : dirty ? "Save issue" : "Saved"}</button>
+      <div className={styles.toolbarActions}>
+        <button className={styles.save} disabled={busy !== "" || !dirty} onClick={() => void saveIssue()} title="Ctrl+S" type="button">{busy === "save" ? "Saving…" : dirty ? "Save" : "Saved ✓"}</button>
+        <NewsletterDraftVault unsaved={dirty} />
+      </div>
     </div>
 
     {notice ? <div className={`${styles.notice} ${styles[notice.tone]}`} role="status">{notice.text}</div> : null}
@@ -358,14 +381,15 @@ export function NewsletterEditorialBuilder() {
               const open = openKey === key;
               const storyChecks = checks.filter((check) => check.story === index);
               const words = wordCount(item.description);
-              return <article className={styles.story} key={key} ref={(node) => { if (node) storyRefs.current.set(key, node); else storyRefs.current.delete(key); }}>
+              const startsSection = index === 0 || issue.items[index - 1].section !== item.section;
+              const story = <article className={styles.story} key={key} ref={(node) => { if (node) storyRefs.current.set(key, node); else storyRefs.current.delete(key); }}>
                 <div className={styles.storyHead}>
                   <button className={styles.storyOpen} onClick={() => setOpenKey(open ? null : key)} type="button" aria-expanded={open}>
                     {item.imageUrl ? <img className={styles.thumb} src={item.imageUrl} alt="" /> : <span className={`${styles.thumb} ${styles.placeholder}`}>{index + 1}</span>}
                     <span className={styles.storyTitle}>
-                      <span className={styles.pill}>{newsletterEditorialSectionLabels[item.section]}</span>
                       <strong>{item.title || "Untitled story"}</strong>
-                      <small>{summary(item) || (words ? `${words} words` : "Tap to write")}{storyChecks.length ? ` · ${storyChecks.length} note${storyChecks.length === 1 ? "" : "s"}` : ""}</small>
+                      <small>{summary(item) || "No date or place"} · {words} words{storyChecks.some((check) => check.level === "fix") ? " · needs a fix" : ""}</small>
+                      {!open && item.description.trim() ? <span className={styles.snippet}>{item.description.trim()}</span> : null}
                     </span>
                   </button>
                   <div className={styles.storyActions}>
@@ -405,6 +429,14 @@ export function NewsletterEditorialBuilder() {
                   </div>
                 </div> : null}
               </article>;
+              if (!startsSection) return story;
+              return <div className={styles.sectionBlock} key={`section-${key}`}>
+                <div className={styles.sectionHead}>
+                  <div><strong>{newsletterEditorialSectionLabels[item.section]}</strong><small>{newsletterEditorialSectionTips[item.section]}</small></div>
+                  <button className={styles.smallBtn} onClick={() => addToSection(item.section)} type="button">+ Add here</button>
+                </div>
+                {story}
+              </div>;
             })}
           </div>
 
@@ -416,7 +448,7 @@ export function NewsletterEditorialBuilder() {
           <label className={styles.field}><span>A note from Venture</span><textarea rows={3} placeholder="A thank-you, a question for readers, or what's coming next week." value={issue.closingNote} onChange={(e) => updateIssue("closingNote", e.target.value)} /></label>
         </div>
 
-        <div className={styles.card}>
+        <div className={styles.card} ref={checkRef}>
           <div className={styles.storyTop}>
             <div className={styles.cardIntro}><span className={styles.eyebrow}>4 · CHECK</span><h3>{fixes.length ? `${fixes.length} thing${fixes.length === 1 ? "" : "s"} to fix` : "Ready to review"}</h3></div>
             <button className={styles.add} onClick={groupSections} type="button">Group by section</button>
@@ -427,18 +459,24 @@ export function NewsletterEditorialBuilder() {
               {check.story !== undefined ? <button onClick={() => openStory(check.story as number)} type="button">{check.text}</button> : <p>{check.text}</p>}
             </li>)}
           </ul> : <p className={styles.muted}>Looks good. Read the preview top to bottom once, then send yourself a test.</p>}
+          <p className={styles.muted}>When it’s ready: <strong>Save</strong>, <strong>Send me a test</strong> and read it on your phone, then <strong>Create Resend draft</strong> (top bar). Nothing reaches subscribers until you send it from Resend.</p>
         </div>
-
-        <NewsletterDraftVault unsaved={dirty} />
       </div>
 
       <aside className={styles.previewColumn} aria-label="Live email preview">
         <div className={styles.previewHead}>
-          <strong>Live preview</strong>
-          <small>{previewState === "updating" ? "Updating…" : previewState === "error" ? "Preview didn't update" : "Exactly what readers get"}</small>
+          <div><strong>Live preview</strong><small>{previewState === "updating" ? "Updating…" : previewState === "error" ? "Preview didn’t update" : "Exactly what readers get"}</small></div>
+          <div className={styles.sizeSwitch} role="group" aria-label="Preview size">
+            <button aria-pressed={previewSize === "desktop"} className={previewSize === "desktop" ? styles.viewOn : ""} onClick={() => setPreviewSize("desktop")} type="button">Desktop</button>
+            <button aria-pressed={previewSize === "phone"} className={previewSize === "phone" ? styles.viewOn : ""} onClick={() => setPreviewSize("phone")} type="button">Phone</button>
+          </div>
+        </div>
+        <div className={styles.inboxLine}>
+          <strong>{issue.subject || "No subject yet"}</strong>
+          <span>{issue.preheader || issue.intro || "Add an inbox preview line"}</span>
         </div>
         {previewHtml
-          ? <iframe className={styles.previewFrame} sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={previewHtml} title="Email preview" />
+          ? <iframe className={`${styles.previewFrame} ${previewSize === "phone" ? styles.phoneFrame : ""}`} sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={previewHtml} title="Email preview" />
           : <p className={styles.muted}>The preview appears here as you write.</p>}
       </aside>
     </div>
