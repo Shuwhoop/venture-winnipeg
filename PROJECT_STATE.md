@@ -1684,3 +1684,11 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   (`app/admin/newsletter/studio/voice-guide.tsx`): 5 voice rules, each with a
   yes/no example, plus a read-it-aloud check before sending. Zine styling in
   `page.module.css`. Static text, so edit the `RULES` list to change it.
+
+## 2026-12-13 — /submit ("Tip us off") in the zine look
+- `app/submit/page.tsx` + `page.module.css` restyled to match `/newsletter`:
+  rule strip with the back link, yellow tape, heavy uppercase headline with a
+  red second line, italic serif intro, dashed "How it works" note, form on a
+  paper sheet with square inputs, typewriter labels and a red send button.
+  Dropped the gradient card, blobs, marquee and doodle. Form logic unchanged.
+  Checked in a phone-sized browser.

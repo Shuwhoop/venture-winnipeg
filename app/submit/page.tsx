@@ -74,34 +74,35 @@ export default function SubmitToVenturePage() {
 
   return (
     <main className={styles.page}>
-      <nav className={styles.topbar} aria-label="Venture website">
-        <Link href="/newsletter" className={styles.brand}>Venture</Link>
-        <Link href="/newsletter" className={styles.back}>← The Thursday Venture</Link>
-      </nav>
+      <header className={styles.masthead}>
+        <div className={styles.strip}>
+          <Link href="/newsletter" className={styles.back}>← The Thursday Venture</Link>
+          <span>Winnipeg, MB</span>
+        </div>
 
-      <header className={styles.hero}>
-        <div className={styles.sticker}>SEND US THE GOOD STUFF</div>
-        <h1>Found something Winnipeg should know about?</h1>
-        <p>
+        <span className={styles.tape}>Send us the good stuff</span>
+
+        <h1>
+          Found something
+          <em>Winnipeg should know about?</em>
+        </h1>
+
+        <p className={styles.dek}>
           A party in a tiny room. A new food spot. A gallery night. A run club. A weird pop-up.
           Drop it here and Venture will take a look for an upcoming Thursday issue.
         </p>
-        <div className={styles.marquee} aria-hidden="true">
-          EVENTS ✦ FOOD ✦ CULTURE ✦ NIGHTLIFE ✦ COMMUNITY ✦ SMALL WEIRD THINGS ✦
-        </div>
       </header>
 
-      <section className={styles.layout}>
-        <aside className={styles.sideNote}>
-          <span>HOW IT WORKS</span>
-          <strong>You send the lead. We do the digging.</strong>
-          <p>
-            You do not need an account, and submitting something does not automatically put it on Venture.
-            It lands in our editorial inbox first.
-          </p>
-          <div className={styles.doodle}>↳ keep it simple</div>
-        </aside>
+      <section className={styles.note}>
+        <span className={styles.label}>How it works</span>
+        <strong>You send the lead. We do the digging.</strong>
+        <p>
+          You don&apos;t need an account, and sending something doesn&apos;t put it on Venture
+          straight away. It lands in our editorial inbox first, and we check it before it goes anywhere.
+        </p>
+      </section>
 
+      <section className={styles.sheet}>
         <form className={styles.form} onSubmit={handleSubmit}>
           <fieldset className={styles.typeRow}>
             <legend>What is it?</legend>
