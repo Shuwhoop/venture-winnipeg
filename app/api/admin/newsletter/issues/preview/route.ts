@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getVentureAdmin } from "@/lib/auth/admin";
+import { parseNewsletterEditorialIssue } from "@/lib/newsletter/editorial-draft";
 import {
   buildNewsletterIssueCampaign,
   type NewsletterIssueItemRecord,
@@ -41,13 +42,22 @@ export async function GET(request: Request) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
-  const campaign = buildNewsletterIssueCampaign({
-    issue: issueResult.data as NewsletterIssueRecord,
-    items: itemsResult.data as NewsletterIssueItemRecord[],
-    appUrl
-  });
+  return previewResponse(
+    issueResult.data as NewsletterIssueRecord,
+    itemsResult.data as NewsletterIssueItemRecord[],
+    appUrl,
+    `EDITORIAL PREVIEW · ${itemsResult.data.length} CURATED PICKS · NOTHING HAS BEEN SENT`
+  );
+}
 
-  const previewBanner = `<div style="max-width:680px;margin:0 auto 14px;padding:12px 16px;border:2px solid #241f20;border-radius:14px;background:#ffcf00;color:#241f20;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:900;text-align:center">EDITORIAL PREVIEW · ${itemsResult.data.length} CURATED PICKS · NOTHING HAS BEEN SENT</div>`;
+function previewResponse(
+  issue: NewsletterIssueRecord,
+  items: NewsletterIssueItemRecord[],
+  appUrl: string,
+  banner: string
+) {
+  const campaign = buildNewsletterIssueCampaign({ issue, items, appUrl });
+  const previewBanner = `<div style="max-width:680px;margin:0 auto 14px;padding:12px 16px;border:2px solid #241f20;border-radius:14px;background:#ffcf00;color:#241f20;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:900;text-align:center">${banner}</div>`;
   const html = campaign.html
     .replaceAll("{{{contact.first_name|there}}}", "there")
     .replaceAll("{{{RESEND_UNSUBSCRIBE_URL}}}", `${appUrl.replace(/\/$/, "")}/newsletter`)
@@ -61,4 +71,42 @@ export async function GET(request: Request) {
       "X-Robots-Tag": "noindex, nofollow"
     }
   });
+}
+
+// Live preview of the issue as it is being written, before it is saved.
+export async function POST(request: Request) {
+  const admin = await getVentureAdmin();
+  if (!admin) return previewError("Administrator access is required.", 401);
+
+  const body: unknown = await request.json().catch(() => null);
+  const record = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const issue = parseNewsletterEditorialIssue(record.issue);
+  if (!issue) return previewError("Nothing to preview yet.", 400);
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+  return previewResponse(
+    {
+      id: issue.id || "draft",
+      title: issue.title || "Untitled issue",
+      subject: issue.subject || "No subject yet",
+      preheader: issue.preheader || null,
+      intro: issue.intro || null,
+      closing_note: issue.closingNote || null
+    },
+    issue.items.map((item, index) => ({
+      id: item.id || `draft-${index}`,
+      section: item.section,
+      custom_title: item.title,
+      custom_description: item.description || null,
+      custom_url: item.url || null,
+      custom_image_url: item.imageUrl || null,
+      event_date: item.eventDate || null,
+      start_time: item.startTime || null,
+      end_time: item.endTime || null,
+      venue_name: item.venueName || null,
+      sort_order: (index + 1) * 10
+    })),
+    appUrl,
+    `LIVE PREVIEW · ${issue.items.length} STOR${issue.items.length === 1 ? "Y" : "IES"} · NOT SAVED OR SENT`
+  );
 }

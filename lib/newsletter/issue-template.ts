@@ -2,7 +2,17 @@ import "server-only";
 
 import { escapeHtml } from "@/lib/escape-html";
 
+import { splitParagraphs, storyLinkLabel } from "@/lib/newsletter/editorial-draft";
 import { ventureBrand } from "@/lib/venture-brand";
+
+// Plain text with blank lines between paragraphs, as styled email paragraphs.
+function paragraphsHtml(text: string, style: string, firstMargin: string): string {
+  return splitParagraphs(text)
+    .map((lines, index) =>
+      `<p style="margin:${index === 0 ? firstMargin : "12px 0 0"};${style}">${lines.map(escapeHtml).join("<br>")}</p>`
+    )
+    .join("");
+}
 
 export type NewsletterIssueRecord = {
   id: string;
@@ -164,8 +174,8 @@ export function buildNewsletterIssueCampaign({
                   </tr>
                 </table>
                 <h2 style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:28px;color:#241f20;font-weight:900;letter-spacing:-0.6px;">${escapeHtml(title)}</h2>
-                ${description ? `<p style="margin:11px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#5f5556;">${escapeHtml(description)}</p>` : ""}
-                <a href="${escapeHtml(url)}" style="display:inline-block;margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;color:#8d0c10;font-weight:900;text-decoration:none;">See the source →</a>
+                ${description ? paragraphsHtml(description, "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#5f5556;", "11px 0 0") : ""}
+                <a href="${escapeHtml(url)}" style="display:inline-block;margin-top:14px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;color:#8d0c10;font-weight:900;text-decoration:none;">${escapeHtml(storyLinkLabel(item.custom_url || ""))}</a>
               </td>
             </tr>
           </table>
@@ -201,13 +211,13 @@ export function buildNewsletterIssueCampaign({
 <tr><td style="padding:30px 26px 22px;">
   <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;">${escapeHtml(issue.title)}</p>
   <h1 style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:40px;line-height:41px;color:#241f20;font-weight:900;letter-spacing:-1.8px;">Hi {{{contact.first_name|there}}}.<br>Winnipeg has plans.</h1>
-  <p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:28px;color:#5f5556;">${escapeHtml(intro)}</p>
+  ${paragraphsHtml(intro, "font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:28px;color:#5f5556;", "18px 0 0")}
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr><td bgcolor="#f5e9ff" style="padding:8px 11px;background-color:#f5e9ff;border:2px solid #241f20;border-radius:999px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;color:#241f20;font-weight:900;">${items.length} things on our radar</td></tr></table>
 </td></tr>
 ${itemHtml}
 <tr><td style="padding:22px 26px 28px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5e9ff" style="background-color:#f5e9ff;border:2px solid #241f20;border-radius:17px;">
-    <tr><td style="padding:19px;"><p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;">A NOTE FROM VENTURE</p><p style="margin:9px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#5f5556;">${escapeHtml(closing)}</p></td></tr>
+    <tr><td style="padding:19px;"><p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:15px;color:#d01013;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;">A NOTE FROM VENTURE</p>${paragraphsHtml(closing, "font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#5f5556;", "9px 0 0")}</td></tr>
   </table>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
     <tr>
@@ -245,7 +255,7 @@ ${itemHtml}
       item.custom_title?.trim() || "Untitled pick",
       meta,
       item.custom_description?.trim() || "",
-      item.custom_url?.trim() ? absoluteUrl(appUrl, item.custom_url.trim()) : newsletterUrl,
+      `${storyLinkLabel(item.custom_url || "").replace(" →", "")}: ${item.custom_url?.trim() ? absoluteUrl(appUrl, item.custom_url.trim()) : newsletterUrl}`,
       ""
     );
   }

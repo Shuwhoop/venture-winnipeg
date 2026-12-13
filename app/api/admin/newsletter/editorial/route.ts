@@ -3,29 +3,13 @@ import { NextResponse } from "next/server";
 import { getVentureAdmin } from "@/lib/auth/admin";
 import {
   newsletterEditorialSections,
+  parseNewsletterEditorialIssue,
   type NewsletterEditorialIssue,
-  type NewsletterEditorialItem,
   type NewsletterEditorialSection
 } from "@/lib/newsletter/editorial-draft";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
-
-function clean(value: unknown, max = 5000): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-
-function optionalDate(value: unknown): string | null {
-  const text = clean(value, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
-}
-
-function optionalTime(value: unknown): string | null {
-  const text = clean(value, 8);
-  return /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(text)
-    ? text.slice(0, 5)
-    : null;
-}
 
 function section(value: unknown): NewsletterEditorialSection {
   return typeof value === "string" &&
@@ -44,50 +28,6 @@ function slugify(value: string): string {
     .slice(0, 100);
 
   return base || `venture-issue-${Date.now()}`;
-}
-
-function parseIssue(value: unknown): NewsletterEditorialIssue | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-
-  const record = value as Record<string, unknown>;
-  const rawItems = Array.isArray(record.items) ? record.items : [];
-
-  const items: NewsletterEditorialItem[] = rawItems
-    .filter((item) => item && typeof item === "object")
-    .map((item, index) => {
-      const row = item as Record<string, unknown>;
-
-      return {
-        id: clean(row.id, 100) || undefined,
-        section: section(row.section),
-        title: clean(row.title, 500),
-        description: clean(row.description, 5000),
-        url: clean(row.url, 1000),
-        imageUrl: clean(row.imageUrl, 1500),
-        editorNote: clean(row.editorNote, 2000),
-        eventDate: optionalDate(row.eventDate) || "",
-        startTime: optionalTime(row.startTime) || "",
-        endTime: optionalTime(row.endTime) || "",
-        venueName: clean(row.venueName, 500),
-        sortOrder:
-          typeof row.sortOrder === "number" && Number.isFinite(row.sortOrder)
-            ? Math.max(0, Math.round(row.sortOrder))
-            : (index + 1) * 10
-      };
-    })
-    .filter((item) => item.title);
-
-  return {
-    id: clean(record.id, 100) || undefined,
-    title: clean(record.title, 500),
-    subject: clean(record.subject, 140),
-    preheader: clean(record.preheader, 500),
-    intro: clean(record.intro, 5000),
-    closingNote: clean(record.closingNote, 5000),
-    items
-  };
 }
 
 export async function GET() {
@@ -188,7 +128,7 @@ export async function POST(request: Request) {
 
   const record =
     body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-  const issue = parseIssue(record.issue);
+  const issue = parseNewsletterEditorialIssue(record.issue);
 
   if (!issue) {
     return NextResponse.json(
@@ -289,9 +229,9 @@ export async function POST(request: Request) {
       custom_url: item.url || null,
       custom_image_url: item.imageUrl || null,
       editor_note: item.editorNote || null,
-      event_date: optionalDate(item.eventDate),
-      start_time: optionalTime(item.startTime),
-      end_time: optionalTime(item.endTime),
+      event_date: item.eventDate || null,
+      start_time: item.startTime || null,
+      end_time: item.endTime || null,
       venue_name: item.venueName || null,
       sort_order: (index + 1) * 10
     }));
