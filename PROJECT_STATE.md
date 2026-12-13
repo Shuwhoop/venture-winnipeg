@@ -1641,3 +1641,12 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   return the latest **draft** issue to anyone (as "in_progress"). Ask Prince
   whether that's wanted; if not, limit them to sent issues.
 - Checked locally with a fake database (desktop + phone).
+
+## 2026-12-13 — Listings: hidden listings now show in the Hidden tab
+- Bug (Prince's screenshot): hiding a listing worked (off the public site),
+  but the Hidden tab stayed at 0 and the listing vanished from the hub, so it
+  couldn't be restored there. Cause: `/admin/listings` loaded rows from the
+  data-health report with its default "all" filter, which leaves out
+  archived listings. New filter value `status: "everything"` in
+  `lib/admin/data-health.ts`; the Listings page uses it. Data-health pages
+  keep their old behaviour.
