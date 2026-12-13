@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+
+import {
+  REVIEW_SHORTCUT_HELP,
+  clampReviewIndex,
+  reviewShortcutFor
+} from "@/lib/admin/review-shortcuts";
 
 import HideListingButton from "../../listings/hide-listing-button";
 import { reviewListing } from "./actions";
@@ -33,10 +40,81 @@ export default function ReviewQueue({ items }: { items: ReviewItem[] }) {
   const [done, setDone] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [, startTransition] = useTransition();
+  const router = useRouter();
 
   const remaining = items.filter((item) => !done[item.key]);
   const finished = Object.keys(done).length;
+  // A finished card leaves the list, so the same index is the next card.
+  const current = clampReviewIndex(currentIndex, remaining.length);
+  const currentItem = remaining[current] ?? null;
+
+  function editHref(item: ReviewItem): string {
+    return `/admin/listings/${item.entityType}/${item.id}?returnTo=${encodeURIComponent("/admin/data-health/review")}`;
+  }
+
+  function cardElement(item: ReviewItem): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`[data-review-key="${CSS.escape(item.key)}"]`);
+  }
+
+  function moveTo(index: number) {
+    const next = clampReviewIndex(index, remaining.length);
+    setCurrentIndex(next);
+    const item = remaining[next];
+    if (item) {
+      cardElement(item)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
+  // Keyboard shortcuts act on the highlighted card.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const shortcut = reviewShortcutFor(
+        {
+          key: event.key,
+          altKey: event.altKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          targetTag: target?.tagName ?? null,
+          targetEditable: Boolean(target?.isContentEditable)
+        },
+        currentItem
+          ? { live: currentItem.status === "published", hasSource: Boolean(currentItem.sourceUrl) }
+          : null
+      );
+
+      if (!shortcut) return;
+      event.preventDefault();
+
+      if (shortcut === "next") return moveTo(current + 1);
+      if (shortcut === "previous") return moveTo(current - 1);
+      if (!currentItem || busyKey) return;
+
+      switch (shortcut) {
+        case "verify":
+          return run(currentItem, "verify");
+        case "verify-publish":
+          return run(currentItem, "verify-publish");
+        case "open-source":
+          window.open(currentItem.sourceUrl ?? "", "_blank", "noopener,noreferrer");
+          return;
+        case "edit":
+          router.push(editHref(currentItem));
+          return;
+        case "hide":
+          // The Hide button asks to confirm first.
+          cardElement(currentItem)
+            ?.querySelector<HTMLButtonElement>("form button[type=submit]")
+            ?.click();
+          return;
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   function run(item: ReviewItem, action: "verify" | "verify-publish") {
     setBusyKey(item.key);
@@ -63,17 +141,35 @@ export default function ReviewQueue({ items }: { items: ReviewItem[] }) {
         {finished > 0 ? ` · ${finished} done this visit` : ""}
       </p>
 
+      {remaining.length > 0 ? (
+        <p className={styles.keys}>
+          Keyboard:{" "}
+          {REVIEW_SHORTCUT_HELP.map(([keys, label], index) => (
+            <span key={keys}>
+              {index > 0 ? " · " : ""}
+              <kbd>{keys}</kbd> {label}
+            </span>
+          ))}
+        </p>
+      ) : null}
+
       {remaining.length === 0 ? (
         <p className={styles.empty}>Nothing left to review. Nice work.</p>
       ) : null}
 
-      {remaining.map((item) => {
+      {remaining.map((item, index) => {
         const live = item.status === "published";
         const busy = busyKey === item.key;
         const noSource = !item.sourceUrl;
 
         return (
-          <article key={item.key} className={styles.card}>
+          <article
+            key={item.key}
+            className={index === current ? `${styles.card} ${styles.current}` : styles.card}
+            data-review-key={item.key}
+            aria-current={index === current ? "true" : undefined}
+            onClick={() => setCurrentIndex(index)}
+          >
             <div className={styles.cardTop}>
               <div>
                 <span className={live ? styles.live : styles.draft}>
@@ -92,7 +188,7 @@ export default function ReviewQueue({ items }: { items: ReviewItem[] }) {
               </div>
               <Link
                 className={styles.edit}
-                href={`/admin/listings/${item.entityType}/${item.id}?returnTo=${encodeURIComponent("/admin/data-health/review")}`}
+                href={editHref(item)}
               >
                 Edit
               </Link>
