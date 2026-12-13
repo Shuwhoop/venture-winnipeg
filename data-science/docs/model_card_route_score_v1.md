@@ -1,5 +1,7 @@
 # Model Card: `route-score-v1`
 
+Superseded on 2026-12-13 by [`route-score-v2`](model_card_route_score_v2.md).
+
 ## Model type
 
 Transparent rule-based recommendation and route-building system. It is not currently a trained machine-learning model.

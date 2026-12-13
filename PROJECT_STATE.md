@@ -19,6 +19,8 @@ Short running log so each session can pick up without rereading old conversation
   tests (5 new in `tests/stop-planner.test.mjs`), build.
 - Later idea (not started): record per-stop swaps/removals as feedback, then
   a simple learning layer (bandit) once there is enough real use.
+- Model card: `data-science/docs/model_card_route_score_v2.md` (what changed,
+  what to compare against v1); v1 card marked superseded.
 
 ## 2026-12-13 — Event form: better venue picker
 
