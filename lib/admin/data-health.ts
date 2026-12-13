@@ -1,5 +1,9 @@
 import "server-only";
 
+import {
+  hasSeriousIssue,
+  searchScore
+} from "@/lib/admin/data-health-search";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const PAGE_SIZE = 500;
@@ -54,6 +58,8 @@ export type DataHealthFilter = {
   issue?: "all" | DataHealthIssueCode;
   status?: "all" | "published" | "draft" | "closed" | "expired" | "hidden";
   search?: string;
+  // Only listings with a serious problem (see data-health-search.ts).
+  serious?: boolean;
   limit?: number;
 };
 
@@ -96,6 +102,8 @@ export type DataHealthMetrics = {
   pitchReady: number;
   needsAttention: number;
   publishedNeedsAttention: number;
+  // Live listings with a serious problem (wrong or unusable for the public).
+  publishedSerious: number;
   missingHours: number;
   missingCoordinates: number;
   missingSources: number;
@@ -685,6 +693,7 @@ function normalizeFilter(filter: DataHealthFilter): Required<DataHealthFilter> {
     issue: issueCode,
     status: status as Required<DataHealthFilter>["status"],
     search,
+    serious: filter.serious === true,
     limit
   };
 }
@@ -736,6 +745,9 @@ function calculateMetrics(records: DataHealthRecord[]): DataHealthMetrics {
     needsAttention: records.filter((record) => record.issues.length > 0).length,
     publishedNeedsAttention: records.filter(
       (record) => record.status === "published" && record.issues.length > 0
+    ).length,
+    publishedSerious: records.filter(
+      (record) => record.status === "published" && hasSeriousIssue(record.issues)
     ).length,
     missingHours:
       countIssue("missing-hours") + countIssue("invalid-hours"),
@@ -905,7 +917,7 @@ export async function getDataHealthReport(
 
   const metrics = calculateMetrics(allRecords);
   const issueCounts = calculateIssueCounts(allRecords);
-  const normalizedSearch = normalizedFilter.search.toLowerCase();
+  const scores = new Map<string, number>();
 
   const matchingRecords = allRecords.filter((record) => {
     if (
@@ -928,23 +940,27 @@ export async function getDataHealthReport(
       return false;
     }
 
-    if (
-      normalizedSearch &&
-      ![
-        record.name,
-        record.category,
-        record.neighbourhood ?? "",
-        record.slug
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedSearch)
-    ) {
+    if (normalizedFilter.serious && !hasSeriousIssue(record.issues)) {
       return false;
     }
 
+    const score = searchScore(record, normalizedFilter.search);
+
+    if (score === 0) {
+      return false;
+    }
+
+    scores.set(record.key, score);
     return true;
   });
+
+  if (normalizedFilter.search) {
+    // Best name matches first; the repair-queue order breaks ties.
+    matchingRecords.sort(
+      (first, second) =>
+        (scores.get(second.key) ?? 0) - (scores.get(first.key) ?? 0)
+    );
+  }
 
   return {
     generatedAt: now.toISOString(),
