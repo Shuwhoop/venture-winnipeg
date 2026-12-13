@@ -1678,3 +1678,9 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - Dec 13 2026: Prince fixed 529 Wellington's neighbourhood (Wellington
   Crescent) and hid the test place `prince-panashe-malimbiza` himself in the
   admin. Both audit leftovers are closed.
+
+## 2026-12-13 — Newsletter studio: "How we write" card
+- New collapsible card above the editor in `/admin/newsletter/studio`
+  (`app/admin/newsletter/studio/voice-guide.tsx`): 5 voice rules, each with a
+  yes/no example, plus a read-it-aloud check before sending. Zine styling in
+  `page.module.css`. Static text, so edit the `RULES` list to change it.

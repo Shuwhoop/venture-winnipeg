@@ -10,6 +10,7 @@ import {
 
 import { NewsletterEditorialBuilder } from "./editorial-builder";
 import { NewsletterProductionPanel } from "./production-panel";
+import { NewsletterVoiceGuide } from "./voice-guide";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,8 @@ export default async function NewsletterStudioPage() {
           <Link href="/newsletter">Public page</Link>
         </nav>
       </header>
+
+      <NewsletterVoiceGuide />
 
       <NewsletterEditorialBuilder />
 
