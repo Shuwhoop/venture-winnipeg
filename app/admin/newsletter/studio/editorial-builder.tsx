@@ -43,10 +43,23 @@ function winnipegToday(): string {
   return new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+function niceDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return value;
+  return new Intl.DateTimeFormat("en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function niceTime(value: string): string {
+  const [hour, minute] = value.split(":").map(Number);
+  if (!Number.isFinite(hour)) return value;
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour >= 12 ? "PM" : "AM"}`;
+}
+
 function summary(item: NewsletterEditorialItem): string {
   const bits: string[] = [];
-  if (item.eventDate) bits.push(item.eventDate);
-  if (item.startTime) bits.push(item.endTime ? `${item.startTime}–${item.endTime}` : item.startTime);
+  if (item.eventDate) bits.push(niceDate(item.eventDate));
+  if (item.startTime) bits.push(item.endTime ? `${niceTime(item.startTime)}–${niceTime(item.endTime)}` : niceTime(item.startTime));
   if (item.venueName) bits.push(item.venueName);
   return bits.join(" · ");
 }
@@ -340,7 +353,7 @@ export function NewsletterEditorialBuilder() {
     <div className={styles.workspace} data-view={view}>
       <div className={styles.editorColumn}>
         <div className={styles.card}>
-          <div className={styles.cardIntro}><span className={styles.eyebrow}>1 · THE ISSUE</span><h3>Headline and opening</h3></div>
+          <div className={styles.cardIntro}><span className={styles.eyebrow}>Page 1 · the cover</span><h3>Open strong</h3></div>
           <div className={styles.two}>
             <label className={styles.field}><span>Issue title</span><input placeholder="The Weekend Drop" value={issue.title} onChange={(e) => updateIssue("title", e.target.value)} /><small>Shown at the top of the email and on the public archive.</small></label>
             <label className={styles.field}><span>Email subject</span><input maxLength={140} placeholder="Winnipeg this weekend: …" value={issue.subject} onChange={(e) => updateIssue("subject", e.target.value)} /><small className={issue.subject.length > 60 ? styles.warnText : ""}>{issue.subject.length}/60 shows on most phones</small></label>
@@ -351,10 +364,10 @@ export function NewsletterEditorialBuilder() {
 
         <div className={styles.card}>
           <div className={styles.storyTop}>
-            <div className={styles.cardIntro}><span className={styles.eyebrow}>2 · STORIES</span><h3>{storyCount} {storyCount === 1 ? "story" : "stories"} in this issue</h3></div>
+            <div className={styles.cardIntro}><span className={styles.eyebrow}>Page 2 · the picks</span><h3>{storyCount} {storyCount === 1 ? "story" : "stories"} in this issue</h3></div>
             <div className={styles.storyButtons}>
-              <button className={styles.add} onClick={() => setPickerOpen((open) => !open)} type="button">{pickerOpen ? "Close search" : "+ From Venture"}</button>
-              <button className={styles.add} onClick={addStory} type="button">+ Write a story</button>
+              <button className={styles.add} onClick={() => setPickerOpen((open) => !open)} type="button">{pickerOpen ? "Close search" : "+ Pull from Venture"}</button>
+              <button className={styles.add} onClick={addStory} type="button">+ Write one</button>
             </div>
           </div>
 
@@ -385,7 +398,7 @@ export function NewsletterEditorialBuilder() {
               const story = <article className={styles.story} key={key} ref={(node) => { if (node) storyRefs.current.set(key, node); else storyRefs.current.delete(key); }}>
                 <div className={styles.storyHead}>
                   <button className={styles.storyOpen} onClick={() => setOpenKey(open ? null : key)} type="button" aria-expanded={open}>
-                    {item.imageUrl ? <img className={styles.thumb} src={item.imageUrl} alt="" /> : <span className={`${styles.thumb} ${styles.placeholder}`}>{index + 1}</span>}
+                    {item.imageUrl ? <img className={styles.thumb} src={item.imageUrl} alt="" /> : <span className={`${styles.thumb} ${styles.placeholder}`}>{String(index + 1).padStart(2, "0")}</span>}
                     <span className={styles.storyTitle}>
                       <strong>{item.title || "Untitled story"}</strong>
                       <small>{summary(item) || "No date or place"} · {words} words{storyChecks.some((check) => check.level === "fix") ? " · needs a fix" : ""}</small>
@@ -444,13 +457,13 @@ export function NewsletterEditorialBuilder() {
         </div>
 
         <div className={styles.card}>
-          <div className={styles.cardIntro}><span className={styles.eyebrow}>3 · SIGN-OFF</span><h3>Closing note</h3></div>
+          <div className={styles.cardIntro}><span className={styles.eyebrow}>Page 3 · sign-off</span><h3>Say goodbye</h3></div>
           <label className={styles.field}><span>A note from Venture</span><textarea rows={3} placeholder="A thank-you, a question for readers, or what's coming next week." value={issue.closingNote} onChange={(e) => updateIssue("closingNote", e.target.value)} /></label>
         </div>
 
         <div className={styles.card} ref={checkRef}>
           <div className={styles.storyTop}>
-            <div className={styles.cardIntro}><span className={styles.eyebrow}>4 · CHECK</span><h3>{fixes.length ? `${fixes.length} thing${fixes.length === 1 ? "" : "s"} to fix` : "Ready to review"}</h3></div>
+            <div className={styles.cardIntro}><span className={styles.eyebrow}>Last look · proofread</span><h3>{fixes.length ? `${fixes.length} thing${fixes.length === 1 ? "" : "s"} to fix` : "Clean copy"}</h3></div>
             <button className={styles.add} onClick={groupSections} type="button">Group by section</button>
           </div>
           {checks.length ? <ul className={styles.checklist}>
@@ -465,7 +478,7 @@ export function NewsletterEditorialBuilder() {
 
       <aside className={styles.previewColumn} aria-label="Live email preview">
         <div className={styles.previewHead}>
-          <div><strong>Live preview</strong><small>{previewState === "updating" ? "Updating…" : previewState === "error" ? "Preview didn’t update" : "Exactly what readers get"}</small></div>
+          <div><strong>The proof</strong><small>{previewState === "updating" ? "Updating…" : previewState === "error" ? "Preview didn’t update" : "Exactly what readers get"}</small></div>
           <div className={styles.sizeSwitch} role="group" aria-label="Preview size">
             <button aria-pressed={previewSize === "desktop"} className={previewSize === "desktop" ? styles.viewOn : ""} onClick={() => setPreviewSize("desktop")} type="button">Desktop</button>
             <button aria-pressed={previewSize === "phone"} className={previewSize === "phone" ? styles.viewOn : ""} onClick={() => setPreviewSize("phone")} type="button">Phone</button>
