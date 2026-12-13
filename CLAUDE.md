@@ -24,8 +24,9 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 - Run `npm run check` (lint, typecheck, tests, build) before saying work is done.
   The 7 existing lint warnings are known; don't add new ones.
 - Dev server: `npm run dev` (webpack CSS error fixed in PR #20) or `npx next dev`.
-- Commit and push a branch only when Prince asks. Never push to `main`; Prince
-  merges. Merging to `main` deploys to production.
+- When work is done and `npm run check` passes, commit, push the branch and open
+  a PR without asking (Prince's standing instruction). Never push to `main`.
+  Merge only when Prince says so for that PR. Merging to `main` deploys to production.
 - After opening a PR, watch it (subscribe to its activity) without asking: fix
   failing checks and small review asks; merging stays with Prince.
 - Windows + PowerShell. Node 24.22+ (older 24.x has stale Manitoba time zone data).

@@ -23,3 +23,16 @@ test("falls back to Home for missing, builder, admin or unsafe paths", () => {
 test("does not treat look-alike paths as skipped", () => {
   assert.equal(isUsableReturnPath("/build-outings-guide"), true);
 });
+
+test("only paths on this site are safe for sign-in's next link", async () => {
+  const { isSafeLocalPath } = await import("../lib/return-path.ts");
+
+  assert.equal(isSafeLocalPath("/profile"), true);
+  assert.equal(isSafeLocalPath("/explore?area=wolseley#map"), true);
+  assert.equal(isSafeLocalPath("//evil.example"), false);
+  assert.equal(isSafeLocalPath("/\\evil.example"), false);
+  assert.equal(isSafeLocalPath("/\t/evil.example"), false);
+  assert.equal(isSafeLocalPath("https://evil.example"), false);
+  assert.equal(isSafeLocalPath(""), false);
+  assert.equal(isSafeLocalPath(null), false);
+});

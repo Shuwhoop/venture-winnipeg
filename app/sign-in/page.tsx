@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import NewsletterSignup from "@/components/newsletter-signup/newsletter-signup";
+import { isSafeLocalPath } from "@/lib/return-path";
 import {
   getSupabaseBrowserClient
 } from "@/lib/supabase/client";
@@ -18,11 +19,7 @@ import styles from "./page.module.css";
 function safeNextPath(
   value: string | null
 ) {
-  if (
-    !value ||
-    !value.startsWith("/") ||
-    value.startsWith("//")
-  ) {
+  if (!isSafeLocalPath(value)) {
     return "/profile";
   }
 

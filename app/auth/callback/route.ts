@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { isSafeLocalPath } from "@/lib/return-path";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+  if (!isSafeLocalPath(value)) {
     return "/profile";
   }
 
