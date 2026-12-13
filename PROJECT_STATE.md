@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Review: import (duplicate check now reads every row)
+
+- Reviewed CSV/Overture import (`lib/admin/inventory-import.ts`, admin
+  routes): admin-only and same-origin; inserts only (never updates or
+  deletes existing listings); every row lands as `draft` + `unverified`;
+  duplicates checked by slug, name+address / title+start, Overture id and
+  source URL, against the database and earlier rows in the same file.
+- Fixed: the duplicate check loaded existing places/events/sources with
+  `.limit(5000/10000)`, but the database returns at most 1000 rows per
+  request (`max_rows`), so past 1000 rows duplicates would be missed and
+  imported again. Now `fetchAllExisting` pages through every row.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 321/321
+  tests, build. No unit test (needs a database); preview a small CSV with
+  one known duplicate to confirm it's flagged.
+
 ## 2026-12-13 — Review: photo storage rules (no changes needed)
 
 - From the migration files: `avatars` is private, each user can only
@@ -65,8 +80,16 @@ Short running log so each session can pick up without rereading old conversation
 2. ~~**Another user's photo via avatar path (low).**~~ Done (entry above).
 3. **Outing builder reads only the 220 newest places (low, later).** Fine at
    ~156 published; past 220 the oldest silently drop out.
-4. **Not reviewed yet:** browser-side code, newsletter sending, import
-   commit logic, live database settings (only migration files were read).
+4. **Not reviewed yet:** browser-side code, newsletter sending, live
+   database settings (only migration files were read). Import: reviewed
+   2026-12-13 (entry above).
+6. **Same 1000-row cap elsewhere (low now, real later).** These use
+   `.limit(5000/10000)` and silently stop at 1000 rows: venue picker
+   (`lib/admin/venue-options.ts`, places), featured-outing place list
+   (`lib/admin/featured-outings.ts`), report queue
+   (`lib/admin/trust-queues.ts`), beta insights
+   (`lib/admin/beta-insights.ts`, beta_events: likely already over 1000).
+   Fix each by paging like `fetchAllExisting` / data-health.
    Storage rules: reviewed 2026-12-13, no problems (see entry above).
 5. **Prince:** click through the ~20 admin features marked "Not tried with
    real data" in this log, and do one full phone test (sign up, build,
