@@ -1528,3 +1528,14 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   page, the auth callback and the builder return path. Test added.
 - Not done (on purpose): a strict Content-Security-Policy; it needs careful
   testing with the map and analytics, so after the beta.
+
+## 2026-12-13 — Structure check + cleanup
+- Removed 2 unused files (~980 lines): `components/personalized-explore-results.tsx`,
+  `lib/admin/imported-inventory.ts`. Nothing imported them.
+- `escapeHtml` had 5 identical copies (support, explore-request and newsletter
+  emails); now one shared `lib/escape-html.ts` with a test.
+- Kept on purpose: `components/claim-listing-form.tsx` (claiming parked until
+  after the beta; claims API and admin page still exist).
+- Left for later: ~40 unused small exports; very large files (outing results
+  page 3,124 lines, Explore CSS 2,982, globals.css 2,311) — split only when
+  working in them.
