@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Review: photo storage rules (no changes needed)
+
+- From the migration files: `avatars` is private, each user can only
+  read/write their own folder; `listing-media` is public to read, only the
+  server writes; `submission-media` and `listing-originals` are private,
+  server only. Uploads check real file bytes (`readPhotoBytes`), not just
+  the declared type, and SVG isn't allowed.
+- Small gap, not urgent: the `newsletter-images` bucket has no size or type
+  limit of its own. Only the admin route uploads there and it allows
+  jpeg/png/gif/webp up to 5 MB, so it's covered. Adding bucket limits would
+  need a migration (Prince's OK).
+- Only migration files were read; the live Supabase settings could differ.
+  Prince can confirm in Supabase > Storage that `avatars`,
+  `submission-media` and `listing-originals` show as private.
+
 ## 2026-12-13 — Group/share photos: only the person's own avatar
 
 - Review item 2. Users can update their own `profiles` row directly, so
@@ -51,8 +66,8 @@ Short running log so each session can pick up without rereading old conversation
 3. **Outing builder reads only the 220 newest places (low, later).** Fine at
    ~156 published; past 220 the oldest silently drop out.
 4. **Not reviewed yet:** browser-side code, newsletter sending, import
-   commit logic, storage bucket rules, live database settings (only
-   migration files were read).
+   commit logic, live database settings (only migration files were read).
+   Storage rules: reviewed 2026-12-13, no problems (see entry above).
 5. **Prince:** click through the ~20 admin features marked "Not tried with
    real data" in this log, and do one full phone test (sign up, build,
    save, share, swap, open the shared link logged out).
