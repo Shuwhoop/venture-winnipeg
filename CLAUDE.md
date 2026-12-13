@@ -52,8 +52,8 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 - Public pages show only `status = published` places.
 - `weekly_hours` is jsonb, `{}` when empty; days support `{open, close}`,
   arrays of periods, `{closed: true}` and overnight closes.
-- Opening hours come from a human-checked sheet (`npm run apply:hours`), not
-  scraped. Online hours often conflict, so don't guess hours.
+- Opening hours come from a human-checked sheet (`/admin/hours` upload or
+  `npm run apply:hours`), not scraped. Online hours often conflict, so don't guess hours.
 
 ## Next up
 1. Prince: fix 529 Wellington's neighbourhood (Wellington Crescent); hide the

@@ -28,6 +28,7 @@ const GROUPS = [
       ["/admin/newsletter", "Subscribers"],
       ["/admin/data-health", "Data health"],
       ["/admin/data-health/events", "Events tidy-up"],
+      ["/admin/hours", "Load opening hours"],
       ["/admin/activity", "Activity log"],
       ["/admin/claims", "Business claims"],
       ["/admin/analytics", "Analytics"],

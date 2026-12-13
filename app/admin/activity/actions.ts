@@ -89,8 +89,10 @@ export async function undoActivityEntry(formData: FormData) {
 
   // Only update while the fields still hold what the check saw.
   let query = supabase.from(table).update(update).eq("id", entityId);
+  // Opening hours (an object) were checked just above instead.
   for (const [key, value] of Object.entries(plan.before)) {
-    query = value === null ? query.is(key, null) : query.eq(key, value);
+    if (value === null) query = query.is(key, null);
+    else if (typeof value === "string") query = query.eq(key, value);
   }
   const result = await query.select("id");
 

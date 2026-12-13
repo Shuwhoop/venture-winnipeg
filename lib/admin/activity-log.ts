@@ -20,6 +20,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_listing_verify_publish: "Verified and published",
   admin_listing_undo: "Undone",
   admin_listing_expire: "Marked finished",
+  admin_listing_hours_load: "Opening hours added",
   admin_submission_review: "Submission reviewed",
   submission_draft_created: "Draft made from a submission",
   submission_venue_draft_created: "Venue draft made from a submission",
@@ -83,11 +84,29 @@ export function formatActivityValue(value: unknown): string {
     return value.length === 0 ? "empty" : `${value.length} items`;
   }
 
-  return "updated";
+  return Object.keys(value as object).length === 0 ? "empty" : "updated";
+}
+
+// JSON with object keys sorted: the database's jsonb stores keys in its
+// own order, so a plain JSON.stringify comparison could differ.
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(canonicalJson).join(",")}]`;
+  }
+
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+      .join(",")}}`;
+  }
+
+  return JSON.stringify(value ?? null);
 }
 
 function sameValue(first: unknown, second: unknown): boolean {
-  return JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
+  return canonicalJson(first) === canonicalJson(second);
 }
 
 function fieldLabel(field: string): string {
@@ -136,22 +155,30 @@ const UNDOABLE_ACTIONS = new Set([
   "admin_listing_verify",
   "admin_listing_verify_publish",
   "admin_listing_expire",
+  "admin_listing_hours_load",
   "admin_listing_undo"
 ]);
 
-// Fields undo may put back, all simple values.
-const UNDOABLE_FIELDS = ["status", "verification_status", "neighbourhood"] as const;
+// Fields undo may put back. All are plain text except weekly_hours.
+const UNDOABLE_FIELDS = [
+  "status",
+  "verification_status",
+  "neighbourhood",
+  "weekly_hours"
+] as const;
 
 export type UndoListingNow = {
   status: string | null;
   verification_status: string | null;
   neighbourhood?: string | null;
+  // Places only.
+  weekly_hours?: unknown;
   // Events only: true once the event has finished.
   eventOver?: boolean;
 };
 
 export type UndoPlan =
-  | { ok: true; update: Record<string, string | null>; before: Record<string, string | null> }
+  | { ok: true; update: Record<string, unknown>; before: Record<string, unknown> }
   | { ok: false; reason: string };
 
 // What undoing one log entry would change, or why it can't. Undo only runs
@@ -176,14 +203,18 @@ export function planUndo(
   const before = asRecord(entry.previousValue);
   const after = asRecord(entry.newValue);
   const current = now as Record<string, unknown>;
-  const update: Record<string, string | null> = {};
-  const currentValues: Record<string, string | null> = {};
+  const update: Record<string, unknown> = {};
+  const currentValues: Record<string, unknown> = {};
 
   for (const field of UNDOABLE_FIELDS) {
     if (!(field in after) || !(field in before)) continue;
 
     const previous = before[field];
-    if (previous !== null && typeof previous !== "string") continue;
+    const plainObject =
+      previous !== null && typeof previous === "object" && !Array.isArray(previous);
+    if (field === "weekly_hours" ? !plainObject : previous !== null && typeof previous !== "string") {
+      continue;
+    }
     if (sameValue(previous, after[field])) continue;
 
     if (!sameValue(current[field], after[field])) {
@@ -194,7 +225,7 @@ export function planUndo(
     }
 
     update[field] = previous;
-    currentValues[field] = (current[field] as string | null | undefined) ?? null;
+    currentValues[field] = current[field] ?? null;
   }
 
   if (Object.keys(update).length === 0) {

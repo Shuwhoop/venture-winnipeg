@@ -146,3 +146,41 @@ test("an undo can itself be undone", () => {
   );
   assert.deepEqual(plan.ok && plan.update, { status: "archived" });
 });
+
+test("opening hours loads can be undone, ignoring key order", () => {
+  const hours = { monday: { open: "09:00", close: "17:00" }, tuesday: { closed: true } };
+  const plan = planUndo(
+    {
+      action: "admin_listing_hours_load",
+      entityType: "place",
+      previousValue: { weekly_hours: {} },
+      newValue: { weekly_hours: hours }
+    },
+    {
+      status: "published",
+      verification_status: "unverified",
+      weekly_hours: { tuesday: { closed: true }, monday: { close: "17:00", open: "09:00" } }
+    }
+  );
+  assert.deepEqual(plan.ok && plan.update, { weekly_hours: {} });
+});
+
+test("hours changed after the load are not undone", () => {
+  const plan = planUndo(
+    {
+      action: "admin_listing_hours_load",
+      entityType: "place",
+      previousValue: { weekly_hours: {} },
+      newValue: { weekly_hours: { monday: { closed: true } } }
+    },
+    { status: "published", verification_status: "unverified", weekly_hours: { monday: { open: "10:00", close: "16:00" } } }
+  );
+  assert.equal(plan.ok, false);
+});
+
+test("empty hours read as empty in change lines", () => {
+  assert.deepEqual(
+    describeChanges({ weekly_hours: {} }, { weekly_hours: { monday: { closed: true } } }).lines,
+    ["weekly hours: empty → updated"]
+  );
+});
