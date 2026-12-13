@@ -15,6 +15,7 @@ import {
 import { describeLoadError } from "@/lib/admin/load-error";
 import { requireVentureAdmin } from "@/lib/auth/admin";
 
+import { undoActivityEntry } from "./actions";
 import styles from "./activity.module.css";
 
 export const dynamic = "force-dynamic";
@@ -96,6 +97,11 @@ export default async function AdminActivityPage({
   const params = await searchParams;
   const filter = normalizeActivityFilter(firstParam(params.show));
   const listing = firstParam(params.listing);
+  const notice = firstParam(params.notice)?.slice(0, 200) ?? "";
+  const returnParams = new URLSearchParams();
+  if (filter !== "all") returnParams.set("show", filter);
+  if (listing) returnParams.set("listing", listing);
+  const returnTo = `/admin/activity${returnParams.size ? `?${returnParams}` : ""}`;
 
   let entries: ActivityEntry[] = [];
   let loadError = "";
@@ -134,6 +140,12 @@ export default async function AdminActivityPage({
         ))}
       </nav>
 
+      {notice ? (
+        <p className={styles.notice} role="status">
+          {notice}
+        </p>
+      ) : null}
+
       {loadError ? (
         <p className={styles.notice} role="alert">
           The activity log did not load. {loadError}
@@ -162,6 +174,13 @@ export default async function AdminActivityPage({
                     ))}
                     {changes.more > 0 ? <li>and {changes.more} more</li> : null}
                   </ul>
+                ) : null}
+                {entry.canUndo ? (
+                  <form action={undoActivityEntry} className={styles.undo}>
+                    <input type="hidden" name="entryId" value={entry.id} />
+                    <input type="hidden" name="returnTo" value={returnTo} />
+                    <button type="submit">Undo</button>
+                  </form>
                 ) : null}
               </li>
             );

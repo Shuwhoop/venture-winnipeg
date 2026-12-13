@@ -1,4 +1,8 @@
-import type { ActivityFilter } from "@/lib/admin/activity-log";
+import {
+  planUndo,
+  type ActivityFilter,
+  type UndoListingNow
+} from "@/lib/admin/activity-log";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type ActivityEntry = {
@@ -13,6 +17,8 @@ export type ActivityEntry = {
   // Filled for places and events that still exist.
   listingName: string | null;
   listingStatus: string | null;
+  // Whether the Undo button shows (see planUndo).
+  canUndo: boolean;
 };
 
 type AuditRow = {
@@ -71,31 +77,16 @@ export async function getAdminActivity({
   const placeIds = idsFor("place");
   const eventIds = idsFor("event");
 
-  const [places, events] = await Promise.all([
-    placeIds.length
-      ? supabase.from("places").select("id, name, status").in("id", placeIds)
-      : Promise.resolve({ data: [], error: null }),
-    eventIds.length
-      ? supabase.from("events").select("id, title, status").in("id", eventIds)
-      : Promise.resolve({ data: [], error: null })
-  ]);
-
-  // Names are a nicety: if the lookup fails, the log still shows.
-  if (places.error) console.error("Activity log place names failed", places.error.message);
-  if (events.error) console.error("Activity log event names failed", events.error.message);
-
-  const names = new Map<string, { name: string; status: string }>();
-
-  for (const place of (places.data ?? []) as { id: string; name: string; status: string }[]) {
-    names.set(`place:${place.id}`, { name: place.name, status: place.status });
-  }
-
-  for (const event of (events.data ?? []) as { id: string; title: string; status: string }[]) {
-    names.set(`event:${event.id}`, { name: event.title, status: event.status });
-  }
+  const listings = await loadListingsNow(placeIds, eventIds);
 
   return rows.map((row) => {
-    const found = names.get(`${row.entity_type}:${row.entity_id}`);
+    const found = listings.get(`${row.entity_type}:${row.entity_id}`);
+    const entry = {
+      action: row.action,
+      entityType: row.entity_type,
+      previousValue: row.previous_value,
+      newValue: row.new_value
+    };
 
     return {
       id: row.id,
@@ -107,7 +98,81 @@ export async function getAdminActivity({
       previousValue: row.previous_value,
       newValue: row.new_value,
       listingName: found?.name ?? null,
-      listingStatus: found?.status ?? null
+      listingStatus: found?.now.status ?? null,
+      canUndo: planUndo(entry, found?.now ?? null).ok
     };
   });
+}
+
+type ListingNow = { name: string; now: UndoListingNow };
+
+function isOver(startAt: string | null, endAt: string | null, at: Date): boolean {
+  const end = new Date(endAt ?? startAt ?? "");
+  return Number.isFinite(end.getTime()) && end < at;
+}
+
+// Names and the fields undo compares, keyed "place:<id>" / "event:<id>".
+export async function loadListingsNow(
+  placeIds: string[],
+  eventIds: string[]
+): Promise<Map<string, ListingNow>> {
+  const supabase = getSupabaseAdminClient();
+  const [places, events] = await Promise.all([
+    placeIds.length
+      ? supabase
+          .from("places")
+          .select("id, name, status, verification_status, neighbourhood")
+          .in("id", placeIds)
+      : Promise.resolve({ data: [], error: null }),
+    eventIds.length
+      ? supabase
+          .from("events")
+          .select("id, title, status, verification_status, start_at, end_at")
+          .in("id", eventIds)
+      : Promise.resolve({ data: [], error: null })
+  ]);
+
+  // Names are a nicety: if the lookup fails, the log still shows.
+  if (places.error) console.error("Activity log place lookup failed", places.error.message);
+  if (events.error) console.error("Activity log event lookup failed", events.error.message);
+
+  const result = new Map<string, ListingNow>();
+  const at = new Date();
+
+  for (const place of (places.data ?? []) as {
+    id: string;
+    name: string;
+    status: string;
+    verification_status: string;
+    neighbourhood: string | null;
+  }[]) {
+    result.set(`place:${place.id}`, {
+      name: place.name,
+      now: {
+        status: place.status,
+        verification_status: place.verification_status,
+        neighbourhood: place.neighbourhood
+      }
+    });
+  }
+
+  for (const event of (events.data ?? []) as {
+    id: string;
+    title: string;
+    status: string;
+    verification_status: string;
+    start_at: string | null;
+    end_at: string | null;
+  }[]) {
+    result.set(`event:${event.id}`, {
+      name: event.title,
+      now: {
+        status: event.status,
+        verification_status: event.verification_status,
+        eventOver: isOver(event.start_at, event.end_at, at)
+      }
+    });
+  }
+
+  return result;
 }
