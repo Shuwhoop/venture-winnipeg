@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 7 (Load opening hours from admin)
+
+- New page `/admin/hours` (menu: Other tools → "Load opening hours").
+  Choose the hours sheet .csv → preview (nothing saved) shows each place
+  that gets hours with a short summary ("Mon 09:00–17:00 · Sun closed")
+  and every skipped row with the reason → "Add hours to N places"
+  (confirm) saves.
+- Same rules as `scripts/apply-hours.mjs`: only places with empty hours;
+  rows need source_link and all 7 days; sheet columns id, name,
+  source_link, monday…sunday. Apply re-reads the sheet and database on the
+  server, only fills places shown in the preview, and re-checks each place
+  is still empty right before saving.
+- Replaces the undo file: each place is logged as
+  `admin_listing_hours_load` ("Opening hours added"), with Undo in the
+  Activity log. Undo compares hours ignoring key order (jsonb reorders).
+- Files: `lib/admin/hours-upload.ts` (pure, 6 tests), `app/admin/hours/`,
+  undo support in `lib/admin/activity-log.ts` (+3 tests) and
+  `activity-log-loader.ts`. The script still works.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 281/281
+  tests, build. Not tried with real data: try a small batch (2–3 rows).
+
 ## 2026-12-13 — Claude session 27, part 6 (Listings hub: verify many)
 
 - Listings hub bulk bar has a **Verify** button (asks to confirm for 2+).

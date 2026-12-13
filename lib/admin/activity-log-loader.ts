@@ -121,7 +121,7 @@ export async function loadListingsNow(
     placeIds.length
       ? supabase
           .from("places")
-          .select("id, name, status, verification_status, neighbourhood")
+          .select("id, name, status, verification_status, neighbourhood, weekly_hours")
           .in("id", placeIds)
       : Promise.resolve({ data: [], error: null }),
     eventIds.length
@@ -145,13 +145,15 @@ export async function loadListingsNow(
     status: string;
     verification_status: string;
     neighbourhood: string | null;
+    weekly_hours: unknown;
   }[]) {
     result.set(`place:${place.id}`, {
       name: place.name,
       now: {
         status: place.status,
         verification_status: place.verification_status,
-        neighbourhood: place.neighbourhood
+        neighbourhood: place.neighbourhood,
+        weekly_hours: place.weekly_hours
       }
     });
   }
