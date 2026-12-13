@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Admin screens: read past the 1000-row cap
+
+- The database returns at most 1000 rows per request, so `.limit(5000)`
+  quietly stopped at 1000. New pure `fetchAllPages`
+  (`lib/supabase/fetch-all-pages.ts`, 4 tests) reads page by page with a
+  stable order. Used by: beta insights (beta_events, still capped at 5000
+  as intended, now really 5000), venue picker, featured-outing listing
+  options, report status counts.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 325/325
+  tests, build. Beta insights numbers may rise after this if the last 30
+  days had more than 1000 events.
+
 ## 2026-12-13 — Review: import (duplicate check now reads every row)
 
 - Reviewed CSV/Overture import (`lib/admin/inventory-import.ts`, admin
@@ -83,13 +95,7 @@ Short running log so each session can pick up without rereading old conversation
 4. **Not reviewed yet:** browser-side code, newsletter sending, live
    database settings (only migration files were read). Import: reviewed
    2026-12-13 (entry above).
-6. **Same 1000-row cap elsewhere (low now, real later).** These use
-   `.limit(5000/10000)` and silently stop at 1000 rows: venue picker
-   (`lib/admin/venue-options.ts`, places), featured-outing place list
-   (`lib/admin/featured-outings.ts`), report queue
-   (`lib/admin/trust-queues.ts`), beta insights
-   (`lib/admin/beta-insights.ts`, beta_events: likely already over 1000).
-   Fix each by paging like `fetchAllExisting` / data-health.
+6. ~~**Same 1000-row cap elsewhere.**~~ Done (entry above).
    Storage rules: reviewed 2026-12-13, no problems (see entry above).
 5. **Prince:** click through the ~20 admin features marked "Not tried with
    real data" in this log, and do one full phone test (sign up, build,

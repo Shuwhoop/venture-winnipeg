@@ -3,6 +3,7 @@ import "server-only";
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 
 import type {
   FeaturedOutingInput,
@@ -113,20 +114,27 @@ const dateLabel = new Intl.DateTimeFormat("en-CA", {
 // Published listings the admin can pick as stops: upcoming events and places.
 export async function getFeaturedListingOptions(): Promise<FeaturedListingOption[]> {
   const supabase = getSupabaseAdminClient();
+  const now = new Date().toISOString();
   const [events, places] = await Promise.all([
-    supabase
-      .from("events")
-      .select("id, title, start_at")
-      .eq("status", "published")
-      .gt("expires_at", new Date().toISOString())
-      .order("start_at", { ascending: true })
-      .limit(1000),
-    supabase
-      .from("places")
-      .select("id, name, neighbourhood")
-      .eq("status", "published")
-      .order("name", { ascending: true })
-      .limit(5000)
+    fetchAllPages((from, to) =>
+      supabase
+        .from("events")
+        .select("id, title, start_at")
+        .eq("status", "published")
+        .gt("expires_at", now)
+        .order("start_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages((from, to) =>
+      supabase
+        .from("places")
+        .select("id, name, neighbourhood")
+        .eq("status", "published")
+        .order("name", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to)
+    )
   ]);
 
   if (events.error || places.error) {

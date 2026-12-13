@@ -3,6 +3,7 @@ import "server-only";
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 
 export type AdminClaimRequest = {
   id: string;
@@ -152,10 +153,13 @@ export async function getClaimRequests(
 export async function getReportStatusCounts(): Promise<Record<string, number>> {
   const supabase =
     getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("reports")
-    .select("status")
-    .limit(10000);
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("reports")
+      .select("status")
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
   if (error) {
     throw error;

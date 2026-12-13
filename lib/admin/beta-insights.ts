@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 
 export type BetaPeriodDays = 7 | 30 | 90;
 
@@ -116,12 +117,17 @@ export async function getBetaInsights(
   const supabase = getSupabaseAdminClient();
 
   const [eventsResult, feedbackResult] = await Promise.all([
-    supabase
-      .from("beta_events")
-      .select("session_id, event_name, page_path, created_at")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(5000),
+    fetchAllPages(
+      (from, to) =>
+        supabase
+          .from("beta_events")
+          .select("session_id, event_name, page_path, created_at")
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(from, to),
+      { maxRows: 5000 }
+    ),
     supabase
       .from("beta_feedback")
       .select(
