@@ -27,6 +27,7 @@ const GROUPS = [
     links: [
       ["/admin/newsletter", "Subscribers"],
       ["/admin/data-health", "Data health"],
+      ["/admin/activity", "Activity log"],
       ["/admin/claims", "Business claims"],
       ["/admin/analytics", "Analytics"],
       ["/", "View public site"]
