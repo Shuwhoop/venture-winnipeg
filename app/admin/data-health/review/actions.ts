@@ -7,7 +7,7 @@ import {
   type ReviewAction,
   type ReviewFacts
 } from "@/lib/admin/listing-review";
-import { requireVentureAdmin } from "@/lib/auth/admin";
+import { requireVentureAdmin, type VentureAdmin } from "@/lib/auth/admin";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const TABLES = { place: "places", event: "events" } as const;
@@ -16,6 +16,7 @@ const ID_PATTERN = /^[0-9a-f-]{8,64}$/i;
 export type ReviewResult = { ok: boolean; message: string };
 
 type PlaceFactsRow = {
+  name: string;
   status: string;
   verification_status: string;
   latitude: number | null;
@@ -24,6 +25,7 @@ type PlaceFactsRow = {
 };
 
 type EventFactsRow = {
+  title: string;
   status: string;
   verification_status: string;
   venue_id: string | null;
@@ -39,6 +41,78 @@ export async function reviewListing(input: {
   action: string;
 }): Promise<ReviewResult> {
   const admin = await requireVentureAdmin();
+  const result = await reviewOne(admin, input, "admin-review-queue");
+
+  if (result.ok) {
+    revalidatePath("/", "layout");
+  }
+
+  return { ok: result.ok, message: result.message };
+}
+
+const BULK_VERIFY_LIMIT = 200;
+
+export type BulkVerifyResult = {
+  ok: boolean;
+  updated: number;
+  skipped: string[];
+  message: string;
+};
+
+// Listings hub: mark many listings verified, with the same rules as the
+// single Verify button (each needs an official source link).
+export async function bulkVerifyListings(input: {
+  items: { entityType: string; id: string }[];
+}): Promise<BulkVerifyResult> {
+  const admin = await requireVentureAdmin();
+  const items = Array.isArray(input?.items) ? input.items : [];
+
+  if (items.length === 0 || items.length > BULK_VERIFY_LIMIT) {
+    return {
+      ok: false,
+      updated: 0,
+      skipped: [],
+      message: `Pick between 1 and ${BULK_VERIFY_LIMIT} listings.`
+    };
+  }
+
+  let updated = 0;
+  const skipped: string[] = [];
+
+  for (const item of items) {
+    const result = await reviewOne(
+      admin,
+      { entityType: item?.entityType, id: item?.id, action: "verify" },
+      "admin-listings-hub"
+    );
+
+    if (result.ok) {
+      updated += 1;
+    } else {
+      skipped.push(`${result.name ?? "A listing"} (${result.message})`);
+    }
+  }
+
+  if (updated > 0) {
+    revalidatePath("/", "layout");
+  }
+
+  const noun = updated === 1 ? "listing" : "listings";
+  return {
+    ok: skipped.length === 0,
+    updated,
+    skipped,
+    message:
+      `Verified ${updated} ${noun}.` +
+      (skipped.length ? ` Skipped ${skipped.length}: ${skipped.join("; ")}.` : "")
+  };
+}
+
+async function reviewOne(
+  admin: VentureAdmin,
+  input: { entityType: unknown; id: unknown; action: unknown },
+  source: string
+): Promise<ReviewResult & { name?: string }> {
   const entityType = input?.entityType;
   const id = typeof input?.id === "string" ? input.id : "";
   const action = input?.action;
@@ -54,8 +128,8 @@ export async function reviewListing(input: {
   const table = TABLES[entityType];
   const columns =
     entityType === "place"
-      ? "status, verification_status, latitude, longitude, open_status"
-      : "status, verification_status, venue_id, start_at, end_at, expires_at";
+      ? "name, status, verification_status, latitude, longitude, open_status"
+      : "title, status, verification_status, venue_id, start_at, end_at, expires_at";
 
   const [listing, sources] = await Promise.all([
     supabase.from(table).select(columns).eq("id", id).maybeSingle(),
@@ -75,9 +149,11 @@ export async function reviewListing(input: {
     (row: { source_url: string | null }) => Boolean(row.source_url?.trim())
   );
   let facts: ReviewFacts;
+  let name: string;
 
   if (entityType === "place") {
     const row = listing.data as unknown as PlaceFactsRow;
+    name = row.name;
     facts = {
       entityType,
       status: row.status,
@@ -92,6 +168,7 @@ export async function reviewListing(input: {
     };
   } else {
     const row = listing.data as unknown as EventFactsRow;
+    name = row.title;
     const end = new Date(row.end_at ?? row.start_at);
     const expires = row.expires_at ? new Date(row.expires_at) : null;
     facts = {
@@ -108,7 +185,7 @@ export async function reviewListing(input: {
   const plan = planReview(facts, action as ReviewAction, now);
 
   if (!plan.ok) {
-    return { ok: false, message: plan.error };
+    return { ok: false, message: plan.error, name };
   }
 
   const result = await supabase
@@ -117,7 +194,7 @@ export async function reviewListing(input: {
     .eq("id", id);
 
   if (result.error) {
-    return { ok: false, message: `Could not save: ${result.error.message}` };
+    return { ok: false, message: `Could not save: ${result.error.message}`, name };
   }
 
   const audit = await supabase.from("audit_log").insert({
@@ -131,7 +208,7 @@ export async function reviewListing(input: {
       verification_status: facts.verificationStatus
     },
     new_value: plan.update,
-    source: "admin-review-queue"
+    source
   });
 
   if (audit.error) {
@@ -142,6 +219,5 @@ export async function reviewListing(input: {
     });
   }
 
-  revalidatePath("/", "layout");
-  return { ok: true, message: plan.message };
+  return { ok: true, message: plan.message, name };
 }
