@@ -1516,3 +1516,15 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   `reports/undo-import-restaurants-<time>.json` and stops if it can't.
   `--dry-run` still means preview. Restore is manual from that file (new
   places: hide, don't delete).
+
+## 2026-12-13 — Security check, part 2 + sign-in "next" link fix
+- Checked: security headers (no framing, HSTS, nosniff), database access rules
+  on every table, upload type/size limits (no SVG), only public keys in the
+  browser, admin return links limited to /admin/. All fine.
+- Fixed: sign-in's `next` check blocked `//site` but not `/\site` (browsers
+  read both as another website), so the sign-in Back link could be pointed
+  off-site by a doctored link. New shared `isSafeLocalPath` in
+  `lib/return-path.ts` (also refuses control characters), used by the sign-in
+  page, the auth callback and the builder return path. Test added.
+- Not done (on purpose): a strict Content-Security-Policy; it needs careful
+  testing with the map and analytics, so after the beta.
