@@ -1,5 +1,7 @@
 import "server-only";
 
+import { escapeHtml } from "@/lib/escape-html";
+
 import { ventureBrand } from "@/lib/venture-brand";
 
 export type NewsletterIssueRecord = {
@@ -45,14 +47,6 @@ const SECTION_KICKERS: Record<string, string> = {
   custom: "+ one more thing"
 };
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
 
 function normalizeAppUrl(value: string): string {
   return value.replace(/\/$/, "");

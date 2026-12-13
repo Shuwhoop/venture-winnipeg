@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/escape-html";
 import { limitPublicWrite } from "@/lib/api/production-protection";
 import { NextRequest, NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
@@ -6,7 +7,6 @@ type SupportBody = { name?: unknown; email?: unknown; category?: unknown; messag
 
 function cleanText(value: unknown, maxLength: number) { return typeof value === "string" ? value.trim().slice(0, maxLength) : ""; }
 function validEmail(value: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
-function escapeHtml(value: string) { return value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
 
 export async function POST(request: NextRequest) {
   const limited = await limitPublicWrite(request, {
