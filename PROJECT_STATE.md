@@ -1571,3 +1571,25 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   Vercel failed ("Can't resolve './reports.module.css'"); local builds passed
   because the file was on disk. Now `/reports/` (top-level private folder only).
   Checked with a build from a fresh clone.
+
+## 2026-12-13 — Newsletter studio made easy to write in
+- `/admin/newsletter/studio`: editor on the left, **live preview** of the real
+  email on the right (updates ~1s after typing, before saving; phones get a
+  Write/Preview switch). New `POST /api/admin/newsletter/issues/preview`.
+- **+ From Venture**: search published events/places (empty search = events in
+  the next 2 weeks) and add one as a story with real date, time (Winnipeg),
+  venue, `/listings/` link and photo filled in. New
+  `GET /api/admin/newsletter/listings`.
+- Writing help: per-section tips, write-up word count (40–90 best), prompts,
+  and a **Check** list (fix: past dates, bad links/photos, no subject, untitled
+  stories; tips: subject over 60 chars, no Move, split sections, thin write-ups).
+  "Group by section" button. Helpers in `lib/newsletter/editorial-draft.ts`,
+  tested in `tests/newsletter-editorial.test.mjs`.
+- Saving: "Unsaved changes" bar, Ctrl+S, warning before leaving, test/Resend
+  buttons locked until saved. Load errors now show with "Try again".
+- Email: blank lines make real paragraphs (intro, stories, closing); story
+  button says "See it on Venture →" / "Get tickets →" instead of "See the source".
+- Sending setup (Resend status, sync) moved into a fold at the bottom; opens
+  by itself only when something needs attention.
+- No database change. Not tried against the live database from the cloud
+  session (needs admin sign-in): Prince to try it after deploy.

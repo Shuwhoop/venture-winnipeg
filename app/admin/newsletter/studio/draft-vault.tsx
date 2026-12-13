@@ -23,7 +23,7 @@ async function readJson(response: Response): Promise<VaultResult> {
   return data as VaultResult;
 }
 
-export function NewsletterDraftVault() {
+export function NewsletterDraftVault({ unsaved = false }: { unsaved?: boolean }) {
   const [busy, setBusy] = useState<"test" | "broadcast" | "">("");
   const [notice, setNotice] = useState<{
     tone: "success" | "error" | "info";
@@ -69,22 +69,22 @@ export function NewsletterDraftVault() {
   return (
     <section className={styles.vault} aria-label="Newsletter review and handoff">
       <div className={styles.copy}>
-        <span>REVIEW & HANDOFF</span>
-        <strong>Save above. Review here. Send later.</strong>
+        <span>5 · REVIEW & SEND</span>
+        <strong>{unsaved ? "Save first, then test." : "Test it, then hand it to Resend."}</strong>
         <p>
-          The editorial builder is now the source of truth. Preview the exact saved issue,
-          send yourself a private test, then create a Resend draft only when the issue feels finished.
+          Send yourself a private test and read it on your phone. When it feels finished,
+          create a Resend draft. Nothing goes to subscribers until you send it from Resend.
         </p>
       </div>
 
       <div className={styles.actions}>
         <a className={styles.secondary} href="/api/admin/newsletter/issues/preview" rel="noreferrer" target="_blank">
-          Preview full issue
+          Open saved issue
         </a>
-        <button className={styles.secondary} disabled={busy !== ""} onClick={sendEditorialTest} type="button">
+        <button className={styles.secondary} disabled={busy !== "" || unsaved} onClick={sendEditorialTest} type="button">
           {busy === "test" ? "Sending test…" : "Send issue test to me"}
         </button>
-        <button disabled={busy !== ""} onClick={createEditorialBroadcast} type="button">
+        <button disabled={busy !== "" || unsaved} onClick={createEditorialBroadcast} type="button">
           {busy === "broadcast" ? "Creating Resend draft…" : "Create Resend draft"}
         </button>
       </div>

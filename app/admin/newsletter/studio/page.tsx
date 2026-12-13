@@ -8,7 +8,6 @@ import {
   isNewsletterWebhookConfigured
 } from "@/lib/newsletter/resend";
 
-import { NewsletterDraftVault } from "./draft-vault";
 import { NewsletterEditorialBuilder } from "./editorial-builder";
 import { NewsletterProductionPanel } from "./production-panel";
 import styles from "./page.module.css";
@@ -19,42 +18,54 @@ export default async function NewsletterStudioPage() {
   await requireVentureAdmin();
   const overview = await getNewsletterProductionOverview();
 
+  const setupReady =
+    isNewsletterDeliveryConfigured() &&
+    isNewsletterWebhookConfigured() &&
+    isNewsletterPostalAddressConfigured() &&
+    Boolean(overview.resources.segment && overview.resources.topic) &&
+    !overview.resources.error &&
+    !overview.subscriberError;
+
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
         <div>
-          <span>NEWSLETTER PRODUCTION</span>
-          <h1>The Thursday Venture studio</h1>
+          <span>THE THURSDAY VENTURE</span>
+          <h1>Newsletter studio</h1>
           <p>
-            Build the Winnipeg edit story by story, add only the details that
-            actually help, then preview the finished issue before it ever
-            reaches Resend.
+            Write the issue on the left, watch the real email update on the
+            right. Pull in events from Venture so dates and links are right,
+            then spend your time on why each one is worth going to.
           </p>
         </div>
 
         <nav aria-label="Newsletter admin navigation">
-          <Link href="/admin/newsletter">Subscribers</Link>
+          <Link href="/admin/newsletter">Subscribers ({overview.activeSubscribers})</Link>
           <Link href="/newsletter">Public page</Link>
         </nav>
       </header>
 
-      <NewsletterProductionPanel
-        initialOverview={{
-          activeSubscribers: overview.activeSubscribers,
-          subscriberError: overview.subscriberError,
-          resources: {
-            segment: overview.resources.segment,
-            topic: overview.resources.topic,
-            error: overview.resources.error
-          },
-          deliveryConfigured: isNewsletterDeliveryConfigured(),
-          webhookConfigured: isNewsletterWebhookConfigured(),
-          postalAddressConfigured: isNewsletterPostalAddressConfigured()
-        }}
-      />
-
       <NewsletterEditorialBuilder />
-      <NewsletterDraftVault />
+
+      <details className={styles.setup} open={!setupReady}>
+        <summary>
+          Sending setup · {setupReady ? "all ready" : "needs attention"}
+        </summary>
+        <NewsletterProductionPanel
+          initialOverview={{
+            activeSubscribers: overview.activeSubscribers,
+            subscriberError: overview.subscriberError,
+            resources: {
+              segment: overview.resources.segment,
+              topic: overview.resources.topic,
+              error: overview.resources.error
+            },
+            deliveryConfigured: isNewsletterDeliveryConfigured(),
+            webhookConfigured: isNewsletterWebhookConfigured(),
+            postalAddressConfigured: isNewsletterPostalAddressConfigured()
+          }}
+        />
+      </details>
     </main>
   );
 }

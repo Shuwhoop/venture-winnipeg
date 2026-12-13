@@ -29,10 +29,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 18px;
-  padding: 22px;
-  background: linear-gradient(135deg, var(--v-accent-soft) 0%, var(--v-accent) 65%, var(--v-base) 100%);
-  box-shadow: 7px 7px 0 var(--v-primary);
+  gap: 14px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--v-accent-soft) 0%, var(--v-base) 100%);
+  box-shadow: 4px 4px 0 var(--v-primary);
 }
 
 .hero span,
@@ -48,8 +48,8 @@
 
 .hero h1 {
   margin: 8px 0 0;
-  font-size: clamp(2.15rem, 8cqw, 4rem);
-  line-height: 0.94;
+  font-size: clamp(1.6rem, 5cqw, 2.4rem);
+  line-height: 1;
   letter-spacing: -0.055em;
   text-wrap: balance;
 }
@@ -62,8 +62,9 @@
 }
 
 .hero nav {
-  display: grid;
-  gap: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .hero nav a {
@@ -531,4 +532,22 @@
   .broadcastButton {
     transition: none;
   }
+}
+
+.setup {
+  display: grid;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--v-ink);
+  border-radius: 18px;
+  background: var(--v-base);
+}
+
+.setup > summary {
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.setup[open] > summary {
+  margin-bottom: 12px;
 }
