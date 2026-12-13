@@ -26,9 +26,11 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 - Dev server: `npm run dev` (webpack CSS error fixed in PR #20) or `npx next dev`.
 - When work is done and `npm run check` passes, commit, push the branch and open
   a PR without asking (Prince's standing instruction). Never push to `main`.
-  Merge only when Prince says so for that PR. Merging to `main` deploys to production.
+- Then merge the PR yourself once every check on its latest commit has passed
+  and it has no conflicts (Prince's standing instruction, Dec 13 2026). Merging
+  to `main` deploys to production, so tell Prince what went live and what to try.
 - After opening a PR, watch it (subscribe to its activity) without asking: fix
-  failing checks and small review asks; merging stays with Prince.
+  failing checks and small review asks before merging.
 - Windows + PowerShell. Node 24.22+ (older 24.x has stale Manitoba time zone data).
 - Cloud sessions: use the `venture-winnipeg` environment (allows official venue
   sites for event research). No `.env.local` there: for build/dev use dummy values
