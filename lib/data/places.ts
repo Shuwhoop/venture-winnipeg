@@ -362,6 +362,8 @@ export function convertPlaceToListing(place: PlaceRow): Listing {
 
     isOpenNow: currentOpenStatus.isOpenNow,
 
+    openStatus: place.open_status,
+
     price,
 
     distance: place.neighbourhood ?? "Winnipeg",

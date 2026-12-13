@@ -44,7 +44,7 @@ import {
   isAlcoholFocused,
   isPreviouslyVisited,
   matchesAnyTerm,
-  trustedStatuses
+  isOutingEligible
 } from "@/lib/outings/listing-match";
 
 import {
@@ -301,9 +301,7 @@ async function handleReplaceStopPost(
           }
 
           if (
-            !trustedStatuses.has(
-              listing.verification
-            )
+            !isOutingEligible(listing)
           ) {
             return false;
           }

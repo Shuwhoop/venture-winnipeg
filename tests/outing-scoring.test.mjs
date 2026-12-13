@@ -105,6 +105,8 @@ test("createCandidate drops places that should never be suggested", () => {
       place(),
       draft({ discoveryPreference: "new-only", visitedListingKeys: ["restaurant-1"] })
     ],
+    ["marked temporarily closed", place({ openStatus: "temporarily_closed" }), draft()],
+    ["marked permanently closed", place({ openStatus: "permanently_closed" }), draft()],
     [
       "closed during the window",
       place({ weeklyHours: { friday: { open: "08:00", close: "15:00" } } }),
@@ -171,4 +173,13 @@ test("getStopReason explains events, preferred areas, and the default", () => {
     scoring.getStopReason({ listing: place() }, draft()),
     "Fits the route timing and travel plan."
   );
+});
+
+test("a place with a normal open status is still suggested", () => {
+  for (const openStatus of [undefined, "open", "unknown"]) {
+    assert.ok(
+      scoring.createCandidate(place({ openStatus }), draft(), windowStart, windowEnd),
+      String(openStatus)
+    );
+  }
 });

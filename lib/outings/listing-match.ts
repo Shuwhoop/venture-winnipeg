@@ -15,6 +15,29 @@ export const trustedStatuses =
     "verified_business"
   ]);
 
+/*
+ * Places marked closed stay published (their page says so) but must never
+ * be put into an outing, even if they still have opening hours on file.
+ */
+export function isClosedPlace(
+  listing: Pick<Listing, "openStatus">
+): boolean {
+  return (
+    listing.openStatus === "temporarily_closed" ||
+    listing.openStatus === "permanently_closed"
+  );
+}
+
+/* Verified and not closed: safe to suggest in an outing. */
+export function isOutingEligible(
+  listing: Pick<Listing, "verification" | "openStatus">
+): boolean {
+  return (
+    trustedStatuses.has(listing.verification) &&
+    !isClosedPlace(listing)
+  );
+}
+
 export const interestKeywords:
   Record<string, string[]> = {
     Food: [

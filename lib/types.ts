@@ -48,6 +48,9 @@ export type Listing = {
 
   isOpenNow?: boolean | null;
 
+  /* Places only: "temporarily_closed", "permanently_closed", etc. */
+  openStatus?: string;
+
   latitude?: number;
   longitude?: number;
 

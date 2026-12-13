@@ -10,20 +10,16 @@ import {
   getPublishedPlaceListings
 } from "@/lib/data/places";
 
+import {
+  isOutingEligible
+} from "@/lib/outings/listing-match";
+
 import type {
-  Listing,
-  VerificationStatus
+  Listing
 } from "@/lib/types";
 
 const WINNIPEG_TIMEZONE =
   "America/Winnipeg";
-
-const trustedStatuses =
-  new Set<VerificationStatus>([
-    "official_source",
-    "verified_venture",
-    "verified_business"
-  ]);
 
 type StopKind =
   | "food"
@@ -221,9 +217,7 @@ export async function GET(
   ]
     .filter(
       (listing) =>
-        trustedStatuses.has(
-          listing.verification
-        )
+        isOutingEligible(listing)
     )
     .filter(
       (listing) => {
