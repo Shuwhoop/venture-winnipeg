@@ -32,8 +32,9 @@ Group by `recommendationVersion`:
 
 ## Known limits
 
-- Adding, swapping or replacing a stop after the plan is built was not
-  changed by v2 (those routes have their own choice code).
+- Swapping or replacing a stop still favours the same category as the stop
+  being replaced (on purpose). Adding a stop no longer favours its
+  neighbour's category and uses the same repeat-type penalty (2026-12-13).
 - Randomness means two identical requests can differ, so compare rates over
   many plans, not single outings.
 - Early beta samples are small; treat differences as hints, not proof.
