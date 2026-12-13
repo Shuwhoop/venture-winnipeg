@@ -604,3 +604,67 @@
   background: #fbf8f1;
   font-family: "Courier New", Courier, monospace;
 }
+
+/* "How we write" voice guide card. */
+.voiceGuide {
+  padding: 12px 14px;
+  border: 2px solid #1d1a17;
+  background: #fbf8f1;
+  box-shadow: 4px 4px 0 #c8102e;
+}
+
+.voiceGuide > summary {
+  cursor: pointer;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.voiceGuide ol {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding-left: 22px;
+}
+
+.voiceGuide li p {
+  margin: 4px 0 0;
+  color: var(--v-ink-soft);
+  line-height: 1.5;
+}
+
+.voiceGuide .voiceYes,
+.voiceGuide .voiceNo {
+  color: var(--v-ink);
+  font-style: italic;
+}
+
+.voiceYes span,
+.voiceNo span {
+  display: inline-block;
+  min-width: 2.6em;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.voiceYes span {
+  color: #1e7a3c;
+}
+
+.voiceNo span {
+  color: #c8102e;
+}
+
+.voiceNo {
+  text-decoration: line-through;
+  text-decoration-color: rgba(200, 16, 46, 0.45);
+}
+
+.voiceCheck {
+  margin: 14px 0 0;
+  font-weight: 800;
+}
