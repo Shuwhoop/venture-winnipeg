@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 6 (Listings hub: verify many)
+
+- Listings hub bulk bar has a **Verify** button (asks to confirm for 2+).
+  Uses the review queue's own rules (`planReview`): each listing needs an
+  official source link; others are skipped with the reason and name.
+  Logged as `admin_listing_verify` (source `admin-listings-hub`), so the
+  Activity log can undo each one.
+- `app/admin/data-health/review/actions.ts`: the single-listing logic is
+  now `reviewOne` (shared), plus new `bulkVerifyListings`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 272/272
+  tests, build. Not tried with real data.
+
 ## 2026-12-13 — Claude session 27, part 5 (Events tidy-up page)
 
 - New page `/admin/data-health/events` (button on Data Health; menu:

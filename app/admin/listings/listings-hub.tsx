@@ -25,6 +25,7 @@ import {
   type HubTab
 } from "@/lib/admin/listings-hub";
 
+import { bulkVerifyListings } from "../data-health/review/actions";
 import { bulkUpdateListings, type BulkListingChange } from "./actions";
 import ListingSidePanel from "./listing-side-panel";
 import styles from "./listings-hub.module.css";
@@ -188,6 +189,40 @@ export default function ListingsHub({
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "That change did not save.");
         return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, refresh]
+  );
+
+  // Same checks as the review queue's Verify button, for many at once.
+  const runVerify = useCallback(
+    async (items: HubRecord[]) => {
+      if (items.length === 0 || busy) {
+        return;
+      }
+      if (
+        items.length > 1 &&
+        !window.confirm(
+          `Mark ${items.length} listings as verified? Only do this once you've checked each against its official source.`
+        )
+      ) {
+        return;
+      }
+      setBusy(true);
+      setMessage("");
+      try {
+        const result = await bulkVerifyListings({
+          items: items.map((item) => ({ entityType: item.entityType, id: item.id }))
+        });
+        setMessage(result.message);
+        if (result.updated > 0) {
+          setSelected(new Set());
+          refresh();
+        }
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "That change did not save.");
       } finally {
         setBusy(false);
       }
@@ -373,6 +408,13 @@ export default function ListingsHub({
                 onClick={() => void runChange(selectedRecords, "publish")}
               >
                 Publish {selectedRecords.length}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void runVerify(selectedRecords)}
+              >
+                Verify
               </button>
               <button
                 type="button"
