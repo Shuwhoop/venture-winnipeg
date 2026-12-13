@@ -149,3 +149,16 @@ test("a Venture place becomes a New on Venture story without a date", () => {
   assert.equal(item.venueName, "Osborne Village");
   assert.equal(item.imageUrl, "");
 });
+
+test("issue dates and times read like people write them", async () => {
+  const { formatIssueDate, formatIssueTime } = await import("../lib/newsletter/editorial-draft.ts");
+  assert.equal(formatIssueDate("2026-12-19"), "Sat, Dec 19");
+  assert.equal(formatIssueDate("2026-12-19T03:00:00Z"), "Sat, Dec 19");
+  assert.equal(formatIssueDate("soon"), "");
+  assert.equal(formatIssueDate(null), "");
+  assert.equal(formatIssueTime("19:00"), "7 PM");
+  assert.equal(formatIssueTime("09:30:00"), "9:30 AM");
+  assert.equal(formatIssueTime("00:15"), "12:15 AM");
+  assert.equal(formatIssueTime("25:00"), "");
+  assert.equal(formatIssueTime(""), "");
+});
