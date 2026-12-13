@@ -1488,3 +1488,16 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   removable chips; problem dropdown hides zero-count problems; listing name links
   to Repair and shows the address. Fix-list links jump to the results.
 - Tests: `tests/data-health-search.test.mjs`.
+
+## 2026-12-13 — Possible duplicates page
+- New `/admin/data-health/duplicates` (button on Data health): groups places
+  that look like one business listed twice, using the same tested rules as the
+  place audit script (`findDuplicates` in `lib/admin/place-audit.ts`; new
+  `groupDuplicates` wrapper). Covers published and draft places; hidden ones
+  are left out.
+- Each group marks a "Suggested keep" (live > draft, checked > unchecked, has
+  a source, fewer problems) and offers Source, View, Repair and Hide per
+  listing. Hiding only archives; nothing is deleted.
+- Data health records now carry latitude/longitude (JSON report gains 2 fields).
+- No "not a duplicate" dismiss yet: a false match stays listed until one name or
+  address changes. Add one only if false matches turn out to be common.

@@ -199,6 +199,7 @@ export default async function DataHealthPage({
             Review &amp; publish
           </Link>
           <Link href="/admin/data-health/events">Events tidy-up</Link>
+          <Link href="/admin/data-health/duplicates">Possible duplicates</Link>
         </div>
       </header>
 

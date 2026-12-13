@@ -90,6 +90,9 @@ export type DataHealthRecord = {
   startAt: string | null;
   // Places: street address. Events: venue name.
   locationLabel: string | null;
+  // Places: own pin. Events: venue pin.
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type DataHealthMetrics = {
@@ -552,7 +555,9 @@ function createPlaceRecord(
     publicPath: `/listings/${row.slug}`,
     imageUrl: row.image_url,
     startAt: null,
-    locationLabel: row.address_line1
+    locationLabel: row.address_line1,
+    latitude: row.latitude,
+    longitude: row.longitude
   };
 }
 
@@ -653,7 +658,9 @@ function createEventRecord(
     publicPath: `/listings/${row.slug}`,
     imageUrl: row.image_url,
     startAt: row.start_at,
-    locationLabel: venue?.name ?? null
+    locationLabel: venue?.name ?? null,
+    latitude: venue?.latitude ?? null,
+    longitude: venue?.longitude ?? null
   };
 }
 
