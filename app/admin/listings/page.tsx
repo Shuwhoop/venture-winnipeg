@@ -33,7 +33,9 @@ export default async function ListingsHubPage({ searchParams }: PageProps) {
   let report: Awaited<ReturnType<typeof getDataHealthReport>>;
 
   try {
-    report = await getDataHealthReport({ limit: 5000 });
+    // "everything" includes hidden listings, so the Hidden tab can show
+    // them and they can be restored here.
+    report = await getDataHealthReport({ status: "everything", limit: 5000 });
   } catch (error) {
     console.error("Admin listings could not be loaded", error);
     return (

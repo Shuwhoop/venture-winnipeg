@@ -56,7 +56,8 @@ export type DataHealthEntityType = "place" | "event";
 export type DataHealthFilter = {
   entityType?: "all" | DataHealthEntityType;
   issue?: "all" | DataHealthIssueCode;
-  status?: "all" | "published" | "draft" | "closed" | "expired" | "hidden";
+  // "all" leaves out hidden (archived) listings; "everything" includes them.
+  status?: "all" | "everything" | "published" | "draft" | "closed" | "expired" | "hidden";
   search?: string;
   // Only listings with a serious problem (see data-health-search.ts).
   serious?: boolean;
@@ -678,6 +679,7 @@ function normalizeFilter(filter: DataHealthFilter): Required<DataHealthFilter> {
 
   const validStatuses = new Set([
     "all",
+    "everything",
     "published",
     "draft",
     "closed",
@@ -716,6 +718,8 @@ function matchesStatusFilter(
       return record.status === "draft";
     case "hidden":
       return record.status === "archived";
+    case "everything":
+      return true;
     case "closed":
       return record.issues.some((current) => current.code === "closed-place");
     case "expired":
