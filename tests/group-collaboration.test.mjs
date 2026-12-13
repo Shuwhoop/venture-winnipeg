@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const {
   applyGroupAction,
   buildJoinProfile,
+  ownAvatarPath,
   buildVibeContribution,
   parseCollaboration,
   validStopKeys,
@@ -184,7 +185,24 @@ test("stop keys come only from the plan's real stops", () => {
 });
 
 test("join name falls back to the email name, then a default", () => {
-  assert.deepEqual(buildJoinProfile({ display_name: "  Ama  ", avatar_path: "a/b.png" }, "x@y.z"), { displayName: "Ama", avatarPath: "a/b.png" });
-  assert.equal(buildJoinProfile(null, "kofi@example.com").displayName, "kofi");
-  assert.equal(buildJoinProfile(null, null).displayName, "Venture friend");
+  assert.deepEqual(buildJoinProfile({ display_name: "  Ama  ", avatar_path: "a/b.png" }, "x@y.z", "a"), { displayName: "Ama", avatarPath: "a/b.png" });
+  assert.equal(buildJoinProfile(null, "kofi@example.com", "k").displayName, "kofi");
+  assert.equal(buildJoinProfile(null, null, "k").displayName, "Venture friend");
+});
+
+test("a joiner's photo path pointing at someone else's folder is dropped", () => {
+  assert.equal(
+    buildJoinProfile({ avatar_path: "victim/profile.webp" }, "x@y.z", "me").avatarPath,
+    null
+  );
+});
+
+test("ownAvatarPath keeps only paths in the person's own folder", () => {
+  assert.equal(ownAvatarPath("me/profile.webp", "me"), "me/profile.webp");
+  assert.equal(ownAvatarPath("someone/profile.webp", "me"), null);
+  assert.equal(ownAvatarPath("me-not/profile.webp", "me"), null);
+  assert.equal(ownAvatarPath("me/../someone/profile.webp", "me"), null);
+  assert.equal(ownAvatarPath("me/" + "x".repeat(300), "me"), null);
+  assert.equal(ownAvatarPath(null, "me"), null);
+  assert.equal(ownAvatarPath("me/profile.webp", ""), null);
 });

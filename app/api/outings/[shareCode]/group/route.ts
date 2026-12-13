@@ -32,6 +32,7 @@ import {
   buildJoinProfile,
   buildVibeContribution,
   isRecord,
+  ownAvatarPath,
   parseCollaboration,
   validStopKeys,
   type Budget,
@@ -241,8 +242,9 @@ async function publicState(row: GroupOutingRow, viewerId: string | null) {
   const members = await Promise.all(
     collaboration.members.map(async (member) => {
       let avatarUrl: string | null = null;
-      if (member.avatarPath) {
-        const signed = await admin.storage.from("avatars").createSignedUrl(member.avatarPath, 60 * 20);
+      const avatarPath = ownAvatarPath(member.avatarPath, member.userId);
+      if (avatarPath) {
+        const signed = await admin.storage.from("avatars").createSignedUrl(avatarPath, 60 * 20);
         avatarUrl = signed.data?.signedUrl ?? null;
       }
       return {
@@ -595,7 +597,7 @@ export async function POST(
         .eq("id", user.id)
         .maybeSingle();
       if (profileResult.error) throw profileResult.error;
-      joinProfile = buildJoinProfile(profileResult.data, user.email);
+      joinProfile = buildJoinProfile(profileResult.data, user.email, user.id);
     }
 
     let vibe: GroupVibeContribution | undefined;

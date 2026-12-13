@@ -216,16 +216,37 @@ function refuse(status: 400 | 403 | 409, error: string): GroupActionResult {
   return { ok: false, status, error };
 }
 
+// A photo path is only used if it is in the person's own folder. Users can
+// edit their own profile row directly, so a stored path could point at
+// someone else's photo; group and share pages sign it with the service key.
+export function ownAvatarPath(
+  path: unknown,
+  userId: string
+): string | null {
+  if (
+    typeof path !== "string" ||
+    !userId ||
+    path.length > 260 ||
+    !path.startsWith(`${userId}/`) ||
+    path.split("/").some((part) => part === ".." || part === ".")
+  ) {
+    return null;
+  }
+
+  return path;
+}
+
 // Name and photo shown for someone joining, from their profile row.
 export function buildJoinProfile(
   profile: unknown,
-  email: string | null | undefined
+  email: string | null | undefined,
+  userId: string
 ): { displayName: string; avatarPath: string | null } {
   const row = isRecord(profile) ? profile : {};
   const displayName = typeof row.display_name === "string" ? row.display_name.trim().slice(0, 60) : "";
   return {
     displayName: displayName || email?.split("@")[0] || "Venture friend",
-    avatarPath: typeof row.avatar_path === "string" ? row.avatar_path : null
+    avatarPath: ownAvatarPath(row.avatar_path, userId)
   };
 }
 
