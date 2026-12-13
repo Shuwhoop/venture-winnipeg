@@ -5,7 +5,8 @@ import {
   describeAction,
   describeChanges,
   formatActivityValue,
-  normalizeActivityFilter
+  normalizeActivityFilter,
+  planUndo
 } from "../lib/admin/activity-log.ts";
 
 test("known actions get plain labels, unknown ones are readable", () => {
@@ -59,4 +60,89 @@ test("unknown filters fall back to everything", () => {
   assert.equal(normalizeActivityFilter("import"), "import");
   assert.equal(normalizeActivityFilter("drop table"), "all");
   assert.equal(normalizeActivityFilter(undefined), "all");
+});
+
+const hide = {
+  action: "admin_listing_hide",
+  entityType: "place",
+  previousValue: { status: "published" },
+  newValue: { status: "archived" }
+};
+
+test("undo puts back the earlier status while nothing changed since", () => {
+  const plan = planUndo(hide, { status: "archived", verification_status: "unverified" });
+  assert.deepEqual(plan, {
+    ok: true,
+    update: { status: "published" },
+    before: { status: "archived" }
+  });
+});
+
+test("undo refuses when the listing changed after that entry", () => {
+  const plan = planUndo(hide, { status: "draft", verification_status: "unverified" });
+  assert.equal(plan.ok, false);
+  assert.match(plan.reason, /changed since/);
+});
+
+test("undo refuses edits, imports, other entity types and missing listings", () => {
+  assert.equal(planUndo({ ...hide, action: "admin_listing_update" }, { status: "archived", verification_status: "x" }).ok, false);
+  assert.equal(planUndo({ ...hide, action: "inventory_import_created" }, { status: "archived", verification_status: "x" }).ok, false);
+  assert.equal(planUndo({ ...hide, entityType: "import_batch" }, { status: "archived", verification_status: "x" }).ok, false);
+  assert.equal(planUndo(hide, null).ok, false);
+});
+
+test("verify and publish undoes both status and verification, ignoring other fields", () => {
+  const plan = planUndo(
+    {
+      action: "admin_listing_verify_publish",
+      entityType: "event",
+      previousValue: { status: "draft", verification_status: "unverified" },
+      newValue: {
+        status: "published",
+        verification_status: "official_source",
+        published_at: "2026-12-12T10:00:00Z",
+        source_checked_at: "2026-12-12T10:00:00Z"
+      }
+    },
+    { status: "published", verification_status: "official_source", eventOver: false }
+  );
+  assert.deepEqual(plan.ok && plan.update, {
+    status: "draft",
+    verification_status: "unverified"
+  });
+});
+
+test("undo will not republish an event that is over", () => {
+  const plan = planUndo(
+    { ...hide, entityType: "event" },
+    { status: "archived", verification_status: "unverified", eventOver: true }
+  );
+  assert.equal(plan.ok, false);
+  assert.match(plan.reason, /over/);
+});
+
+test("area changes can be undone, back to empty too", () => {
+  const plan = planUndo(
+    {
+      action: "admin_listing_set_area",
+      entityType: "place",
+      previousValue: { neighbourhood: null },
+      newValue: { neighbourhood: "Osborne Village" }
+    },
+    { status: "published", verification_status: "unverified", neighbourhood: "Osborne Village" }
+  );
+  assert.deepEqual(plan.ok && plan.update, { neighbourhood: null });
+});
+
+test("an undo can itself be undone", () => {
+  const plan = planUndo(
+    {
+      action: "admin_listing_undo",
+      entityType: "place",
+      previousValue: { status: "archived" },
+      newValue: { status: "published", undoneEntryId: 12 }
+    },
+    { status: "published", verification_status: "unverified" }
+  );
+  assert.deepEqual(plan.ok && plan.update, { status: "archived" });
 });

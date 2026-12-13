@@ -2,6 +2,24 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 3 (Undo on the Activity log)
+
+- `/admin/activity` entries now have an **Undo** button for simple changes:
+  hide, back to draft, publish, verify, verify & publish, area change, and
+  an earlier undo (so an undo can be undone). Full-editor edits and
+  imports have no Undo.
+- Rules (`planUndo` in `lib/admin/activity-log.ts`): puts back only
+  `status`, `verification_status`, `neighbourhood`; only while the listing
+  still looks exactly as that change left it ("changed since" otherwise);
+  never republishes an event that is over. The save itself also only
+  applies if those fields are unchanged at that moment.
+- Server action `app/admin/activity/actions.ts`; writes `audit_log`
+  `admin_listing_undo` (source `admin-activity`). Result shows as a
+  message at the top of the page.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 259/259
+  tests (7 new), build. Not tried with real data: hide a test listing,
+  undo it from `/admin/activity`, check it's back.
+
 ## 2026-12-13 — Claude session 27, part 2 (Activity log page)
 
 - New page `/admin/activity` (menu: Other tools → "Activity log"). Reads

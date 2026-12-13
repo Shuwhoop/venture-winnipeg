@@ -97,3 +97,24 @@
   padding-left: 18px;
   font-size: 0.9rem;
 }
+
+.undo {
+  margin-top: 4px;
+}
+
+.undo button {
+  padding: 6px 14px;
+  border: 1.5px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.undo button:hover {
+  border-color: var(--v-primary);
+  color: var(--v-primary);
+}

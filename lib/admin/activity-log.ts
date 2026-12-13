@@ -18,6 +18,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_listing_set_area: "Area changed",
   admin_listing_verify: "Checked and verified",
   admin_listing_verify_publish: "Verified and published",
+  admin_listing_undo: "Undone",
   admin_submission_review: "Submission reviewed",
   submission_draft_created: "Draft made from a submission",
   submission_venue_draft_created: "Venue draft made from a submission",
@@ -31,6 +32,7 @@ const ACTION_LABELS: Record<string, string> = {
 const HIDDEN_FIELDS = new Set([
   "adminEmail",
   "batchId",
+  "undoneEntryId",
   "updated_at",
   "created_at"
 ]);
@@ -119,4 +121,91 @@ export function describeChanges(
     lines: lines.slice(0, MAX_CHANGES),
     more: Math.max(0, lines.length - MAX_CHANGES)
   };
+}
+
+// ---- Undo -----------------------------------------------------------------
+
+// Only simple field changes can be undone. Edits from the full editor touch
+// many fields and stay a job for the editor.
+const UNDOABLE_ACTIONS = new Set([
+  "admin_listing_hide",
+  "admin_listing_restore",
+  "admin_listing_publish",
+  "admin_listing_set_area",
+  "admin_listing_verify",
+  "admin_listing_verify_publish",
+  "admin_listing_undo"
+]);
+
+// Fields undo may put back, all simple values.
+const UNDOABLE_FIELDS = ["status", "verification_status", "neighbourhood"] as const;
+
+export type UndoListingNow = {
+  status: string | null;
+  verification_status: string | null;
+  neighbourhood?: string | null;
+  // Events only: true once the event has finished.
+  eventOver?: boolean;
+};
+
+export type UndoPlan =
+  | { ok: true; update: Record<string, string | null>; before: Record<string, string | null> }
+  | { ok: false; reason: string };
+
+// What undoing one log entry would change, or why it can't. Undo only runs
+// while the listing still looks exactly as that change left it, so a later
+// change is never silently overwritten.
+export function planUndo(
+  entry: { action: string; entityType: string; previousValue: unknown; newValue: unknown },
+  now: UndoListingNow | null
+): UndoPlan {
+  if (!UNDOABLE_ACTIONS.has(entry.action)) {
+    return { ok: false, reason: "This kind of change can't be undone here." };
+  }
+
+  if (entry.entityType !== "place" && entry.entityType !== "event") {
+    return { ok: false, reason: "Only place and event changes can be undone." };
+  }
+
+  if (!now) {
+    return { ok: false, reason: "This listing is no longer in Venture." };
+  }
+
+  const before = asRecord(entry.previousValue);
+  const after = asRecord(entry.newValue);
+  const current = now as Record<string, unknown>;
+  const update: Record<string, string | null> = {};
+  const currentValues: Record<string, string | null> = {};
+
+  for (const field of UNDOABLE_FIELDS) {
+    if (!(field in after) || !(field in before)) continue;
+
+    const previous = before[field];
+    if (previous !== null && typeof previous !== "string") continue;
+    if (sameValue(previous, after[field])) continue;
+
+    if (!sameValue(current[field], after[field])) {
+      return {
+        ok: false,
+        reason: "The listing has changed since, so this can't be undone."
+      };
+    }
+
+    update[field] = previous;
+    currentValues[field] = (current[field] as string | null | undefined) ?? null;
+  }
+
+  if (Object.keys(update).length === 0) {
+    return { ok: false, reason: "There is nothing to put back." };
+  }
+
+  if (update.status === null) {
+    return { ok: false, reason: "The earlier status is unknown." };
+  }
+
+  if (update.status === "published" && now.eventOver) {
+    return { ok: false, reason: "This event is over, so it can't be published again." };
+  }
+
+  return { ok: true, update, before: currentValues };
 }
