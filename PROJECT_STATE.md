@@ -2,6 +2,39 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Safety & bugs review; closed places kept out of outings
+
+- Prince asked for an app review (safety & bugs). Checked: admin routes and
+  actions, profile/delete/export, public forms, newsletter tokens and
+  webhook, database row security (migrations), sign-in redirect, outing
+  listing loading, group outings.
+- Fixed: places marked temporarily/permanently closed (still published,
+  hours on file) could be put into outings. `Listing.openStatus` is now set
+  from `places.open_status`; `isOutingEligible` / `isClosedPlace`
+  (`lib/outings/listing-match.ts`) are used by build, add-stop,
+  replace-stop and the "build around" options list. 3 new tests.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 314/314
+  tests, build.
+
+### What's left from the review (do one at a time)
+1. **Shared links can show made-up text (medium).** `/api/outings/share`
+   saves the plan the browser sends, checking field types only. Fix: reload
+   each stop's listing from the database on share and reject anything not
+   a published listing. Also check `/api/outings/generate/share`.
+2. **Another user's photo via avatar path (low).** Users can update their
+   own `profiles` row directly (`grant update` to authenticated), including
+   `avatar_path`; joining a group signs whatever path is stored. Fix: in the
+   group join, only use an avatar path starting with the joiner's own id
+   (and/or a database check constraint, needs Prince's OK for a migration).
+3. **Outing builder reads only the 220 newest places (low, later).** Fine at
+   ~156 published; past 220 the oldest silently drop out.
+4. **Not reviewed yet:** browser-side code, newsletter sending, import
+   commit logic, storage bucket rules, live database settings (only
+   migration files were read).
+5. **Prince:** click through the ~20 admin features marked "Not tried with
+   real data" in this log, and do one full phone test (sign up, build,
+   save, share, swap, open the shared link logged out).
+
 ## 2026-12-13 — Add stop: no more favouring a repeat of the neighbour
 
 - "Add a stop" scored options by similarity to the stop beside them,

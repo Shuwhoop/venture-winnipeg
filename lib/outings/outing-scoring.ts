@@ -29,7 +29,7 @@ import {
   isAlcoholFocused,
   isPreviouslyVisited,
   matchesAnyTerm,
-  trustedStatuses
+  isOutingEligible
 } from "./listing-match.ts";
 import {
   neighbourhoodMatchesPreference
@@ -460,9 +460,7 @@ export function createCandidate(
   windowEnd: number
 ): Candidate | null {
   if (
-    !trustedStatuses.has(
-      listing.verification
-    )
+    !isOutingEligible(listing)
   ) {
     return null;
   }
