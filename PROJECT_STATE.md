@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Add stop: no more favouring a repeat of the neighbour
+
+- "Add a stop" scored options by similarity to the stop beside them,
+  including +6 for the same category, so adding food after a cafe listed
+  more cafes first. Now `scoreSimilarListing` (`lib/outings/stop-edit.ts`)
+  takes `rewardSameCategory` (false for add, still true for swap/replace),
+  and add-stop subtracts `getRepeatPenalty` against every stop in the plan.
+- Checked: swap shows up to 4 options and remembers swapped-out places;
+  refresh and add also remember what was used. No change needed there.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 313/313
+  tests, build. No new unit test: `stop-edit.ts` uses `@/` imports, which
+  the Node test runner can't load; `getRepeatPenalty` itself is tested.
+
 ## 2026-12-13 — Outing builder: more variety (route-score-v2)
 
 - Prince asked how outings are built and whether they vary enough. Two gaps:

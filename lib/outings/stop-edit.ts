@@ -227,10 +227,16 @@ export function getNormalizedStopTimes(
 }
 
 /** Scores a candidate by how well it fits the draft and how close it is to the target stop. */
+/*
+ * rewardSameCategory: true when replacing a stop (a cafe swapped for
+ * another cafe is what people expect); false when adding a stop next to
+ * one, so the new stop is not pushed toward a repeat of its neighbour.
+ */
 export function scoreSimilarListing(
   listing: Listing,
   targetListing: Listing,
-  draft: OutingDraft
+  draft: OutingDraft,
+  rewardSameCategory = true
 ): {
   score: number;
   matchedInterests: string[];
@@ -270,6 +276,7 @@ export function scoreSimilarListing(
   }
 
   if (
+    rewardSameCategory &&
     normalize(
       listing.category
     ) ===

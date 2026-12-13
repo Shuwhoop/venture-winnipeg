@@ -69,6 +69,10 @@ import {
   scoreSimilarListing
 } from "@/lib/outings/stop-edit";
 
+import {
+  getRepeatPenalty
+} from "@/lib/outings/stop-planner";
+
 import type {
   Listing
 } from "@/lib/types";
@@ -640,8 +644,18 @@ async function handleAddStopPost(
           } = scoreSimilarListing(
             listing,
             referenceListing,
-            draft
+            draft,
+            false
           );
+
+          const repeatPenalty =
+            getRepeatPenalty(
+              listing,
+              orderedStops.map(
+                (stop) =>
+                  stop.listing
+              )
+            );
 
           return [
             {
@@ -654,6 +668,7 @@ async function handleAddStopPost(
                 slot.insertionIndex,
               score:
                 score -
+                repeatPenalty -
                 slot.travelPenalty *
                   0.2,
               estimatedCostCad:
