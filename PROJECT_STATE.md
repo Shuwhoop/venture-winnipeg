@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Share links only show real published listings
+
+- Review item 1. `/api/outings/share` saved the plan the browser sent, so a
+  crafted request could put made-up place names and text behind a real
+  Venture link. Now `checkSharedPlan` (`lib/outings/share-check.ts`, pure)
+  swaps every stop's listing for the published one from the database
+  (matched by type and id), refuses the share (409) if a stop isn't
+  published (e.g. an event that has ended), takes the anchor name from the
+  database, and trims title, reasons, warnings and terms.
+- Removed `/api/outings/generate/share`: an older copy of the share route
+  that nothing in the app called but was still public.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 319/319
+  tests (5 new in `tests/share-check.test.mjs`), build. Not tried against
+  the live database: share one outing and open the link logged out.
+
 ## 2026-12-13 — Safety & bugs review; closed places kept out of outings
 
 - Prince asked for an app review (safety & bugs). Checked: admin routes and
@@ -17,10 +32,8 @@ Short running log so each session can pick up without rereading old conversation
   tests, build.
 
 ### What's left from the review (do one at a time)
-1. **Shared links can show made-up text (medium).** `/api/outings/share`
-   saves the plan the browser sends, checking field types only. Fix: reload
-   each stop's listing from the database on share and reject anything not
-   a published listing. Also check `/api/outings/generate/share`.
+1. ~~**Shared links can show made-up text (medium).**~~ Done (next entry
+   above): share now swaps every stop for the published listing.
 2. **Another user's photo via avatar path (low).** Users can update their
    own `profiles` row directly (`grant update` to authenticated), including
    `avatar_path`; joining a group signs whatever path is stored. Fix: in the
