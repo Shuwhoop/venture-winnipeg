@@ -551,3 +551,56 @@
 .setup[open] > summary {
   margin-bottom: 12px;
 }
+
+/* Zine masthead, matching the email. */
+.hero {
+  border-radius: 0;
+  background: #fbf8f1;
+  box-shadow: 6px 6px 0 #1d1a17;
+}
+
+.hero span {
+  font-family: "Courier New", Courier, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1d1a17;
+}
+
+.hero h1 {
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(2rem, 6cqw, 3.4rem);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.hero h1 em {
+  display: block;
+  color: #c8102e;
+  font-style: normal;
+}
+
+.hero p {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.hero nav a {
+  border-radius: 0;
+  font-family: "Courier New", Courier, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 #1d1a17;
+}
+
+.hero nav a:first-child {
+  background: #ffe45c;
+  color: #1d1a17;
+}
+
+.setup {
+  border-radius: 0;
+  background: #fbf8f1;
+  font-family: "Courier New", Courier, monospace;
+}

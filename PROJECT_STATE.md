@@ -1608,3 +1608,19 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   research on city newsletters like 6AM City); header no longer repeats the
   issue title. Phones: top bar scrolls away so it doesn't cover the writing.
 - Checked with a local harness and fake data (desktop + phone screenshots).
+
+## 2026-12-13 — Newsletter + studio: "Winnipeg zine" look
+- Prince: it looked "very AI-made". Picked a hand-made zine style for both.
+- Email (`lib/newsletter/issue-template.ts`): newsprint paper, big Arial Black
+  masthead "THE THURSDAY VENTURE.", masking-tape section labels, red rubber-stamp
+  dates, "@ venue" in typewriter type, big red story numbers, Georgia write-ups,
+  highlighter links, ✂ cut lines between stories, The Move on a highlighter
+  block, a dashed postcard sign-off, square edges. Section lines rewritten in
+  plain words ("If you only do one thing this week, do this."). Tilts only show
+  in Apple Mail; other apps show it straight. Email-safe fonts only.
+- Studio: same look (paper sheets, tape labels, underline inputs, ruled
+  notebook text boxes, big red numbers, typewriter buttons, "The proof"
+  preview). Copy: Page 1 the cover / Page 2 the picks / Page 3 sign-off /
+  Last look. Story dates read "Fri, Dec 18 · 7 PM".
+- Checked with a local harness (desktop 1280 + phone 390). Not checked in
+  Gmail/Outlook: Prince to send himself a test.

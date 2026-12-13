@@ -30,12 +30,12 @@ export default async function NewsletterStudioPage() {
     <main className={styles.page}>
       <header className={styles.hero}>
         <div>
-          <span>THE THURSDAY VENTURE</span>
-          <h1>Newsletter studio</h1>
+          <span>Newsletter studio · Winnipeg, MB</span>
+          <h1>The Thursday <em>Venture.</em></h1>
           <p>
-            Write the issue on the left, watch the real email update on the
-            right. Pull in events from Venture so dates and links are right,
-            then spend your time on why each one is worth going to.
+            Cut, paste and write it like a zine. Pull real events from Venture
+            so the dates are right, then spend your words on why each one is
+            worth putting your boots on for.
           </p>
         </div>
 
