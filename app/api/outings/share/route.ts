@@ -25,6 +25,22 @@ import {
   parseOutingDraft
 } from "@/lib/outings/outing-draft";
 
+import {
+  getListingKey
+} from "@/lib/outings/listing-match";
+
+import {
+  checkSharedPlan
+} from "@/lib/outings/share-check";
+
+import {
+  getPublishedEventListings
+} from "@/lib/data/events";
+
+import {
+  getPublishedPlaceListings
+} from "@/lib/data/places";
+
 function isRecord(
   value: unknown
 ): value is Record<string, unknown> {
@@ -209,12 +225,12 @@ async function handleSharePost(
   const draft =
     parseOutingDraft(body.draft);
 
-  const plan =
+  const sentPlan =
     isGeneratedPlan(body.plan)
       ? body.plan
       : null;
 
-  if (!draft || !plan) {
+  if (!draft || !sentPlan) {
     return NextResponse.json(
       {
         error:
@@ -225,6 +241,47 @@ async function handleSharePost(
       }
     );
   }
+
+  /*
+   * The plan comes from the browser: swap each stop for the real published
+   * listing, so a share link can only ever show Venture's own data.
+   */
+  const [
+    publishedEvents,
+    publishedPlaces
+  ] = await Promise.all([
+    getPublishedEventListings(1000),
+    getPublishedPlaceListings(1000)
+  ]);
+
+  const checked =
+    checkSharedPlan(
+      sentPlan,
+      new Map(
+        [
+          ...publishedEvents,
+          ...publishedPlaces
+        ].map((listing) => [
+          getListingKey(listing),
+          listing
+        ])
+      )
+    );
+
+  if (!checked.ok) {
+    return NextResponse.json(
+      {
+        error:
+          checked.error
+      },
+      {
+        status: 409
+      }
+    );
+  }
+
+  const plan =
+    checked.plan;
 
   try {
     const supabase =
