@@ -34,6 +34,10 @@ import {
 } from "@/lib/outings/share-check";
 
 import {
+  ownAvatarPath
+} from "@/lib/outings/group-collaboration";
+
+import {
   getPublishedEventListings
 } from "@/lib/data/events";
 
@@ -320,10 +324,10 @@ async function handleSharePost(
                   displayName ||
                   user.email?.split("@")[0] ||
                   "Venture host",
-                avatarPath:
-                  typeof profileResult.data?.avatar_path === "string"
-                    ? profileResult.data.avatar_path
-                    : null,
+                avatarPath: ownAvatarPath(
+                  profileResult.data?.avatar_path,
+                  user.id
+                ),
                 role: "host",
                 rsvp: "going",
                 joinedAt: new Date().toISOString()

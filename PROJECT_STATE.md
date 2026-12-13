@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Group/share photos: only the person's own avatar
+
+- Review item 2. Users can update their own `profiles` row directly, so
+  `avatar_path` could point at someone else's photo; joining a group (or
+  sharing as host) copied it and the group page signed it with the service
+  key. New pure `ownAvatarPath` (`lib/outings/group-collaboration.ts`)
+  keeps a path only if it is in the person's own folder (no `..`, max 260).
+  Used in the group join, the share host, and when the group page signs
+  photos (covers groups joined before this fix). The profile page signs
+  with the user's own client, so storage rules already protect it.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 321/321
+  tests (2 new), build.
+
 ## 2026-12-13 — Share links only show real published listings
 
 - Review item 1. `/api/outings/share` saved the plan the browser sent, so a
@@ -34,11 +47,7 @@ Short running log so each session can pick up without rereading old conversation
 ### What's left from the review (do one at a time)
 1. ~~**Shared links can show made-up text (medium).**~~ Done (next entry
    above): share now swaps every stop for the published listing.
-2. **Another user's photo via avatar path (low).** Users can update their
-   own `profiles` row directly (`grant update` to authenticated), including
-   `avatar_path`; joining a group signs whatever path is stored. Fix: in the
-   group join, only use an avatar path starting with the joiner's own id
-   (and/or a database check constraint, needs Prince's OK for a migration).
+2. ~~**Another user's photo via avatar path (low).**~~ Done (entry above).
 3. **Outing builder reads only the 220 newest places (low, later).** Fine at
    ~156 published; past 220 the oldest silently drop out.
 4. **Not reviewed yet:** browser-side code, newsletter sending, import
