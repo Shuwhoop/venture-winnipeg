@@ -409,3 +409,138 @@
 .templateLinks a {
   color: var(--v-ink);
 }
+
+/* Venue picker (event form) */
+.venuePicker {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.venueResults {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1.5px solid var(--v-ink);
+  border-radius: 12px;
+  background: var(--v-surface);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--v-ink) 18%, transparent);
+}
+
+.venueResults ul {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.venueOption {
+  display: grid;
+  gap: 2px;
+  border-radius: 9px;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+.venueOption[aria-selected="true"] {
+  background: var(--v-accent-soft);
+}
+
+.venueMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--v-muted);
+  font-size: 0.86rem;
+}
+
+.venueStatus {
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: var(--v-warning-soft);
+  color: var(--v-ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.venueEmpty {
+  margin: 0;
+  padding: 10px 14px 4px;
+  color: var(--v-muted);
+}
+
+.venueAdd {
+  display: block;
+  border-top: 1px solid var(--v-line);
+  padding: 11px 14px;
+  color: var(--v-ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.venueAdd:hover,
+.venueAdd:focus-visible {
+  background: var(--v-accent-soft);
+}
+
+.venueRecent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--v-muted);
+  font-size: 0.86rem;
+}
+
+.venueRecent button {
+  border: 1.5px solid var(--v-line);
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.venueCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1.5px solid var(--v-ink);
+  border-radius: 11px;
+  padding: 10px 12px;
+  background: var(--v-surface);
+}
+
+.venueCardText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.venueChange {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.venueNotice {
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.86rem;
+}
+
+.venueNotice:empty {
+  display: none;
+}

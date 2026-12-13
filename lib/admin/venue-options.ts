@@ -3,16 +3,17 @@ import "server-only";
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import type { VenueOption } from "@/lib/admin/venue-search";
 
 /**
- * Place names for the event form's venue autocomplete. The importer matches
- * venues by exact (normalized) name, so suggesting real names avoids misses.
+ * Places for the event form's venue picker. The form sends the chosen
+ * place's slug, which is unique, so the importer can't match the wrong one.
  */
-export async function getVenueNameOptions(): Promise<string[]> {
+export async function getVenueOptions(): Promise<VenueOption[]> {
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase
     .from("places")
-    .select("name")
+    .select("slug,name,neighbourhood,address_line1,status")
     .order("name", { ascending: true })
     .limit(5000);
 
@@ -21,11 +22,13 @@ export async function getVenueNameOptions(): Promise<string[]> {
     return [];
   }
 
-  return Array.from(
-    new Set(
-      (data ?? [])
-        .map((place) => String(place.name ?? "").trim())
-        .filter(Boolean)
-    )
-  );
+  return (data ?? [])
+    .map((place) => ({
+      slug: String(place.slug ?? "").trim(),
+      name: String(place.name ?? "").trim(),
+      neighbourhood: place.neighbourhood ? String(place.neighbourhood) : null,
+      address: place.address_line1 ? String(place.address_line1) : null,
+      status: String(place.status ?? "draft")
+    }))
+    .filter((place) => place.slug && place.name);
 }
