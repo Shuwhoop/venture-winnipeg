@@ -3,7 +3,8 @@
  * ordered slots (stop-sequence.ts) and scored candidates
  * (outing-scoring.ts), choose a listing for each slot, fit it around any
  * fixed-time event, and keep travel, opening hours and budget in mind.
- * Moved unchanged from app/api/outings/generate/route.ts.
+ * Moved from app/api/outings/generate/route.ts; variety rules added in
+ * route-score-v2.
  */
 import type {
   OutingDraft
@@ -79,6 +80,63 @@ export function getCandidateForSlot(
     );
 }
 
+/*
+ * Variety rules (route-score-v2).
+ * A stop that repeats the category or place type of a stop already in
+ * the outing loses points, so two cafes rarely land in the same plan.
+ * The penalty is bigger than the near-tie margin, so a repeat loses close
+ * calls, but a strong must-include match (+12) still wins.
+ */
+export const REPEAT_TYPE_PENALTY = 8;
+
+/*
+ * Outside surprise mode, stops within this many points of the best one
+ * count as equally good, and one of them is picked at random. Small
+ * enough that a clearly better fit (one more matched interest is +6)
+ * still always wins.
+ */
+export const NEAR_TIE_MARGIN = 4;
+
+function getTypeLabels(
+  listing: Listing
+): string[] {
+  return [
+    listing.category,
+    listing.placeType
+  ]
+    .map((value) =>
+      (value ?? "")
+        .trim()
+        .toLowerCase()
+    )
+    .filter(Boolean);
+}
+
+export function getRepeatPenalty(
+  listing: Listing,
+  chosenListings: Listing[]
+): number {
+  const labels =
+    getTypeLabels(listing);
+
+  if (labels.length === 0) {
+    return 0;
+  }
+
+  const repeats =
+    chosenListings.some(
+      (chosen) =>
+        getTypeLabels(chosen).some(
+          (label) =>
+            labels.includes(label)
+        )
+    );
+
+  return repeats
+    ? REPEAT_TYPE_PENALTY
+    : 0;
+}
+
 function chooseProposal(
   proposals: Array<{
     stop: ProposedStop;
@@ -100,11 +158,39 @@ function chooseProposal(
   }
 
   if (
-    draft.buildMethod !==
-      "surprise" ||
     ordered.length === 1
   ) {
     return ordered[0].stop;
+  }
+
+  if (
+    draft.buildMethod !==
+      "surprise"
+  ) {
+    /*
+     * Same choices should not always give the same outing: pick at
+     * random among the stops that are about as good as the best one.
+     */
+    const bestScore =
+      ordered[0].contextualScore;
+
+    const nearTies =
+      ordered.filter(
+        (proposal) =>
+          proposal.contextualScore >=
+            bestScore -
+            NEAR_TIE_MARGIN
+      );
+
+    return nearTies[
+      Math.min(
+        Math.floor(
+          Math.random() *
+          nearTies.length
+        ),
+        nearTies.length - 1
+      )
+    ].stop;
   }
 
   /*
@@ -152,7 +238,8 @@ export function chooseForwardStop(
     | Listing
     | null,
   currentCost: number,
-  budgetLimit: number | null
+  budgetLimit: number | null,
+  chosenListings: Listing[] = []
 ): ProposedStop | null {
   const proposals:
     Array<{
@@ -269,7 +356,11 @@ export function chooseForwardStop(
       },
       contextualScore:
         candidate.score -
-        travelMinutes * 0.22
+        travelMinutes * 0.22 -
+        getRepeatPenalty(
+          candidate.listing,
+          chosenListings
+        )
     });
   }
 
@@ -288,7 +379,8 @@ export function chooseBackwardStop(
   windowStart: number,
   nextListing: Listing,
   currentCost: number,
-  budgetLimit: number | null
+  budgetLimit: number | null,
+  chosenListings: Listing[] = []
 ): ProposedStop | null {
   const proposals:
     Array<{
@@ -400,7 +492,11 @@ export function chooseBackwardStop(
       },
       contextualScore:
         candidate.score -
-        travelMinutes * 0.22
+        travelMinutes * 0.22 -
+        getRepeatPenalty(
+          candidate.listing,
+          chosenListings
+        )
     });
   }
 
@@ -608,7 +704,11 @@ export function buildPlanForSlots(
               windowStart,
               nextListing,
               currentCost,
-              budgetLimit
+              budgetLimit,
+              stops.map(
+                (stop) =>
+                  stop.candidate.listing
+              )
             );
 
           if (!selected) {
@@ -657,7 +757,11 @@ export function buildPlanForSlots(
               windowEnd,
               previousListing,
               currentCost,
-              budgetLimit
+              budgetLimit,
+              stops.map(
+                (stop) =>
+                  stop.candidate.listing
+              )
             );
 
           if (!selected) {
@@ -717,7 +821,11 @@ export function buildPlanForSlots(
         windowEnd,
         previousListing,
         currentCost,
-        budgetLimit
+        budgetLimit,
+        stops.map(
+          (stop) =>
+            stop.candidate.listing
+        )
       );
 
     if (!selected) {

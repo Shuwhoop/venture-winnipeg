@@ -39,7 +39,7 @@ import {
 } from "./stop-planner.ts";
 
 export const RECOMMENDATION_VERSION =
-  "route-score-v1";
+  "route-score-v2";
 
 export type GeneratePlanFailure = {
   ok: false;
