@@ -174,9 +174,16 @@ function sharedWords(a: string, b: string): number {
  * mostly the same words in the name. The first place in each group (by
  * verification, then name) is treated as the one to keep.
  */
-export function findDuplicates(places: readonly AuditPlace[]): Map<string, AuditPlace> {
-  const duplicateOf = new Map<string, AuditPlace>();
-  const verificationRank = (place: AuditPlace) =>
+export type DuplicatePlace = Pick<
+  AuditPlace,
+  "id" | "name" | "verification_status" | "address_line1" | "latitude" | "longitude"
+>;
+
+export function findDuplicates<T extends DuplicatePlace>(
+  places: readonly T[]
+): Map<string, T> {
+  const duplicateOf = new Map<string, T>();
+  const verificationRank = (place: DuplicatePlace) =>
     place.verification_status === "unverified" ? 1 : 0;
   const ordered = [...places].sort(
     (a, b) =>
@@ -232,6 +239,26 @@ export function findDuplicates(places: readonly AuditPlace[]): Map<string, Audit
   }
 
   return duplicateOf;
+}
+
+/**
+ * The same matches as findDuplicates, as groups: the keeper first, then the
+ * places that look like copies of it.
+ */
+export function groupDuplicates<T extends DuplicatePlace>(
+  places: readonly T[]
+): T[][] {
+  const groups = new Map<string, T[]>();
+
+  for (const [id, keeper] of findDuplicates(places)) {
+    const copy = places.find((place) => place.id === id);
+
+    if (copy) {
+      groups.set(keeper.id, [...(groups.get(keeper.id) ?? [keeper]), copy]);
+    }
+  }
+
+  return [...groups.values()].sort((a, b) => a[0].name.localeCompare(b[0].name));
 }
 
 /** Audits published places only; drafts aren't visible to anyone yet. */

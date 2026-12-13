@@ -107,3 +107,15 @@ test("a one-word name inside another business's name is not a duplicate", () => 
 
   assert.equal(findings.some((finding) => finding.action === "merge"), false);
 });
+
+test("duplicates come back as groups with the keeper first", () => {
+  const kept = place({ name: "Pancake House", address_line1: "10 Portage Ave" });
+  const copyA = place({ name: "Pancake House", address_line1: "10 Portage Avenue", verification_status: "unverified" });
+  const copyB = place({ name: "The Pancake House", address_line1: "10 Portage Ave", verification_status: "unverified" });
+  const other = place({ name: "Umi Sushi", address_line1: "360 Main St" });
+  const groups = audit.groupDuplicates([copyA, other, kept, copyB]);
+
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0][0].id, kept.id);
+  assert.deepEqual(new Set(groups[0].map((member) => member.id)), new Set([kept.id, copyA.id, copyB.id]));
+});
