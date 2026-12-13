@@ -1637,11 +1637,14 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   every 10 minutes. New styles in `app/newsletter/zine.module.css` (the old
   `page.module.css` is still used by confirm/unsubscribe).
 - Helpers `formatIssueDate` / `formatIssueTime` in `editorial-draft.ts`, tested.
-- Found, not changed: `GET /api/newsletter/public/issues` and `/issues/<slug>`
-  return the latest **draft** issue to anyone (as "in_progress"). Ask Prince
-  whether that's wanted; if not, limit them to sent issues.
+- Found: `GET /api/newsletter/public/issues` and `/issues/<slug>` returned the
+  latest **draft** issue to anyone. Fixed next (below).
 - Checked locally with a fake database (desktop + phone).
 
+## 2026-12-13 — Newsletter drafts no longer public
+- `lib/newsletter/public-issues.ts` now only returns issues with
+  `status = sent` (list and single issue, filtered in the query). The public
+  JSON endpoints and the `/newsletter` pages can no longer show a draft.
 ## 2026-12-13 — Listings: hidden listings now show in the Hidden tab
 - Bug (Prince's screenshot): hiding a listing worked (off the public site),
   but the Hidden tab stayed at 0 and the listing vanished from the hub, so it

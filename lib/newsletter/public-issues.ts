@@ -60,46 +60,22 @@ function toSummary(row: IssueRow): PublicNewsletterIssueSummary {
   };
 }
 
-async function getLatestDraftRow() {
-  const supabase = getSupabaseAdminClient();
-  const result = await supabase
-    .from("newsletter_issues")
-    .select("id,title,slug,subject,preheader,intro,status,sent_at,updated_at,closing_note")
-    .eq("status", "draft")
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (result.error) {
-    console.error("Public newsletter draft lookup failed", result.error);
-    throw new Error("Venture could not load the current issue.");
-  }
-
-  return (result.data as IssueRow | null) ?? null;
-}
-
+// Only issues that were sent to subscribers. Drafts are never public.
 export async function getPublicNewsletterIssueSummaries(): Promise<PublicNewsletterIssueSummary[]> {
   const supabase = getSupabaseAdminClient();
-
-  const [latestDraft, sentResult] = await Promise.all([
-    getLatestDraftRow(),
-    supabase
-      .from("newsletter_issues")
-      .select("id,title,slug,subject,preheader,intro,status,sent_at,updated_at")
-      .eq("status", "sent")
-      .order("sent_at", { ascending: false })
-      .limit(24),
-  ]);
+  const sentResult = await supabase
+    .from("newsletter_issues")
+    .select("id,title,slug,subject,preheader,intro,status,sent_at,updated_at")
+    .eq("status", "sent")
+    .order("sent_at", { ascending: false })
+    .limit(24);
 
   if (sentResult.error) {
     console.error("Public newsletter archive lookup failed", sentResult.error);
     throw new Error("Venture could not load the issue archive.");
   }
 
-  const sent = ((sentResult.data || []) as IssueRow[]).map(toSummary);
-  const current = latestDraft ? [toSummary(latestDraft)] : [];
-
-  return [...current, ...sent.filter((issue) => issue.id !== latestDraft?.id)];
+  return ((sentResult.data || []) as IssueRow[]).map(toSummary);
 }
 
 export async function getPublicNewsletterIssue(slug: string): Promise<PublicNewsletterIssue | null> {
@@ -109,6 +85,7 @@ export async function getPublicNewsletterIssue(slug: string): Promise<PublicNews
     .from("newsletter_issues")
     .select("id,title,slug,subject,preheader,intro,status,sent_at,updated_at,closing_note")
     .eq("slug", slug)
+    .eq("status", "sent")
     .maybeSingle();
 
   if (issueResult.error) {
@@ -119,12 +96,7 @@ export async function getPublicNewsletterIssue(slug: string): Promise<PublicNews
   const row = (issueResult.data as IssueRow | null) ?? null;
   if (!row) return null;
 
-  if (row.status === "draft") {
-    const latestDraft = await getLatestDraftRow();
-    if (!latestDraft || latestDraft.id !== row.id) return null;
-  } else if (row.status !== "sent") {
-    return null;
-  }
+  if (row.status !== "sent") return null;
 
   const itemsResult = await supabase
     .from("newsletter_issue_items")
