@@ -1539,3 +1539,14 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - Left for later: ~40 unused small exports; very large files (outing results
   page 3,124 lines, Explore CSS 2,982, globals.css 2,311) — split only when
   working in them.
+
+## 2026-12-13 — Admin Reports crash: show the reason
+- `/admin/reports` showed the "That part did not load" crash page in
+  production. Page and query code unchanged since Dec 9; columns match the
+  `reports` table in migrations. Can't see production logs from a cloud
+  session, so the page now shows "Reports could not be loaded. <reason>"
+  (same `describeLoadError` pattern as admin home) and logs the error.
+  Unknown `?status=` values fall back to "open" instead of failing the query.
+- Suspect: the live database may not grant the server account access to
+  `reports` (no migration grants it, unlike places/sources). Confirm from the
+  reason before writing a fix.
