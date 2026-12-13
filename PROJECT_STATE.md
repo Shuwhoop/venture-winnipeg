@@ -1653,3 +1653,7 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   archived listings. New filter value `status: "everything"` in
   `lib/admin/data-health.ts`; the Listings page uses it. Data-health pages
   keep their old behaviour.
+
+- Dec 13 2026: Prince fixed 529 Wellington's neighbourhood (Wellington
+  Crescent) and hid the test place `prince-panashe-malimbiza` himself in the
+  admin. Both audit leftovers are closed.
