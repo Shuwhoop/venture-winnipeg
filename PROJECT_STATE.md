@@ -1550,3 +1550,9 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - Suspect: the live database may not grant the server account access to
   `reports` (no migration grants it, unlike places/sources). Confirm from the
   reason before writing a fix.
+- Cause found (Prince's screenshot): `42501 · permission denied for table
+  reports`. New migration `20261213200000_grant_service_role_reports.sql`
+  grants service_role select/insert/update on `reports`. The public "report
+  incorrect info" form inserts through the same account, so it was failing too.
+  Prince pastes the migration into the Supabase SQL Editor (Claude doesn't run
+  production migrations); then reload `/admin/reports` and send a test report.
