@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 4 (review queue keyboard shortcuts)
+
+- `/admin/data-health/review`: one card is highlighted (the first one;
+  click a card to pick it). Keys act on it: J/↓ next, K/↑ back, O open
+  official source (new tab), V verify, P verify & publish (drafts only),
+  H hide (still asks to confirm), E edit. After V/P the card leaves and
+  the next one is highlighted. Keys do nothing while typing in a field
+  or with Ctrl/Cmd/Alt, and V/P/O need a source link (same as buttons).
+  A key hint line shows above the cards; hidden on phones.
+- Files: `lib/admin/review-shortcuts.ts` (pure, 6 tests in
+  `tests/review-shortcuts.test.mjs`), `review-queue.tsx`, `review.module.css`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 265/265
+  tests, build. Not tried in a browser (needs admin login): on the
+  preview, press J a few times, then V on a live listing.
+
 ## 2026-12-13 — Claude session 27, part 3 (Undo on the Activity log)
 
 - `/admin/activity` entries now have an **Undo** button for simple changes:

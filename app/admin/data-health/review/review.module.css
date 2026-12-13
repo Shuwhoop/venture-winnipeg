@@ -168,3 +168,38 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* The card keyboard shortcuts act on. */
+.current {
+  border-color: var(--v-primary);
+  box-shadow: 0 0 0 2px var(--v-primary);
+}
+
+.keys {
+  margin: -6px 0 14px;
+  color: var(--v-muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.keys kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+/* Phones and tablets have no keyboard: no hint, no highlight. */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+
+  .current {
+    border-color: var(--v-line);
+    box-shadow: none;
+  }
+}
