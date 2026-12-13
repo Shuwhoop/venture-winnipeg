@@ -3,6 +3,7 @@ import "server-only";
 import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 import type { VenueOption } from "@/lib/admin/venue-search";
 
 /**
@@ -11,11 +12,14 @@ import type { VenueOption } from "@/lib/admin/venue-search";
  */
 export async function getVenueOptions(): Promise<VenueOption[]> {
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("places")
-    .select("slug,name,neighbourhood,address_line1,status")
-    .order("name", { ascending: true })
-    .limit(5000);
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("places")
+      .select("slug,name,neighbourhood,address_line1,status")
+      .order("name", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
   if (error) {
     console.error("Venue options could not be loaded", error);
