@@ -1566,3 +1566,8 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - One-click buttons: Fix the listing (editor, returns here), ✓ Mark fixed,
   Not a problem, Checking…; Reopen on finished ones; optional note saved
   with whichever button is pressed. Same PATCH API as before.
+- Gotcha found: `.gitignore` had `reports/`, which hid EVERY folder named
+  reports, so `app/admin/reports/reports.module.css` was never committed and
+  Vercel failed ("Can't resolve './reports.module.css'"); local builds passed
+  because the file was on disk. Now `/reports/` (top-level private folder only).
+  Checked with a build from a fresh clone.
