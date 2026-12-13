@@ -1,5 +1,16 @@
+// Imports data/winnipeg-restaurants.json into places, sources and
+// listing_sources.
+//
+//   node scripts/import-restaurants.mjs            preview only (default)
+//   node scripts/import-restaurants.mjs --write    apply
+//
+// .env.local points at PRODUCTION. With --write it first saves the current
+// rows it will touch to reports/undo-import-restaurants-<time>.json.
+
 import {
-  readFile
+  mkdir,
+  readFile,
+  writeFile
 } from "node:fs/promises";
 
 import {
@@ -36,8 +47,13 @@ const dataFile =
     "winnipeg-restaurants.json"
   );
 
-const dryRun =
+// Preview unless --write is given. --dry-run is still accepted and means
+// preview, so old notes keep working.
+const write =
   process.argv.includes(
+    "--write"
+  ) &&
+  !process.argv.includes(
     "--dry-run"
   );
 
@@ -1025,6 +1041,164 @@ async function importRestaurant(
   );
 }
 
+async function findExistingPlaces(
+  supabase,
+  slugs
+) {
+  const {
+    data,
+    error
+  } =
+    await supabase
+      .from("places")
+      .select("*")
+      .in("slug", slugs);
+
+  if (error) {
+    throw new Error(
+      `Could not read existing places: ${error.message}`
+    );
+  }
+
+  return data ?? [];
+}
+
+// Read-only: says which places would be created and which overwritten.
+async function preview(dataset) {
+  const slugs =
+    dataset.restaurants.map(
+      (restaurant) => restaurant.slug
+    );
+  let existingSlugs = null;
+
+  try {
+    const existing =
+      await findExistingPlaces(
+        createAdminClient(),
+        slugs
+      );
+    existingSlugs =
+      new Set(
+        existing.map((place) => place.slug)
+      );
+  } catch (error) {
+    console.log(
+      `(Could not check the database, so new/update is unknown: ${
+        error instanceof Error ? error.message : error
+      })`
+    );
+  }
+
+  for (const restaurant of dataset.restaurants) {
+    const label =
+      existingSlugs === null
+        ? "IMPORT"
+        : existingSlugs.has(restaurant.slug)
+          ? "UPDATE (overwrites existing)"
+          : "NEW";
+
+    console.log(
+      `PREVIEW ${label}: ${restaurant.name} (${restaurant.slug})`
+    );
+  }
+
+  console.log(
+    "\nPreview only. No database changes were made. Add --write to apply."
+  );
+}
+
+// Saves every row the import may change, before changing anything.
+// Places listed under "willCreate" are new: undo those by hiding them
+// (status archived), never by deleting.
+async function saveUndoFile(
+  supabase,
+  dataset
+) {
+  const slugs =
+    dataset.restaurants.map(
+      (restaurant) => restaurant.slug
+    );
+  const places =
+    await findExistingPlaces(
+      supabase,
+      slugs
+    );
+  const existingSlugs =
+    new Set(
+      places.map((place) => place.slug)
+    );
+  const placeIds =
+    places.map((place) => place.id);
+  const sourceNames = [
+    ...new Set(
+      dataset.restaurants.flatMap(
+        (restaurant) =>
+          restaurant.sources.map(
+            (source) => source.name
+          )
+      )
+    )
+  ];
+
+  const listingSources =
+    placeIds.length === 0
+      ? { data: [], error: null }
+      : await supabase
+        .from("listing_sources")
+        .select("*")
+        .eq("entity_type", "place")
+        .in("entity_id", placeIds);
+  const sources =
+    sourceNames.length === 0
+      ? { data: [], error: null }
+      : await supabase
+        .from("sources")
+        .select("*")
+        .in("name", sourceNames);
+
+  if (listingSources.error || sources.error) {
+    throw new Error(
+      `Could not save the undo file: ${
+        (listingSources.error ?? sources.error).message
+      }`
+    );
+  }
+
+  const stamp =
+    new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-");
+  const undoPath =
+    join(
+      projectDirectory,
+      "reports",
+      `undo-import-restaurants-${stamp}.json`
+    );
+
+  await mkdir(
+    dirname(undoPath),
+    { recursive: true }
+  );
+  await writeFile(
+    undoPath,
+    JSON.stringify(
+      {
+        savedAt: new Date().toISOString(),
+        willCreate: slugs.filter(
+          (slug) => !existingSlugs.has(slug)
+        ),
+        places,
+        listingSources: listingSources.data ?? [],
+        sources: sources.data ?? []
+      },
+      null,
+      2
+    )
+  );
+
+  return undoPath;
+}
+
 async function main() {
   const dataset =
     await readDataset();
@@ -1033,25 +1207,25 @@ async function main() {
     `Validated ${dataset.restaurants.length} restaurant records.`
   );
 
-  if (dryRun) {
-    for (
-      const restaurant
-      of dataset.restaurants
-    ) {
-      console.log(
-        `DRY RUN: ${restaurant.name} (${restaurant.slug})`
-      );
-    }
-
-    console.log(
-      "Dry run complete. No database changes were made."
-    );
-
+  if (!write) {
+    await preview(dataset);
     return;
   }
 
-  const supabase =
+  const supabaseForUndo =
     createAdminClient();
+  const undoPath =
+    await saveUndoFile(
+      supabaseForUndo,
+      dataset
+    );
+
+  console.log(
+    `Undo file saved first: ${undoPath}`
+  );
+
+  const supabase =
+    supabaseForUndo;
 
   for (
     const restaurant

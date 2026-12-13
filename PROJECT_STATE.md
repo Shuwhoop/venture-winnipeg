@@ -1501,3 +1501,18 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - Data health records now carry latitude/longitude (JSON report gains 2 fields).
 - No "not a duplicate" dismiss yet: a false match stays listed until one name or
   address changes. Add one only if false matches turn out to be common.
+
+## 2026-12-13 — Code check + safer restaurant import script
+- Checked the live code: `npm run check` passes (286 tests, build, 7 known
+  lint warnings); `npm audit` clean; every admin page/route/action is behind
+  the admin check (proxy checks every request); public write routes are rate
+  limited and origin-checked; Resend webhook verifies signatures; public
+  queries only show published listings.
+- Found: `scripts/import-restaurants.mjs` wrote to the database by default
+  (`--dry-run` was opt-in) and could overwrite places with no undo file.
+- Fixed: it now previews by default (marks NEW vs UPDATE when it can read the
+  database) and needs `--write` to apply. With `--write` it first saves the
+  places, listing sources and sources it may touch to
+  `reports/undo-import-restaurants-<time>.json` and stops if it can't.
+  `--dry-run` still means preview. Restore is manual from that file (new
+  places: hide, don't delete).
