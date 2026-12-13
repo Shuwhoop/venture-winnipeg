@@ -317,22 +317,60 @@ function eventIdentityKey(title: unknown, startAt: unknown): string {
   return `${normalizeText(title)}|${parsed ?? normalizeText(startAt)}`;
 }
 
-async function loadExistingInventory(): Promise<ExistingInventory> {
-  const supabase = getSupabaseAdminClient();
+/*
+ * The database returns at most 1000 rows per request (max_rows), so a
+ * single .limit(5000) quietly stopped at 1000 and duplicate checks missed
+ * everything after that. Read every row, a page at a time.
+ */
+const EXISTING_PAGE_SIZE = 1000;
 
+async function fetchAllExisting<T>(
+  table: string,
+  select: string
+): Promise<{ data: T[]; error: { message: string } | null }> {
+  const supabase = getSupabaseAdminClient();
+  const rows: T[] = [];
+
+  for (let from = 0; ; from += EXISTING_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(select)
+      .order("id", { ascending: true })
+      .range(from, from + EXISTING_PAGE_SIZE - 1);
+
+    if (error) {
+      return { data: rows, error };
+    }
+
+    const page = (data ?? []) as unknown as T[];
+    rows.push(...page);
+
+    if (page.length < EXISTING_PAGE_SIZE) {
+      return { data: rows, error: null };
+    }
+  }
+}
+
+async function loadExistingInventory(): Promise<ExistingInventory> {
   const [placesResult, eventsResult, sourcesResult] = await Promise.all([
-    supabase
-      .from("places")
-      .select("id, slug, name, address_line1, overture_place_id")
-      .limit(5000),
-    supabase
-      .from("events")
-      .select("id, slug, title, start_at")
-      .limit(5000),
-    supabase
-      .from("listing_sources")
-      .select("entity_type, entity_id, source_url")
-      .limit(10000)
+    fetchAllExisting<{
+      id: string;
+      slug: string;
+      name: string;
+      address_line1: string | null;
+      overture_place_id: string | null;
+    }>("places", "id, slug, name, address_line1, overture_place_id"),
+    fetchAllExisting<{
+      id: string;
+      slug: string;
+      title: string;
+      start_at: string;
+    }>("events", "id, slug, title, start_at"),
+    fetchAllExisting<{
+      entity_type: string;
+      entity_id: string;
+      source_url: string | null;
+    }>("listing_sources", "entity_type, entity_id, source_url")
   ]);
 
   if (placesResult.error) {
