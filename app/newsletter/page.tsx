@@ -1,120 +1,127 @@
-import type {
-  Metadata
-} from "next";
+import type { Metadata } from "next";
 
 import Link from "next/link";
 
 import NewsletterSignup from "@/components/newsletter-signup/newsletter-signup";
+import { formatIssueDate } from "@/lib/newsletter/editorial-draft";
+import {
+  getPublicNewsletterIssueSummaries,
+  type PublicNewsletterIssueSummary
+} from "@/lib/newsletter/public-issues";
 
-import styles from "./page.module.css";
+import styles from "./zine.module.css";
 
 export const metadata: Metadata = {
-  title:
-    "The Thursday Venture | Venture by Boogie Bangers",
+  title: "The Thursday Venture | Venture by Boogie Bangers",
   description:
-    "A curated Winnipeg city digest covering what is happening now: events, nightlife, food, culture, free finds, local openings, and things worth knowing before the weekend."
+    "A weekly Winnipeg zine in your inbox: the shows, food, free finds and openings actually worth putting your boots on for. Every Thursday."
 };
 
-export default function NewsletterPage() {
+// The archive changes once a week; refresh it every 10 minutes.
+export const revalidate = 600;
+
+async function loadBackIssues(): Promise<PublicNewsletterIssueSummary[]> {
+  try {
+    const issues = await getPublicNewsletterIssueSummaries();
+    // Only issues that were actually sent. Drafts are never shown here.
+    return issues.filter((issue) => issue.status === "published");
+  } catch (error) {
+    console.error("Newsletter back issues could not be loaded", error);
+    return [];
+  }
+}
+
+const inside = [
+  ["The Move", "If you only do one thing this week, do this."],
+  ["This Weekend", "Shows, games, parties, markets. Friday to Sunday, sorted."],
+  ["Lowkey", "Slower, cheaper, a little stranger. Free finds and small rooms."],
+  ["New on Venture", "Places that just opened or just got good."],
+  ["Next Week", "The stuff that sells out. Clip it and stick it on the fridge."]
+] as const;
+
+export default async function NewsletterPage() {
+  const backIssues = await loadBackIssues();
+
   return (
     <main className={styles.page}>
-      <header className={styles.hero}>
-        <span>THE THURSDAY VENTURE</span>
+      <header className={styles.masthead}>
+        <div className={styles.strip}>
+          <span>Winnipeg, MB</span>
+          <span>Out every Thursday</span>
+        </div>
 
         <h1>
-          What is happening in Winnipeg, edited into one useful read.
+          The Thursday
+          <em>Venture.</em>
         </h1>
 
-        <p>
-          Think Winnipeg digest, but with Venture&apos;s own taste. Every week we scan the city, cross-check the details, and pull together the events, parties, food, culture, free finds, openings, and smaller things worth knowing about right now.
+        <p className={styles.dek}>
+          A weekly Winnipeg zine in your inbox. Edited by people who actually
+          go out, checked before it goes out, and short enough to read with
+          your coffee.
         </p>
 
-        <div className={styles.heroBadges}>
-          <span>Thursday delivery</span>
-          <span>Winnipeg-focused</span>
-          <span>No account required</span>
-        </div>
+        <span className={styles.tape}>Free · one email a week · unsubscribe anytime</span>
       </header>
 
-      <section className={styles.purpose}>
-        <div className={styles.sectionLabel}>WHAT IT IS FOR</div>
-
-        <div className={styles.purposeGrid}>
-          <div>
-            <h2>Stop finding out after it already happened.</h2>
-            <p>
-              Winnipeg&apos;s good stuff is scattered across venue calendars, ticket sites, Instagram posts, Facebook events, community pages, Reddit threads, flyers, local media, and word of mouth. The Thursday Venture brings those fragments together while they are still useful.
-            </p>
-          </div>
-
-          <aside>
-            <strong>A city digest, not a giant event database.</strong>
-            <p>
-              We are not trying to dump every listing in Winnipeg into your inbox. We are trying to tell you what feels relevant, interesting, timely, unusual, or genuinely worth leaving the house for.
-            </p>
-          </aside>
-        </div>
-      </section>
-
-      <section className={styles.editionMap}>
-        <div className={styles.sectionLabel}>INSIDE AN EDITION</div>
-        <h2>The city, with a little hierarchy.</h2>
-
-        <div className={styles.editionGrid}>
-          <article><span>01</span><strong>The Move</strong><p>The biggest or most interesting thing happening right now.</p></article>
-          <article><span>02</span><strong>This Weekend</strong><p>Music, parties, sports, comedy, food, markets, culture, and more.</p></article>
-          <article><span>03</span><strong>Lowkey</strong><p>Free finds, smaller rooms, niche events, community things, and quieter gems.</p></article>
-          <article><span>04</span><strong>On the Radar</strong><p>Upcoming openings, next-week events, and things worth knowing before everyone else catches on.</p></article>
-        </div>
-      </section>
-
-      <div id="newsletter-signup" className={styles.signupAnchor}>
+      <div id="newsletter-signup" className={styles.signup}>
         <NewsletterSignup placement="page" />
       </div>
 
-      <section className={styles.promise}>
-        <div><span>🎟️</span><strong>What&apos;s happening</strong><p>Festivals, concerts, parties, sports, comedy, community events, pop-ups, markets, and niche things that deserve attention.</p></div>
-        <div><span>🍜</span><strong>What&apos;s new around town</strong><p>Food, drinks, local openings, temporary menus, neighbourhood finds, and places suddenly worth knowing about.</p></div>
-        <div><span>🧭</span><strong>Venture&apos;s point of view</strong><p>We research broadly, verify the important details, and edit for usefulness instead of ranking whatever got the most promotion.</p></div>
+      <section className={styles.sheet} aria-labelledby="inside-heading">
+        <span className={styles.label}>What&apos;s inside</span>
+        <h2 id="inside-heading">Every issue, roughly in this order.</h2>
+        <ol className={styles.contents}>
+          {inside.map(([name, line], index) => (
+            <li key={name}>
+              <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <strong>{name}</strong>
+                <p>{line}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className={styles.sourcing}>
-        <div>
-          <span className={styles.sectionLabel}>HOW VENTURE FINDS THINGS</span>
-          <h2>We go where Winnipeg actually posts.</h2>
-          <p>
-            Venture checks organizers and venues first, then widens the search across Eventbrite, Instagram, Facebook Events, Reddit, city and community calendars, local media, neighbourhood pages, independent promoters, and smaller organizations. Social posts can be excellent leads, but important details get corroborated before they make the cut.
+      <section className={styles.sheet} aria-labelledby="back-issues-heading">
+        <span className={styles.label}>Back issues</span>
+        <h2 id="back-issues-heading">Read the last few.</h2>
+        {backIssues.length ? (
+          <ul className={styles.issues}>
+            {backIssues.map((issue) => (
+              <li key={issue.id}>
+                <Link href={`/newsletter/${issue.slug}`}>
+                  <span className={styles.stamp}>
+                    {formatIssueDate(issue.sentAt) || "Sent"}
+                  </span>
+                  <strong>{issue.title}</strong>
+                  {issue.preheader || issue.intro ? (
+                    <span className={styles.issueDek}>{issue.preheader || issue.intro}</span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>
+            The first issue is on the press. Sign up above and it lands in
+            your inbox on Thursday.
           </p>
-        </div>
-
-        <div className={styles.sourceCloud} aria-label="Typical newsletter sources">
-          <span>Official venues</span><span>Eventbrite</span><span>Instagram</span><span>Facebook Events</span><span>Reddit</span><span>City calendars</span><span>Community groups</span><span>Local media</span>
-        </div>
+        )}
       </section>
 
-      <section className={styles.accountNote}>
-        <div>
-          <span className={styles.sectionLabel}>THE APP COMES LATER</span>
-          <h2>For now, Venture is the Thursday read.</h2>
-          <p>
-            The larger Venture app is still being built privately. Right now the public experience is intentionally simple: join the newsletter, read the city edit, and send us anything we should know about.
-          </p>
-        </div>
-
-        <div className={styles.accountActions}>
-          <Link href="/submit">Send Venture a find</Link>
-          <a href="#newsletter-signup">Join the newsletter</a>
-        </div>
-      </section>
-
-      <section className={styles.howItWorks}>
-        <span>HOW IT WORKS</span>
-        <h2>Two taps, then Thursdays.</h2>
-
-        <div>
-          <article><strong>1</strong><p>Enter your name and email anywhere Venture shows the newsletter form.</p></article>
-          <article><strong>2</strong><p>Confirm through the email Venture sends you. No silent opt-ins.</p></article>
-          <article><strong>3</strong><p>Get the weekly Winnipeg edit. If Venture missed something, send the lead straight back to us.</p></article>
+      <section className={styles.note}>
+        <span className={styles.label}>A note from us</span>
+        <p>
+          We check venue sites and organisers first, and we only include
+          things we&apos;d tell a friend about. If we missed something good,
+          tell us. That&apos;s half of how the next issue gets made.
+        </p>
+        <p className={styles.signoff}>— Venture, Winnipeg</p>
+        <div className={styles.actions}>
+          <Link className={styles.primary} href="/submit">Tip us off →</Link>
+          <a href="#newsletter-signup">Get it on Thursday →</a>
         </div>
       </section>
     </main>

@@ -289,8 +289,79 @@
   overflow-wrap: anywhere;
 }
 
+/* Newsletter page: zine look, matching the Thursday Venture email. */
 .page {
-  margin-top: 0;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: #fbf8f1;
+  box-shadow: 6px 6px 0 #1d1a17;
+  transform: rotate(0.3deg);
+}
+
+.page::after,
+.page .graphics,
+.page .promiseRow {
+  display: none;
+}
+
+.page .eyebrow {
+  justify-self: start;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 0;
+  background: #ffe45c;
+  color: #1d1a17;
+  font-family: "Courier New", Courier, monospace;
+  letter-spacing: 0.16em;
+  transform: rotate(-1.5deg);
+}
+
+.page .copy h2 {
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.page .copy p {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.page .form input:not([type="checkbox"]) {
+  border: 0;
+  border-bottom: 2px solid #1d1a17;
+  border-radius: 0;
+  background: transparent;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+}
+
+.page .form button {
+  border-radius: 0;
+  background: #c8102e;
+  color: #fff;
+  font-family: "Courier New", Courier, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #1d1a17;
+}
+
+.page .form button:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 #1d1a17;
+}
+
+.page .consent,
+.page .footer {
+  font-family: "Courier New", Courier, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .page .eyebrow {
+    transform: none;
+  }
 }
 
 .profile {

@@ -1,0 +1,156 @@
+/* The Thursday Venture, public pages: a Winnipeg zine on newsprint.
+   Same look as the email. */
+.page {
+  --z-paper: #f4efe4;
+  --z-sheet: #fbf8f1;
+  --z-ink: #1d1a17;
+  --z-ink-soft: #4a433c;
+  --z-muted: #7d7365;
+  --z-rule: #cbbfac;
+  --z-red: #c8102e;
+  --z-tape: #efd9a1;
+  --z-highlight: #ffe45c;
+  --z-heavy: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --z-type: "Courier New", Courier, monospace;
+  --z-serif: Georgia, "Times New Roman", serif;
+
+  container-type: inline-size;
+  display: grid;
+  gap: 34px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 22px 16px 120px;
+  color: var(--z-ink);
+}
+
+.page, .page * { box-sizing: border-box; min-width: 0; }
+
+/* ---------- masthead ---------- */
+.masthead { display: grid; gap: 18px; }
+.strip {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 8px 0;
+  border-top: 2px solid var(--z-ink);
+  border-bottom: 2px solid var(--z-ink);
+  font-family: var(--z-type); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--z-heavy); font-size: clamp(2.8rem, 13cqw, 5.6rem); font-weight: 900;
+  line-height: 0.88; letter-spacing: -0.055em; text-transform: uppercase;
+}
+.masthead h1 em { display: block; color: var(--z-red); font-style: normal; }
+.dek {
+  max-width: 34em; margin: 0;
+  color: var(--z-ink-soft);
+  font-family: var(--z-serif); font-size: 1.2rem; font-style: italic; line-height: 1.55;
+}
+.tape, .label {
+  justify-self: start;
+  padding: 5px 12px;
+  background: var(--z-tape);
+  font-family: var(--z-type); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+.tape { background: var(--z-highlight); transform: rotate(1.2deg); }
+
+/* ---------- sheets of paper ---------- */
+.sheet, .note {
+  display: grid; gap: 14px;
+  padding: 28px 22px 24px;
+  border: 2px solid var(--z-ink);
+  background: var(--z-sheet);
+  box-shadow: 6px 6px 0 var(--z-ink);
+}
+.sheet:nth-of-type(odd) { transform: rotate(-0.3deg); }
+.sheet:nth-of-type(even) { transform: rotate(0.25deg); }
+.sheet h2 {
+  margin: 0;
+  font-family: var(--z-heavy); font-size: clamp(1.5rem, 5cqw, 2.1rem); font-weight: 900;
+  line-height: 1; letter-spacing: -0.035em; text-transform: uppercase;
+}
+
+/* what's inside: a typed contents list */
+.contents { display: grid; margin: 0; padding: 0; list-style: none; border-top: 3px double var(--z-ink); border-bottom: 3px double var(--z-ink); }
+.contents li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 14px 0; border-bottom: 2px dashed var(--z-rule); }
+.contents li:last-child { border-bottom: 0; }
+.number { color: var(--z-red); font-family: var(--z-heavy); font-size: 2.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.06em; }
+.contents strong { font-family: var(--z-heavy); font-size: 1.05rem; text-transform: uppercase; letter-spacing: -0.01em; }
+.contents p { margin: 4px 0 0; color: var(--z-ink-soft); font-family: var(--z-serif); font-size: 1.05rem; line-height: 1.5; }
+
+/* back issues */
+.issues { display: grid; margin: 0; padding: 0; list-style: none; }
+.issues li { border-bottom: 2px dashed var(--z-rule); }
+.issues li:last-child { border-bottom: 0; }
+.issues a { display: grid; gap: 6px; padding: 16px 0; color: var(--z-ink); text-decoration: none; }
+.issues a strong { font-family: var(--z-heavy); font-size: 1.3rem; line-height: 1.1; letter-spacing: -0.02em; }
+.issues a:hover strong, .issues a:focus-visible strong { background: linear-gradient(transparent 55%, var(--z-highlight) 55%); }
+.issueDek { color: var(--z-ink-soft); font-family: var(--z-serif); font-size: 1rem; line-height: 1.5; }
+.stamp {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 2px solid var(--z-red);
+  color: var(--z-red);
+  font-family: var(--z-type); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.empty { margin: 0; color: var(--z-ink-soft); font-family: var(--z-serif); font-size: 1.1rem; font-style: italic; line-height: 1.55; }
+
+/* the postcard */
+.note { border-style: dashed; box-shadow: none; background: #fff; transform: rotate(-0.4deg); }
+.note > p { margin: 0; font-family: var(--z-serif); font-size: 1.15rem; font-style: italic; line-height: 1.6; }
+.note .signoff { color: var(--z-ink-soft); font-family: var(--z-type); font-size: 0.85rem; font-style: normal; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.actions a {
+  flex: 1 1 200px;
+  padding: 14px 12px;
+  border: 2px solid var(--z-ink);
+  background: var(--z-highlight);
+  color: var(--z-ink);
+  font-family: var(--z-type); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em;
+  text-align: center; text-decoration: none; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--z-ink);
+}
+.actions a.primary { background: var(--z-red); color: #fff; }
+.actions a:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--z-ink); }
+
+.signup { scroll-margin-top: 90px; }
+
+/* ---------- a single issue, read on the web ---------- */
+.back {
+  justify-self: start;
+  color: var(--z-ink);
+  font-family: var(--z-type); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.issueTitle { display: grid; gap: 12px; }
+.greeting { margin: 0; font-family: var(--z-serif); font-size: 1.9rem; font-style: italic; }
+.prose p { margin: 0 0 14px; font-family: var(--z-serif); font-size: 1.2rem; line-height: 1.65; }
+.prose p:last-child { margin-bottom: 0; }
+.section { display: grid; gap: 6px; margin-top: 8px; }
+.kicker { margin: 0; color: var(--z-ink-soft); font-family: var(--z-serif); font-size: 1rem; font-style: italic; }
+.story { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 18px 0; border-top: 2px dashed var(--z-rule); }
+.section > .story:first-of-type { border-top: 0; }
+.storyMove { padding: 18px; border: 2px solid var(--z-ink); background: var(--z-highlight); }
+.story h3 { margin: 0; font-family: var(--z-heavy); font-size: 1.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.025em; }
+.story img { display: block; grid-column: 1 / -1; width: 100%; height: auto; border: 2px solid var(--z-ink); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 4px; }
+.venue { color: var(--z-ink-soft); font-family: var(--z-type); font-size: 0.85rem; }
+.storyLink {
+  display: inline-block; margin-top: 8px; padding: 2px 5px;
+  background: var(--z-highlight); color: var(--z-ink);
+  font-family: var(--z-type); font-size: 0.92rem; font-weight: 700;
+}
+.storyMove .storyLink { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .note, .tape, .label, .stamp { transform: none !important; }
+}
+
+@media (max-width: 560px) {
+  .page { gap: 28px; padding: 14px 12px 110px; }
+  .sheet, .note { padding: 24px 16px 20px; transform: none; }
+  .contents li, .story { grid-template-columns: 46px 1fr; }
+  .number { font-size: 1.8rem; }
+  .strip { font-size: 0.64rem; letter-spacing: 0.12em; }
+}
+.story .prose p { font-size: 1.08rem; line-height: 1.6; }

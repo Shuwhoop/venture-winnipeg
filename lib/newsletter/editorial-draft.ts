@@ -397,3 +397,25 @@ export function storyFromListing(
     editorNote: "Added from Venture; check the details are still right."
   };
 }
+
+// "2026-12-19" -> "Sat, Dec 19". Empty for anything that isn't a date.
+export function formatIssueDate(value: string | null | undefined): string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return "";
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  return new Intl.DateTimeFormat("en-CA", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+// "19:00" -> "7 PM", "09:30:00" -> "9:30 AM". Empty for anything else.
+export function formatIssueTime(value: string | null | undefined): string {
+  const match = value?.match(/^(\d{2}):(\d{2})/);
+  if (!match) return "";
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return "";
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour >= 12 ? "PM" : "AM"}`;
+}

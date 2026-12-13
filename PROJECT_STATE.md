@@ -1624,3 +1624,20 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   Last look. Story dates read "Fri, Dec 18 · 7 PM".
 - Checked with a local harness (desktop 1280 + phone 390). Not checked in
   Gmail/Outlook: Prince to send himself a test.
+
+## 2026-12-13 — Public newsletter page: zine look + readable back issues
+- `/newsletter` rewritten in the same Winnipeg zine style as the email
+  (masthead, tape labels, typed contents of an issue, postcard note). Dropped
+  the long marketing copy and emoji cards. Signup form restyled for this page
+  only (`.page` placement); sign-in page form unchanged.
+- New **Back issues** list (sent issues only) and a new web page per issue,
+  `/newsletter/<slug>`: the email's content in the zine style, stories grouped
+  by section, safe links only (`/...` or http(s)), photos only over https.
+  Drafts are never shown on these pages; unknown slugs give 404. Pages refresh
+  every 10 minutes. New styles in `app/newsletter/zine.module.css` (the old
+  `page.module.css` is still used by confirm/unsubscribe).
+- Helpers `formatIssueDate` / `formatIssueTime` in `editorial-draft.ts`, tested.
+- Found, not changed: `GET /api/newsletter/public/issues` and `/issues/<slug>`
+  return the latest **draft** issue to anyone (as "in_progress"). Ask Prince
+  whether that's wanted; if not, limit them to sent issues.
+- Checked locally with a fake database (desktop + phone).
