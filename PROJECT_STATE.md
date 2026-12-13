@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Review: newsletter sending (no changes needed)
+
+- The app never sends a newsletter itself: "broadcast" routes only create a
+  Resend draft (one per issue, refuses a duplicate), and Prince sends from
+  Resend. Test emails go to the admin's own email (issue test) or an
+  address the admin types (template test); both admin-only.
+- Consent (CASL): double opt-in; people are added to the Resend audience
+  only after confirming (confirm is a POST, so email link scanners can't
+  confirm for them). Confirm links last 2 days, unsubscribe links 10 years.
+- Unsubscribe: every issue has Resend's unsubscribe link and the postal
+  address (drafts are refused without `VENTURE_POSTAL_ADDRESS`); emails
+  carry one-click `List-Unsubscribe` headers; the GET link only opens a
+  page, the POST does the unsubscribe, so scanners can't unsubscribe people.
+- Content is HTML-escaped in the issue template.
+
 ## 2026-12-13 — Admin screens: read past the 1000-row cap
 
 - The database returns at most 1000 rows per request, so `.limit(5000)`
@@ -92,8 +107,8 @@ Short running log so each session can pick up without rereading old conversation
 2. ~~**Another user's photo via avatar path (low).**~~ Done (entry above).
 3. **Outing builder reads only the 220 newest places (low, later).** Fine at
    ~156 published; past 220 the oldest silently drop out.
-4. **Not reviewed yet:** browser-side code, newsletter sending, live
-   database settings (only migration files were read). Import: reviewed
+4. **Not reviewed yet:** browser-side code, live database settings (only
+   migration files were read). Newsletter: reviewed 2026-12-13, no problems. Import: reviewed
    2026-12-13 (entry above).
 6. ~~**Same 1000-row cap elsewhere.**~~ Done (entry above).
    Storage rules: reviewed 2026-12-13, no problems (see entry above).
