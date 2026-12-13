@@ -46,4 +46,4 @@ Thumbs.db
 *.backup-*
 
 # Local audit reports (contain listing data)
-reports/
+/reports/
