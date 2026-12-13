@@ -1474,3 +1474,17 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   checks collapse into one "All clear" line; active filter is highlighted.
 - Fixed: "143" wrapping onto two lines, "1 events", "163matching" missing space.
 - UI only; no data or report logic changed. Not seen on a real screen yet.
+
+## 2026-12-13 — Data Health: serious-problem count and easier search
+- "Live but need fixing" became "Live with serious problems": counts only live
+  listings that are wrong or unusable (closed place, past/expired event, no map
+  location, no venue, unreadable hours, no official source). Rules live in
+  `lib/admin/data-health-search.ts`; new `serious=1` filter and
+  `publishedSerious` metric.
+- Repair queue search: big search box, matches name, address/venue,
+  neighbourhood, category, status and problem; every word must match; ignores
+  accents/apostrophes; best name matches first.
+- Dropdowns and "Serious problems only" apply instantly; active filters show as
+  removable chips; problem dropdown hides zero-count problems; listing name links
+  to Repair and shows the address. Fix-list links jump to the results.
+- Tests: `tests/data-health-search.test.mjs`.

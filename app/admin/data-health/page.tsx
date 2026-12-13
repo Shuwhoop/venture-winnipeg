@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin/data-health";
 import { requireVentureAdmin } from "@/lib/auth/admin";
 import HideListingButton from "../listings/hide-listing-button";
+import FilterForm from "./filter-form";
 
 import styles from "./page.module.css";
 
@@ -75,6 +76,7 @@ export default async function DataHealthPage({
   const rawIssue = firstValue(params.issue);
   const rawStatus = firstValue(params.status);
   const rawSearch = firstValue(params.search);
+  const serious = firstValue(params.serious) === "1";
 
   const entityType: "all" | DataHealthEntityType =
     rawType === "place" || rawType === "event" ? rawType : "all";
@@ -98,6 +100,7 @@ export default async function DataHealthPage({
     issue,
     status,
     search: rawSearch,
+    serious,
     limit: 300
   });
 
@@ -124,6 +127,36 @@ export default async function DataHealthPage({
       report.appliedFilter.search
     );
   }
+
+  if (serious) {
+    returnParams.set("serious", "1");
+  }
+
+  const statusLabels: Record<string, string> = {
+    published: "Published",
+    draft: "Draft",
+    closed: "Closed places",
+    expired: "Expired or past",
+    hidden: "Hidden"
+  };
+
+  const activeFilters: { key: string; label: string }[] = [
+    ...(report.appliedFilter.search
+      ? [{ key: "search", label: `“${report.appliedFilter.search}”` }]
+      : []),
+    ...(entityType !== "all"
+      ? [{ key: "type", label: entityType === "place" ? "Places" : "Events" }]
+      : []),
+    ...(status !== "all" ? [{ key: "status", label: statusLabels[status] }] : []),
+    ...(issue !== "all" ? [{ key: "issue", label: formatIssueLabel(issue) }] : []),
+    ...(serious ? [{ key: "serious", label: "Serious problems only" }] : [])
+  ];
+
+  const withoutFilter = (key: string): string => {
+    const next = new URLSearchParams(returnParams);
+    next.delete(key);
+    return `/admin/data-health${next.size > 0 ? `?${next.toString()}` : ""}#repair-queue`;
+  };
 
   const returnTo =
     `/admin/data-health${
@@ -214,12 +247,16 @@ export default async function DataHealthPage({
           </article>
 
           <Link
-            href="?status=published"
-            className={metrics.publishedNeedsAttention > 0 ? styles.statWarning : undefined}
+            href="?status=published&serious=1#repair-queue"
+            className={metrics.publishedSerious > 0 ? styles.statWarning : undefined}
           >
-            <span className={styles.cardLabel}>Live but need fixing</span>
-            <strong>{metrics.publishedNeedsAttention}</strong>
-            <small>Show these →</small>
+            <span className={styles.cardLabel}>Live with serious problems</span>
+            <strong>{metrics.publishedSerious}</strong>
+            <small>
+              Wrong or unusable for visitors.{" "}
+              {metrics.publishedNeedsAttention - metrics.publishedSerious} more
+              have smaller fixes →
+            </small>
           </Link>
 
           <Link href="/admin/data-health/events">
@@ -241,7 +278,7 @@ export default async function DataHealthPage({
             {toFix.map((item) => (
               <li key={item.code}>
                 <Link
-                  href={`?issue=${item.code}`}
+                  href={`?issue=${item.code}#repair-queue`}
                   aria-current={issue === item.code ? "true" : undefined}
                 >
                   <strong>{item.count}</strong>
@@ -261,21 +298,42 @@ export default async function DataHealthPage({
         ) : null}
       </section>
 
-      <form className={styles.filters} method="get">
-        <label>
-          Search
+      <section id="repair-queue" className={styles.resultsHeader}>
+        <div>
+          <h2>Find a listing</h2>
+          <p>
+            {report.totalMatchingRecords === 1
+              ? "1 listing"
+              : `${report.totalMatchingRecords} listings`}
+            {report.records.length < report.totalMatchingRecords
+              ? ` (showing the first ${report.records.length})`
+              : ""}
+            {report.appliedFilter.search
+              ? ", best name matches first."
+              : ", most urgent first."}
+          </p>
+        </div>
+        <time dateTime={report.generatedAt}>
+          Checked {formatDate(report.generatedAt)}
+        </time>
+      </section>
+
+      <FilterForm className={styles.filters}>
+        <label className={styles.searchField}>
+          <span className={styles.srOnly}>Search listings</span>
           <input
             type="search"
             name="search"
             defaultValue={report.appliedFilter.search}
-            placeholder="Listing, category, or neighbourhood"
+            placeholder="Search name, address, neighbourhood, category or problem"
+            autoComplete="off"
           />
         </label>
 
         <label>
           Type
           <select name="type" defaultValue={report.appliedFilter.entityType}>
-            <option value="all">All listings</option>
+            <option value="all">Places and events</option>
             <option value="place">Places</option>
             <option value="event">Events</option>
           </select>
@@ -284,7 +342,7 @@ export default async function DataHealthPage({
         <label>
           Status
           <select name="status" defaultValue={report.appliedFilter.status}>
-            <option value="all">All statuses</option>
+            <option value="all">Any status</option>
             <option value="published">Published</option>
             <option value="draft">Draft</option>
             <option value="closed">Closed places</option>
@@ -294,10 +352,12 @@ export default async function DataHealthPage({
         </label>
 
         <label>
-          Issue
+          Problem
           <select name="issue" defaultValue={report.appliedFilter.issue}>
-            <option value="all">All issues</option>
-            {DATA_HEALTH_ISSUES.map((currentIssue) => (
+            <option value="all">Any problem</option>
+            {DATA_HEALTH_ISSUES.filter(
+              (currentIssue) => (report.issueCounts[currentIssue] ?? 0) > 0 || currentIssue === issue
+            ).map((currentIssue) => (
               <option value={currentIssue} key={currentIssue}>
                 {formatIssueLabel(currentIssue)} (
                 {report.issueCounts[currentIssue] ?? 0})
@@ -306,29 +366,47 @@ export default async function DataHealthPage({
           </select>
         </label>
 
-        <div className={styles.filterActions}>
-          <button type="submit">Apply filters</button>
-          <Link href="/admin/data-health">Clear</Link>
-        </div>
-      </form>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            name="serious"
+            value="1"
+            defaultChecked={serious}
+          />
+          Serious problems only
+        </label>
 
-      <section className={styles.resultsHeader}>
-        <div>
-          <h2>Listing repair queue</h2>
-          <p>
-            Showing {report.records.length} of {report.totalMatchingRecords}{" "}
-            matching records. Public blockers and near-ready listings appear first; drafts follow.
-          </p>
+        <div className={styles.filterActions}>
+          <button type="submit">Search</button>
         </div>
-        <time dateTime={report.generatedAt}>
-          Checked {formatDate(report.generatedAt)}
-        </time>
-      </section>
+      </FilterForm>
+
+      {activeFilters.length > 0 ? (
+        <div className={styles.activeFilters} aria-label="Active filters">
+          {activeFilters.map((filter) => (
+            <Link
+              key={filter.key}
+              href={withoutFilter(filter.key)}
+              aria-label={`Remove filter: ${filter.label}`}
+            >
+              {filter.label} <span aria-hidden="true">×</span>
+            </Link>
+          ))}
+          {activeFilters.length > 1 ? (
+            <Link className={styles.clearAll} href="/admin/data-health#repair-queue">
+              Clear all
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {report.records.length === 0 ? (
         <section className={styles.emptyState}>
-          <h2>No listings match these filters.</h2>
-          <p>Clear one or more filters to widen the repair queue.</p>
+          <h2>No listings found.</h2>
+          <p>
+            Try fewer words, or remove a filter above.{" "}
+            <Link href="/admin/data-health#repair-queue">Clear all filters</Link>
+          </p>
         </section>
       ) : (
         <div className={styles.tableWrap}>
@@ -347,12 +425,21 @@ export default async function DataHealthPage({
               {report.records.map((record) => (
                 <tr key={record.key}>
                   <td data-label="Listing">
-                    <strong>{record.name}</strong>
+                    <Link
+                      className={styles.recordName}
+                      href={`/admin/listings/${record.entityType}/${record.id}?returnTo=${encodeURIComponent(returnTo)}`}
+                    >
+                      {record.name}
+                    </Link>
                     <span>
                       {record.entityType === "place" ? "Place" : "Event"} ·{" "}
-                      {record.category}
+                      {record.category.replaceAll("_", " ")}
                     </span>
-                    <small>{record.neighbourhood ?? "Neighbourhood missing"}</small>
+                    <small>
+                      {[record.locationLabel, record.neighbourhood ?? "Neighbourhood missing"]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                   </td>
                   <td data-label="State">
                     <span className={styles.status}>{record.status}</span>
