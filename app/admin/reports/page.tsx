@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ReportReviewActions
 } from "@/components/admin/report-review-actions";
+import { describeLoadError } from "@/lib/admin/load-error";
 import {
   getReportItems
 } from "@/lib/admin/trust-queues";
@@ -29,6 +30,15 @@ type PageProps = {
     status?: string | string[];
   }>;
 };
+
+const STATUSES = [
+  "open",
+  "triaged",
+  "investigating",
+  "resolved",
+  "rejected",
+  "all"
+];
 
 function first(
   value: string | string[] | undefined
@@ -68,11 +78,22 @@ export default async function ReportsPage({
   searchParams
 }: PageProps) {
   await requireVentureAdmin();
-  const status = first(
+  const requested = first(
     (await searchParams).status
   );
-  const items =
-    await getReportItems(status);
+  // Unknown values would make the database reject the query.
+  const status = STATUSES.includes(requested)
+    ? requested
+    : "open";
+  let items: Awaited<ReturnType<typeof getReportItems>> = [];
+  let loadError: string | null = null;
+
+  try {
+    items = await getReportItems(status);
+  } catch (error) {
+    console.error("Reports could not be loaded", error);
+    loadError = describeLoadError(error);
+  }
 
   return (
     <main className={styles.page}>
@@ -89,14 +110,7 @@ export default async function ReportsPage({
       </header>
 
       <nav className={styles.filters}>
-        {[
-          "open",
-          "triaged",
-          "investigating",
-          "resolved",
-          "rejected",
-          "all"
-        ].map((option) => (
+        {STATUSES.map((option) => (
           <Link
             href={`/admin/reports?status=${option}`}
             className={
@@ -111,7 +125,11 @@ export default async function ReportsPage({
         ))}
       </nav>
 
-      {items.length === 0 ? (
+      {loadError ? (
+        <div className={styles.notice} role="alert">
+          Reports could not be loaded. {loadError}
+        </div>
+      ) : items.length === 0 ? (
         <div className={styles.empty}>
           No reports match this status.
         </div>
