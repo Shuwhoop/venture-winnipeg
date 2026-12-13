@@ -2,6 +2,25 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 5 (Events tidy-up page)
+
+- New page `/admin/data-health/events` (button on Data Health; menu:
+  Other tools → "Events tidy-up"). Three lists of non-hidden events:
+  1. **Finished but still marked live**: "Mark finished" per event or
+     "Mark all N finished" sets status `expired` (rechecked on the server;
+     logged as `admin_listing_expire`, "Marked finished" in Activity).
+     The public site already hides events after `expires_at` (RLS), so
+     this is about honest admin counts, not a public leak.
+  2. **Drafts in the next 14 days**: link to Review & publish.
+  3. **Possible duplicates**: same venue at the same minute, or same title
+     (ignoring case/accents/"the"/punctuation) on the same Winnipeg day.
+     Repeat performances on other days aren't flagged. Hide buttons.
+- Files: `lib/admin/event-tidy.ts` (pure, 7 tests in
+  `tests/event-tidy.test.mjs`), `lib/admin/event-tidy-loader.ts`,
+  `app/admin/data-health/events/`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 272/272
+  tests, build. Not tried with real data (needs admin login).
+
 ## 2026-12-13 — Claude session 27, part 4 (review queue keyboard shortcuts)
 
 - `/admin/data-health/review`: one card is highlighted (the first one;
