@@ -19,6 +19,7 @@ const ACTION_LABELS: Record<string, string> = {
   admin_listing_verify: "Checked and verified",
   admin_listing_verify_publish: "Verified and published",
   admin_listing_undo: "Undone",
+  admin_listing_expire: "Marked finished",
   admin_submission_review: "Submission reviewed",
   submission_draft_created: "Draft made from a submission",
   submission_venue_draft_created: "Venue draft made from a submission",
@@ -134,6 +135,7 @@ const UNDOABLE_ACTIONS = new Set([
   "admin_listing_set_area",
   "admin_listing_verify",
   "admin_listing_verify_publish",
+  "admin_listing_expire",
   "admin_listing_undo"
 ]);
 
