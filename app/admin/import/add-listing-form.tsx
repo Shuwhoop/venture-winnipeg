@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  useCallback,
   useId,
   useMemo,
   useState,
@@ -28,7 +29,10 @@ import {
   type Weekday
 } from "@/lib/admin/listing-form";
 
+import type { VenueOption } from "@/lib/admin/venue-search";
+
 import { commitImport, previewImport } from "./import-client";
+import VenuePicker from "./venue-picker";
 import styles from "./add-listing.module.css";
 
 const PLACE_TYPES = [
@@ -94,6 +98,7 @@ const EMPTY_PLACE: Fields = {
 const EMPTY_EVENT: Fields = {
   title: "",
   venue_name: "",
+  venue_slug: "",
   date: "",
   start_time: "",
   end_time: "",
@@ -116,7 +121,8 @@ type Saved = {
 
 type Props = {
   entityType: ListingEntityType;
-  venueNames: string[];
+  venues: VenueOption[];
+  initialName?: string;
 };
 
 function Field({
@@ -153,12 +159,14 @@ function Field({
   );
 }
 
-export default function AddListingForm({ entityType, venueNames }: Props) {
+export default function AddListingForm({ entityType, venues, initialName = "" }: Props) {
   const idPrefix = useId();
   const id = (name: string) => `${idPrefix}-${name}`;
   const isPlace = entityType === "place";
 
-  const [fields, setFields] = useState<Fields>(isPlace ? EMPTY_PLACE : EMPTY_EVENT);
+  const [fields, setFields] = useState<Fields>(
+    isPlace ? { ...EMPTY_PLACE, name: initialName } : EMPTY_EVENT
+  );
   const [closedDays, setClosedDays] = useState<Weekday[]>([]);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
@@ -180,6 +188,22 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
     }
   }
 
+  const selectVenue = useCallback((venue: VenueOption | null) => {
+    setFields((current) => ({
+      ...current,
+      venue_slug: venue?.slug ?? "",
+      venue_name: venue?.name ?? ""
+    }));
+    if (venue) {
+      setErrors((current) => {
+        if (!current.venue_name) return current;
+        const next = { ...current };
+        delete next.venue_name;
+        return next;
+      });
+    }
+  }, []);
+
   function inputProps(name: string) {
     const fieldErrors = errors[name];
     return {
@@ -198,11 +222,12 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
     const missing: Record<string, string[]> = {};
     const required = isPlace
       ? ["name", "short_description", "address_line1", "source_url"]
-      : ["title", "venue_name", "date", "start_time", "short_description", "source_url"];
+      : ["title", "venue_slug", "date", "start_time", "short_description", "source_url"];
 
     for (const name of required) {
       if (!(fields[name] ?? "").trim()) {
-        missing[name] = ["Required."];
+        if (name === "venue_slug") missing.venue_name = ["Pick the venue from the list."];
+        else missing[name] = ["Required."];
       }
     }
 
@@ -258,6 +283,7 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
     return {
       slug: buildEventSlug(fields.title, fields.date, fields.start_time),
       title: fields.title,
+      venue_slug: fields.venue_slug,
       venue_name: fields.venue_name,
       start_at: startAt,
       end_at: buildEventEnd(fields.date, fields.start_time, fields.end_time) ?? "",
@@ -404,8 +430,6 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
     );
   }
 
-  const venueListId = id("venues");
-
   return (
     <form className={styles.form} onSubmit={(event) => void handleSubmit(event)} noValidate>
       {isPlace ? (
@@ -520,15 +544,16 @@ export default function AddListingForm({ entityType, venueNames }: Props) {
           <Field
             id={id("venue_name")}
             label="Venue"
-            hint="Start typing and pick from the list. If the venue isn't there, add it as a place first."
             errors={errors.venue_name}
           >
-            <input {...inputProps("venue_name")} list={venueListId} autoComplete="off" />
-            <datalist id={venueListId}>
-              {venueNames.map((venue) => (
-                <option key={venue} value={venue} />
-              ))}
-            </datalist>
+            <VenuePicker
+              id={id("venue_name")}
+              initialVenues={venues}
+              selectedSlug={fields.venue_slug ?? ""}
+              onSelect={selectVenue}
+              invalid={Boolean(errors.venue_name?.length)}
+              describedBy={errors.venue_name?.length ? `${id("venue_name")}-error` : undefined}
+            />
           </Field>
 
           <Field id={id("date")} label="Date" errors={errors.date ?? errors.start_at}>

@@ -2,6 +2,27 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Event form: better venue picker
+
+- Prince: adding an event's venue was tricky (browser suggestion list, exact
+  name needed, had to leave the form to add a missing place).
+- New search box (`app/admin/import/venue-picker.tsx`): finds venues from part
+  of the name, street or area, ignoring "the", accents and punctuation. Each
+  result shows area · address and a Draft/Hidden tag. Picked venue shows as a
+  card with "Change". Last 5 venues show as one-tap "Recent" buttons (kept in
+  this browser only).
+- The form now sends the place's slug (unique) as well as its name, so a
+  similar name can't match the wrong place.
+- "Add it as a place" opens the Place form in a new tab with the typed name
+  filled in (`/admin/import?type=place&name=...`). Back on the event tab the
+  list reloads (`venue-actions.ts`, admin only) and the one new place is
+  picked; the event's other fields stay as typed.
+- Files: `lib/admin/venue-search.ts` (pure, 6 tests), `lib/admin/venue-options.ts`,
+  `add-listing-form.tsx`, `page.tsx`, `add-listing.module.css`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 308/308
+  tests, build. Checked with a local harness and fake venues (search, pick,
+  Change, Recent). Not tried with real data: add one event and one new venue.
+
 ## 2026-12-13 — Claude session 27, part 7 (Load opening hours from admin)
 
 - New page `/admin/hours` (menu: Other tools → "Load opening hours").

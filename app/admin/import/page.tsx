@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requireVentureAdmin } from "@/lib/auth/admin";
-import { getVenueNameOptions } from "@/lib/admin/venue-options";
+import { getVenueOptions } from "@/lib/admin/venue-options";
 import type { ListingEntityType } from "@/lib/admin/listing-form";
 
 import AddListingForm from "./add-listing-form";
@@ -39,8 +39,10 @@ export default async function AddToVenturePage({ searchParams }: PageProps) {
   const type: ListingEntityType = firstValue(params.type) === "place" ? "place" : "event";
   const mode: Mode = firstValue(params.mode) === "csv" ? "csv" : "form";
 
-  const venueNames =
-    type === "event" && mode === "form" ? await getVenueNameOptions() : [];
+  const venues =
+    type === "event" && mode === "form" ? await getVenueOptions() : [];
+  // "Venue not here? Add it" opens this page with the typed name filled in.
+  const initialName = type === "place" ? firstValue(params.name).trim().slice(0, 180) : "";
 
   return (
     <main className={styles.page}>
@@ -73,7 +75,7 @@ export default async function AddToVenturePage({ searchParams }: PageProps) {
 
       <section className={styles.panel}>
         {mode === "form" ? (
-          <AddListingForm key={type} entityType={type} venueNames={venueNames} />
+          <AddListingForm key={type} entityType={type} venues={venues} initialName={initialName} />
         ) : (
           <InventoryImportWorkbench key={type} defaultType={type} />
         )}
