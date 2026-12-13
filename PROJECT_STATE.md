@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-12 — Claude session 27 (the "missing" Dec 18–30 events)
+
+- Probably not missing. Imports always save events as **drafts**, and Data
+  Health's "Future events" box counted only *published* events, so 16 new
+  drafts showed as 0. The import code itself looks right (no bug found).
+  Couldn't check the real database from the cloud session.
+- Change: the "Future events" box now also says "N drafts waiting to
+  publish" (`draftFutureEvents` in `lib/admin/data-health.ts`).
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 246/246
+  tests, build.
+- Prince to confirm: `/admin/import/history` should show the batch with 16
+  imported; Data Health filtered to Events + Draft should list them. Then
+  publish them from `/admin/data-health/review`. If the history shows 0
+  imported or failures, send the row messages.
+
 ## 2026-12-12 — Claude session 26, part 5 (Review & publish queue)
 
 - Data Health showed 147 listings "Needs verification" and only 12 usable

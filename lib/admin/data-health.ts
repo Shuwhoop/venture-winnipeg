@@ -102,6 +102,8 @@ export type DataHealthMetrics = {
   unverified: number;
   staleSources: number;
   futureEvents: number;
+  // Current events still waiting as drafts (imports land here).
+  draftFutureEvents: number;
   expiredEvents: number;
 };
 
@@ -744,6 +746,14 @@ function calculateMetrics(records: DataHealthRecord[]): DataHealthMetrics {
     futureEvents: events.filter(
       (record) =>
         record.status === "published" &&
+        !record.issues.some(
+          (current) =>
+            current.code === "past-event" || current.code === "expired-event"
+        )
+    ).length,
+    draftFutureEvents: events.filter(
+      (record) =>
+        record.status === "draft" &&
         !record.issues.some(
           (current) =>
             current.code === "past-event" || current.code === "expired-event"
