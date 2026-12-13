@@ -2,6 +2,24 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Outing builder: more variety (route-score-v2)
+
+- Prince asked how outings are built and whether they vary enough. Two gaps:
+  outside "Surprise me" the same choices always gave the same outing, and two
+  stops of the same type (e.g. two cafes) could land in one plan.
+- `lib/outings/stop-planner.ts`: outside surprise mode, stops within 4 points
+  of the best (`NEAR_TIE_MARGIN`) are picked at random; a clearly better fit
+  (one more interest = +6) still always wins. A stop repeating the category or
+  place type of a stop already in the plan loses 8 points
+  (`REPEAT_TYPE_PENALTY`); a must-include match (+12) still beats that.
+  Hard rules (open, budget, travel, verified) are unchanged.
+- `RECOMMENDATION_VERSION` is now `route-score-v2`, so beta analytics can
+  compare save/share rates before and after.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 313/313
+  tests (5 new in `tests/stop-planner.test.mjs`), build.
+- Later idea (not started): record per-stop swaps/removals as feedback, then
+  a simple learning layer (bandit) once there is enough real use.
+
 ## 2026-12-13 — Event form: better venue picker
 
 - Prince: adding an event's venue was tricky (browser suggestion list, exact
