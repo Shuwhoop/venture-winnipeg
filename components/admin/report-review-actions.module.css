@@ -1,0 +1,92 @@
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--v-line);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.buttons a,
+.buttons button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v-line);
+  border-radius: 11px;
+  padding: 8px 14px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.buttons a.primary {
+  border-color: var(--v-primary);
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+.buttons button.good {
+  border-color: var(--v-open);
+  color: var(--v-open);
+}
+
+.buttons button:hover:not(:disabled),
+.buttons a:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.buttons button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.noteBox summary {
+  width: fit-content;
+  color: var(--v-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.noteBox textarea {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--v-line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: var(--v-surface);
+  color: var(--v-ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.success,
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.success {
+  color: var(--v-open);
+}
+
+.error {
+  color: var(--v-error);
+}
+
+@media (max-width: 520px) {
+  .buttons > * {
+    flex: 1 1 calc(50% - 8px);
+  }
+}

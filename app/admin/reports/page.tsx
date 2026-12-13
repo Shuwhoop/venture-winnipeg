@@ -8,21 +8,30 @@ import {
 } from "@/components/admin/report-review-actions";
 import { describeLoadError } from "@/lib/admin/load-error";
 import {
-  getReportItems
+  countByListing,
+  readReportTab,
+  REPORT_TABS,
+  reportReason,
+  timeAgo
+} from "@/lib/admin/report-queue";
+import {
+  getReportItems,
+  getReportStatusCounts
 } from "@/lib/admin/trust-queues";
 import {
   requireVentureAdmin
 } from "@/lib/auth/admin";
 
-import styles from "../trust-queues.module.css";
+import styles from "./reports.module.css";
 
 export const dynamic =
   "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Incorrect Information Reports | Venture Admin",
+  title:
+    "Reports | Venture Admin",
   description:
-    "Review public reports about incorrect Venture listing information."
+    "Corrections people flagged on Venture listings."
 };
 
 type PageProps = {
@@ -31,96 +40,75 @@ type PageProps = {
   }>;
 };
 
-const STATUSES = [
-  "open",
-  "triaged",
-  "investigating",
-  "resolved",
-  "rejected",
-  "all"
-];
+const STATUS_WORDS: Record<string, string> = {
+  open: "New",
+  triaged: "New",
+  investigating: "Checking",
+  resolved: "Fixed",
+  rejected: "Not a problem"
+};
 
-function first(
-  value: string | string[] | undefined
-): string {
-  return Array.isArray(value)
-    ? value[0] ?? "open"
-    : value ?? "open";
-}
-
-function readable(
-  value: string
-): string {
-  return value
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (letter) =>
-      letter.toUpperCase()
-    );
-}
-
-function formatDate(
-  value: string
-): string {
-  return new Intl.DateTimeFormat(
-    "en-CA",
-    {
-      timeZone: "America/Winnipeg",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit"
-    }
-  ).format(new Date(value));
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Winnipeg",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(new Date(value));
 }
 
 export default async function ReportsPage({
   searchParams
 }: PageProps) {
   await requireVentureAdmin();
-  const requested = first(
-    (await searchParams).status
-  );
-  // Unknown values would make the database reject the query.
-  const status = STATUSES.includes(requested)
-    ? requested
-    : "open";
+
+  const raw = (await searchParams).status;
+  const tab = readReportTab(Array.isArray(raw) ? raw[0] : raw);
+  const current = REPORT_TABS.find((entry) => entry.tab === tab)!;
+  const returnTo = `/admin/reports?status=${tab}`;
+  const now = new Date();
+
   let items: Awaited<ReturnType<typeof getReportItems>> = [];
+  let counts: Record<string, number> = {};
   let loadError: string | null = null;
 
   try {
-    items = await getReportItems(status);
+    [items, counts] = await Promise.all([
+      getReportItems(current.statuses, tab === "todo"),
+      getReportStatusCounts()
+    ]);
   } catch (error) {
     console.error("Reports could not be loaded", error);
     loadError = describeLoadError(error);
   }
 
+  const tabCount = (statuses: string[]) =>
+    statuses.length === 0
+      ? Object.values(counts).reduce((total, count) => total + count, 0)
+      : statuses.reduce((total, status) => total + (counts[status] ?? 0), 0);
+  const perListing = countByListing(items);
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>
-            TRUST & CORRECTIONS
-          </p>
-          <h1>Incorrect-info reports</h1>
-          <p>
-            Review reports against official or independently trustworthy sources before changing public information.
-          </p>
-        </div>
+        <p className={styles.eyebrow}>Trust &amp; corrections</p>
+        <h1>Reports</h1>
+        <p>
+          Things visitors say are wrong on a listing. Check the official source,
+          fix the listing if they&rsquo;re right, then mark the report.
+        </p>
       </header>
 
-      <nav className={styles.filters}>
-        {STATUSES.map((option) => (
+      <nav className={styles.tabs} aria-label="Report groups">
+        {REPORT_TABS.map((entry) => (
           <Link
-            href={`/admin/reports?status=${option}`}
-            className={
-              status === option
-                ? styles.active
-                : ""
-            }
-            key={option}
+            key={entry.tab}
+            href={`/admin/reports?status=${entry.tab}`}
+            aria-current={entry.tab === tab ? "page" : undefined}
           >
-            {option}
+            {entry.label}
+            {loadError ? null : <span>{tabCount(entry.statuses)}</span>}
           </Link>
         ))}
       </nav>
@@ -131,68 +119,82 @@ export default async function ReportsPage({
         </div>
       ) : items.length === 0 ? (
         <div className={styles.empty}>
-          No reports match this status.
+          {tab === "todo"
+            ? "Nothing to check. Every report has been handled. 🎉"
+            : "No reports here yet."}
         </div>
       ) : (
-        <div className={styles.cards}>
-          {items.map((item) => (
-            <article
-              className={styles.card}
-              key={item.id}
-            >
-              <header className={styles.cardHeader}>
-                <div>
-                  <h2>{item.listingName}</h2>
-                  <p>
-                    {readable(item.reason)} · {formatDate(item.createdAt)}
-                  </p>
-                </div>
-                <span className={styles.badge}>
-                  {item.status}
-                </span>
-              </header>
+        <>
+          {tab === "todo" ? (
+            <p className={styles.hint}>Oldest first, so nothing waits too long.</p>
+          ) : null}
+          <ul className={styles.list}>
+            {items.map((item) => {
+              const reason = reportReason(item.reason);
+              const repeats = perListing.get(`${item.entityType}:${item.entityId}`) ?? 1;
+              const editHref = `/admin/listings/${item.entityType}/${item.entityId}?returnTo=${encodeURIComponent(returnTo)}`;
 
-              <div className={styles.details}>
-                <div className={styles.row}>
-                  <strong>Reported correction</strong>
-                  <span>
-                    {item.details || "No additional details supplied."}
-                  </span>
-                </div>
-                {item.sourceUrl ? (
-                  <div className={styles.row}>
-                    <strong>Supporting source</strong>
-                    <a
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {item.sourceUrl}
-                    </a>
+              return (
+                <li key={item.id} className={styles.card} data-status={item.status}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.reason}>{reason.label}</span>
+                    <span className={styles.status}>{STATUS_WORDS[item.status] ?? item.status}</span>
+                    <time dateTime={item.createdAt} title={formatDate(item.createdAt)}>
+                      {timeAgo(item.createdAt, now)}
+                    </time>
                   </div>
-                ) : null}
-                <div className={styles.publicLinks}>
-                  {item.listingSlug ? (
-                    <Link href={`/listings/${item.listingSlug}`}>
-                      View listing
-                    </Link>
-                  ) : null}
-                  <Link href={`/admin/listings/${item.entityType}/${item.entityId}?returnTo=${encodeURIComponent(`/admin/reports?status=${status}`)}`}>
-                    Edit listing
-                  </Link>
-                </div>
-              </div>
 
-              <div className={styles.actions}>
-                <ReportReviewActions
-                  reportId={item.id}
-                  currentStatus={item.status}
-                  currentNotes={item.resolutionNotes}
-                />
-              </div>
-            </article>
-          ))}
-        </div>
+                  <h2>
+                    {item.listingSlug ? (
+                      <Link href={`/listings/${item.listingSlug}`} target="_blank">
+                        {item.listingName} ↗
+                      </Link>
+                    ) : (
+                      item.listingName
+                    )}
+                    <small>{item.entityType === "event" ? "Event" : "Place"}</small>
+                    {repeats > 1 ? (
+                      <small className={styles.repeat}>{repeats} reports on this listing</small>
+                    ) : null}
+                  </h2>
+
+                  <blockquote className={styles.quote}>
+                    {item.details ? `“${item.details}”` : "No details given."}
+                  </blockquote>
+
+                  {item.sourceUrl ? (
+                    <p className={styles.source}>
+                      Their source:{" "}
+                      <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+                        {item.sourceUrl}
+                      </a>
+                    </p>
+                  ) : null}
+
+                  {tab === "todo" || item.status === "investigating" ? (
+                    <p className={styles.check}>
+                      <strong>What to check:</strong> {reason.check}
+                    </p>
+                  ) : null}
+
+                  {item.resolutionNotes && item.status !== "open" ? (
+                    <p className={styles.note}>
+                      <strong>Note:</strong> {item.resolutionNotes}
+                      {item.resolvedAt ? ` · ${formatDate(item.resolvedAt)}` : ""}
+                    </p>
+                  ) : null}
+
+                  <ReportReviewActions
+                    reportId={item.id}
+                    currentStatus={item.status}
+                    currentNotes={item.resolutionNotes}
+                    editHref={editHref}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </main>
   );

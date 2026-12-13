@@ -1,127 +1,111 @@
 "use client";
 
-import {
-  FormEvent,
-  useState
-} from "react";
-import {
-  useRouter
-} from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import styles from "./queue-review-actions.module.css";
+import styles from "./report-review-actions.module.css";
 
+type Decision = "investigating" | "resolved" | "rejected" | "open";
+
+const DONE_MESSAGE: Record<Decision, string> = {
+  investigating: "Marked as checking.",
+  resolved: "Marked fixed.",
+  rejected: "Marked not a problem.",
+  open: "Reopened."
+};
+
+// One-click decisions for a report. An optional note is saved with whichever
+// button is pressed.
 export function ReportReviewActions({
   reportId,
   currentStatus,
-  currentNotes
+  currentNotes,
+  editHref
 }: {
   reportId: string;
   currentStatus: string;
   currentNotes: string | null;
+  editHref: string;
 }) {
   const router = useRouter();
-  const [saving, setSaving] =
-    useState(false);
-  const [message, setMessage] =
-    useState("");
-  const [error, setError] =
-    useState(false);
+  const [note, setNote] = useState(currentNotes ?? "");
+  const [saving, setSaving] = useState<Decision | null>(null);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const finished = currentStatus === "resolved" || currentStatus === "rejected";
 
-  async function submit(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-    setSaving(true);
+  async function decide(status: Decision) {
+    setSaving(status);
     setMessage("");
-    setError(false);
-
-    const form =
-      new FormData(event.currentTarget);
+    setFailed(false);
 
     try {
-      const response = await fetch(
-        `/api/admin/reports/${reportId}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-          body: JSON.stringify({
-            status: form.get("status"),
-            resolutionNotes:
-              form.get("resolutionNotes")
-          })
-        }
-      );
-      const result =
-        await response.json() as {
-          error?: string;
-          message?: string;
-        };
+      const response = await fetch(`/api/admin/reports/${reportId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, resolutionNotes: note })
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string };
 
       if (!response.ok) {
-        throw new Error(
-          result.error ||
-            "The report could not be updated."
-        );
+        throw new Error(result.error || "The report could not be updated.");
       }
 
-      setMessage(
-        result.message ||
-          "Report updated."
-      );
+      setMessage(DONE_MESSAGE[status]);
       router.refresh();
     } catch (caught) {
-      setError(true);
-      setMessage(
-        caught instanceof Error
-          ? caught.message
-          : "The report could not be updated."
-      );
+      setFailed(true);
+      setMessage(caught instanceof Error ? caught.message : "The report could not be updated.");
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   }
 
-  return (
-    <form
-      className={styles.form}
-      onSubmit={submit}
+  const button = (status: Decision, label: string, className?: string) => (
+    <button
+      type="button"
+      className={className}
+      disabled={saving !== null}
+      onClick={() => decide(status)}
     >
-      <select
-        name="status"
-        defaultValue={currentStatus}
-      >
-        <option value="open">Open</option>
-        <option value="triaged">Triaged</option>
-        <option value="investigating">Investigating</option>
-        <option value="resolved">Resolved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-      <textarea
-        name="resolutionNotes"
-        defaultValue={currentNotes ?? ""}
-        maxLength={1500}
-        placeholder="What was checked or changed?"
-      />
-      <button
-        type="submit"
-        disabled={saving}
-      >
-        {saving ? "Saving…" : "Update report"}
-      </button>
+      {saving === status ? "Saving…" : label}
+    </button>
+  );
+
+  return (
+    <div className={styles.actions}>
+      <div className={styles.buttons}>
+        {finished ? (
+          button("open", "Reopen")
+        ) : (
+          <>
+            <Link className={styles.primary} href={editHref}>
+              Fix the listing
+            </Link>
+            {button("resolved", "✓ Mark fixed", styles.good)}
+            {button("rejected", "Not a problem")}
+            {currentStatus !== "investigating" ? button("investigating", "Checking…") : null}
+          </>
+        )}
+      </div>
+
+      <details className={styles.noteBox} open={Boolean(currentNotes)}>
+        <summary>{currentNotes ? "Note" : "Add a note (optional)"}</summary>
+        <textarea
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          maxLength={1500}
+          rows={2}
+          placeholder="What you checked or changed, e.g. “Hours confirmed on their site, updated.”"
+        />
+      </details>
+
       {message ? (
-        <p
-          className={`${styles.message} ${
-            error
-              ? styles.error
-              : styles.success
-          }`}
-        >
+        <p className={failed ? styles.error : styles.success} role="status">
           {message}
         </p>
       ) : null}
-    </form>
+    </div>
   );
 }

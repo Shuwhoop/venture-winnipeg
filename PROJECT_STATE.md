@@ -1556,3 +1556,13 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   incorrect info" form inserts through the same account, so it was failing too.
   Prince pastes the migration into the Supabase SQL Editor (Claude doesn't run
   production migrations); then reload `/admin/reports` and send a test report.
+
+## 2026-12-13 — Reports page made easy to use
+- Tabs with counts: To check (open/triaged/investigating, oldest first), Fixed,
+  Not a problem, All. Old `?status=open` links still land on the right tab.
+- Each report: plain reason ("Wrong hours"), time ago, listing link, the
+  visitor's words quoted, their source, "N reports on this listing", and a
+  "What to check" next step per reason (`lib/admin/report-queue.ts`, tested).
+- One-click buttons: Fix the listing (editor, returns here), ✓ Mark fixed,
+  Not a problem, Checking…; Reopen on finished ones; optional note saved
+  with whichever button is pressed. Same PATCH API as before.

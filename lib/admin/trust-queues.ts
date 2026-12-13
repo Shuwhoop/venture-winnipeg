@@ -148,8 +148,34 @@ export async function getClaimRequests(
   };
 }
 
+// How many reports have each status, for the page's tabs.
+export async function getReportStatusCounts(): Promise<Record<string, number>> {
+  const supabase =
+    getSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("reports")
+    .select("status")
+    .limit(10000);
+
+  if (error) {
+    throw error;
+  }
+
+  const counts: Record<string, number> = {};
+
+  for (const row of data ?? []) {
+    const status = String(row.status);
+    counts[status] = (counts[status] ?? 0) + 1;
+  }
+
+  return counts;
+}
+
+// Statuses to include ([] = every status). Reports still to check come
+// oldest first, so nothing waits forever; finished ones newest first.
 export async function getReportItems(
-  status = "open",
+  statuses: readonly string[] = ["open"],
+  oldestFirst = false,
   limit = 250
 ): Promise<AdminReportItem[]> {
   const supabase =
@@ -170,12 +196,12 @@ export async function getReportItems(
       resolved_at
     `)
     .order("created_at", {
-      ascending: false
+      ascending: oldestFirst
     })
     .limit(limit);
 
-  if (status !== "all") {
-    query = query.eq("status", status);
+  if (statuses.length > 0) {
+    query = query.in("status", [...statuses]);
   }
 
   const { data, error } =
