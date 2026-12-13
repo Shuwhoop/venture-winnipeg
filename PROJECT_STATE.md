@@ -1464,3 +1464,13 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
 - 1 new test (`tests/travel-estimate.test.mjs`). `npm run check` passes in the
   cloud sandbox (29 warnings, 231/231 tests, build).
 - Branch `refactor/shared-stop-route-helpers`, not pushed.
+
+## 2026-12-13 — Data Health page layout cleanup
+- `/admin/data-health` top section redesigned: two main buttons (Review & publish,
+  Events tidy-up), other tools moved to a quiet link row, pink gradient removed.
+- New "Ready for outings" card with progress bar; three stat cards (live, live but
+  need fixing → filters to published, upcoming events → events tidy-up).
+- Issue tiles became a "What to fix" list sorted by count with bars; zero-count
+  checks collapse into one "All clear" line; active filter is highlighted.
+- Fixed: "143" wrapping onto two lines, "1 events", "163matching" missing space.
+- UI only; no data or report logic changed. Not seen on a real screen yet.

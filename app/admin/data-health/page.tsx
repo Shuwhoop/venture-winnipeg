@@ -54,6 +54,10 @@ function formatDate(value: string | null): string {
   }).format(date);
 }
 
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
 function formatIssueLabel(code: DataHealthIssueCode): string {
   return code
     .split("-")
@@ -128,98 +132,133 @@ export default async function DataHealthPage({
         : ""
     }`;
 
+  const publishedTotal = metrics.publishedPlaces + metrics.publishedEvents;
+  const readyShare =
+    publishedTotal > 0
+      ? Math.round((metrics.outingEligible / publishedTotal) * 100)
+      : 0;
+
+  const fixList: { code: DataHealthIssueCode; label: string; count: number }[] = [
+    { code: "unverified", label: "Needs verification", count: metrics.unverified },
+    { code: "stale-source", label: `Source checked over ${report.staleAfterDays} days ago`, count: metrics.staleSources },
+    { code: "missing-neighbourhood", label: "Missing neighbourhood", count: report.issueCounts["missing-neighbourhood"] ?? 0 },
+    { code: "missing-hours", label: "Missing or broken hours", count: metrics.missingHours },
+    { code: "missing-coordinates", label: "Missing map location", count: metrics.missingCoordinates },
+    { code: "missing-source", label: "Missing official source", count: metrics.missingSources }
+  ];
+  const toFix = fixList.filter((item) => item.count > 0).sort((a, b) => b.count - a.count);
+  const allClear = fixList.filter((item) => item.count === 0);
+  const largestCount = Math.max(1, ...toFix.map((item) => item.count));
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>VENTURE ADMIN</p>
-          <h1>Data Health</h1>
+          <p className={styles.eyebrow}>Venture admin</p>
+          <h1>Data health</h1>
           <p className={styles.intro}>
-            See which Winnipeg listings are ready for discovery and outing
-            generation, and which records need repair before an outside beta.
+            How ready Winnipeg listings are for the beta, and what to fix next.
           </p>
         </div>
 
         <div className={styles.headerActions}>
-          <Link href="/admin/data-health/review">Review &amp; publish</Link>
+          <Link className={styles.primaryAction} href="/admin/data-health/review">
+            Review &amp; publish
+          </Link>
           <Link href="/admin/data-health/events">Events tidy-up</Link>
-          <Link href="/admin/analytics">Analytics Lab</Link>
-          <Link href="/admin/beta">Beta inbox</Link>
-          <Link href="/admin/import">Import inventory</Link>
-          <Link href="/admin/submissions">Review submissions</Link>
-          <a href="/api/admin/data-health" target="_blank" rel="noreferrer">
-            Open JSON report
-          </a>
         </div>
       </header>
 
-      <section className={styles.metrics} aria-label="Listing health summary">
-        <article>
-          <span>Total listings</span>
-          <strong>{metrics.totalRecords}</strong>
+      <nav className={styles.toolLinks} aria-label="Other admin tools">
+        <span>Other tools</span>
+        <Link href="/admin/submissions">Submissions</Link>
+        <Link href="/admin/import">Import inventory</Link>
+        <Link href="/admin/beta">Beta inbox</Link>
+        <Link href="/admin/analytics">Analytics</Link>
+        <a href="/api/admin/data-health" target="_blank" rel="noreferrer">
+          JSON report ↗
+        </a>
+      </nav>
+
+      <section className={styles.overview} aria-label="Listing health summary">
+        <article className={styles.readiness}>
+          <span className={styles.cardLabel}>Ready for outings</span>
+          <p className={styles.readinessFigure}>
+            <strong>{metrics.outingEligible}</strong>
+            <span>of {publishedTotal} live listings</span>
+          </p>
+          <div
+            className={styles.progress}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={readyShare}
+            aria-label="Share of live listings ready for outings"
+          >
+            <div style={{ width: `${readyShare}%` }} />
+          </div>
           <small>
-            {metrics.totalPlaces} places · {metrics.totalEvents} events
+            {readyShare}% are verified, have hours and sit on the map.{" "}
+            {metrics.pitchReady} fully pitch ready (fresh source and neighbourhood too).
           </small>
         </article>
 
-        <article>
-          <span>Published</span>
-          <strong>{metrics.publishedPlaces + metrics.publishedEvents}</strong>
-          <small>
-            {metrics.publishedPlaces} places · {metrics.publishedEvents} events
-          </small>
-        </article>
+        <div className={styles.statGrid}>
+          <article>
+            <span className={styles.cardLabel}>Live on the site</span>
+            <strong>{publishedTotal}</strong>
+            <small>
+              {plural(metrics.publishedPlaces, "place")} · {plural(metrics.publishedEvents, "event")}
+              {" "}· {metrics.totalRecords} in total
+            </small>
+          </article>
 
-        <article className={styles.metricGood}>
-          <span>Outing eligible</span>
-          <strong>{metrics.outingEligible}</strong>
-          <small>Trusted, scheduled, and geographically usable</small>
-        </article>
+          <Link
+            href="?status=published"
+            className={metrics.publishedNeedsAttention > 0 ? styles.statWarning : undefined}
+          >
+            <span className={styles.cardLabel}>Live but need fixing</span>
+            <strong>{metrics.publishedNeedsAttention}</strong>
+            <small>Show these →</small>
+          </Link>
 
-        <article className={styles.metricGood}>
-          <span>Pitch ready</span>
-          <strong>{metrics.pitchReady}</strong>
-          <small>Outing ready with current source and location details</small>
-        </article>
-
-        <article className={styles.metricWarning}>
-          <span>Public blockers</span>
-          <strong>{metrics.publishedNeedsAttention}</strong>
-          <small>{metrics.needsAttention} records need attention across all statuses</small>
-        </article>
-
-        <article>
-          <span>Future events</span>
-          <strong>{metrics.futureEvents}</strong>
-          <small>Published and current · {metrics.draftFutureEvents} drafts waiting to publish · {metrics.expiredEvents} past or expired</small>
-        </article>
+          <Link href="/admin/data-health/events">
+            <span className={styles.cardLabel}>Upcoming events</span>
+            <strong>{metrics.futureEvents}</strong>
+            <small>
+              {metrics.draftFutureEvents} waiting to publish · {metrics.expiredEvents} past
+            </small>
+          </Link>
+        </div>
       </section>
 
-      <section className={styles.issueSummary} aria-label="Most common issues">
-        <Link href="?issue=missing-neighbourhood">
-          <strong>{report.issueCounts["missing-neighbourhood"] ?? 0}</strong>
-          <span>Missing neighbourhood</span>
-        </Link>
-        <Link href="?issue=missing-hours">
-          <strong>{metrics.missingHours}</strong>
-          <span>Missing or invalid hours</span>
-        </Link>
-        <Link href="?issue=missing-coordinates">
-          <strong>{metrics.missingCoordinates}</strong>
-          <span>Missing coordinates</span>
-        </Link>
-        <Link href="?issue=missing-source">
-          <strong>{metrics.missingSources}</strong>
-          <span>Missing primary sources</span>
-        </Link>
-        <Link href="?issue=unverified">
-          <strong>{metrics.unverified}</strong>
-          <span>Needs verification</span>
-        </Link>
-        <Link href="?issue=stale-source">
-          <strong>{metrics.staleSources}</strong>
-          <span>Source checks older than {report.staleAfterDays} days</span>
-        </Link>
+      <section className={styles.fixPanel} aria-label="What to fix">
+        <h2>What to fix</h2>
+        {toFix.length === 0 ? (
+          <p className={styles.allClear}>Nothing to fix. Every check passes.</p>
+        ) : (
+          <ul className={styles.fixList}>
+            {toFix.map((item) => (
+              <li key={item.code}>
+                <Link
+                  href={`?issue=${item.code}`}
+                  aria-current={issue === item.code ? "true" : undefined}
+                >
+                  <strong>{item.count}</strong>
+                  <span>{item.label}</span>
+                  <span className={styles.fixBar} aria-hidden="true">
+                    <span style={{ width: `${(item.count / largestCount) * 100}%` }} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {allClear.length > 0 ? (
+          <p className={styles.allClear}>
+            ✓ All clear: {allClear.map((item) => item.label.toLowerCase()).join(", ")}
+          </p>
+        ) : null}
       </section>
 
       <form className={styles.filters} method="get">
@@ -277,7 +316,7 @@ export default async function DataHealthPage({
         <div>
           <h2>Listing repair queue</h2>
           <p>
-            Showing {report.records.length} of {report.totalMatchingRecords}
+            Showing {report.records.length} of {report.totalMatchingRecords}{" "}
             matching records. Public blockers and near-ready listings appear first; drafts follow.
           </p>
         </div>
