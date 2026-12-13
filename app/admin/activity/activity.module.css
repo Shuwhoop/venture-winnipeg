@@ -1,0 +1,99 @@
+.page {
+  display: grid;
+  gap: 16px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 8px 16px 40px;
+  color: var(--v-ink);
+}
+
+.header h1 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.header p {
+  margin: 0;
+  color: var(--v-ink-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters a {
+  padding: 6px 12px;
+  border: 1.5px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
+  color: var(--v-ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.filters a[aria-current="page"] {
+  border-color: var(--v-primary);
+  color: var(--v-primary);
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-surface);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-surface);
+}
+
+.entryTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.action {
+  font-weight: 800;
+}
+
+.time {
+  color: var(--v-ink-soft);
+  font-size: 0.85rem;
+}
+
+.listing a {
+  color: var(--v-primary);
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--v-ink-soft);
+  font-size: 0.85rem;
+}
+
+.changes {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}

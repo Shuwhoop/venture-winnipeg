@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-13 — Claude session 27, part 2 (Activity log page)
+
+- New page `/admin/activity` (menu: Other tools → "Activity log"). Reads
+  `audit_log` (newest 100) and shows each change in plain words: what
+  happened ("Hidden", "Verified and published", "Edited"…), when (Winnipeg
+  time), which listing (links to its editor, shows its status now) and
+  "field: before → after" lines. Filters: Everything / Places / Events /
+  Imports; "History" on any entry shows that one listing's changes
+  (`?listing=place:<id>`). Read-only: no undo yet.
+- Files: `lib/admin/activity-log.ts` (pure labels/changes, 6 tests in
+  `tests/activity-log.test.mjs`), `lib/admin/activity-log-loader.ts`
+  (database read + listing names), `app/admin/activity/`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 252/252
+  tests, build. Not tried with real data (needs admin login): open it on
+  the preview and check the last few changes read correctly.
+- Possible next slice: an Undo button for hide/publish on the log.
+
 ## 2026-12-12 — Claude session 27 (the "missing" Dec 18–30 events)
 
 - Probably not missing. Imports always save events as **drafts**, and Data
