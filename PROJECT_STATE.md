@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Health check no longer shows raw database errors (audit #8)
+
+- `/api/health/supabase` is public and returned the database's error
+  message, code, details and hint (and which settings were missing). Now
+  it answers only `{ ok: false, error: "Venture can't reach its database
+  right now." }` with 503; the full error stays in the server log (Vercel
+  logs). Healthy answer unchanged.
+- Checked locally with a dummy database address: generic 503, details in
+  the log. `npm run check`: 7 warnings / 0 errors, 351/351 tests, build.
+
 ## 2026-12-14 — Signup no longer names people after their email
 
 - Migration `20261214200000_signup_name_without_email.sql` redefines
