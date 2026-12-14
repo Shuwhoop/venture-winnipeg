@@ -2,6 +2,22 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Group members no longer named after their email (audit #7)
+
+- Joining a group (and the host, when a group plan is shared) took the
+  member name from the profile, else the first part of their email. And
+  signup (`handle_new_venture_user` trigger) already saves that email part,
+  or "Guest", as `display_name` when no name is given.
+- `buildJoinProfile` (`lib/outings/group-collaboration.ts`) now treats a
+  saved name equal to the email's first part, or "Guest", as no name and
+  shows "Venture friend" (host: "Venture host"). Share route uses the same
+  helper. The email is only compared, never shown.
+- Not done: names already saved inside existing group plans stay until
+  that member rejoins. Possible follow-up: stop the signup trigger copying
+  the email part (a migration Prince would run).
+- Tests: `tests/group-collaboration.test.mjs`. `npm run check`: 7 warnings /
+  0 errors, 351/351 tests, build.
+
 ## 2026-12-14 — Failed database read no longer shows "no matches" (audit #6)
 
 - If reading all events or places failed (e.g. one page of a multi-page

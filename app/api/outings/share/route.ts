@@ -35,7 +35,7 @@ import {
 } from "@/lib/outings/share-check";
 
 import {
-  ownAvatarPath
+  buildJoinProfile
 } from "@/lib/outings/group-collaboration";
 
 import {
@@ -324,10 +324,12 @@ async function handleSharePost(
             .eq("id", user.id)
             .maybeSingle();
 
-          const displayName =
-            typeof profileResult.data?.display_name === "string"
-              ? profileResult.data.display_name.trim().slice(0, 60)
-              : "";
+          const hostProfile = buildJoinProfile(
+            profileResult.data,
+            user.email,
+            user.id,
+            "Venture host"
+          );
 
           generatedPlan = {
             ...plan,
@@ -335,14 +337,8 @@ async function handleSharePost(
               version: 2,
               members: [{
                 userId: user.id,
-                displayName:
-                  displayName ||
-                  user.email?.split("@")[0] ||
-                  "Venture host",
-                avatarPath: ownAvatarPath(
-                  profileResult.data?.avatar_path,
-                  user.id
-                ),
+                displayName: hostProfile.displayName,
+                avatarPath: hostProfile.avatarPath,
                 role: "host",
                 rsvp: "going",
                 joinedAt: new Date().toISOString()

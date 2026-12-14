@@ -250,16 +250,28 @@ export function ownAvatarPath(
   return path;
 }
 
-// Name and photo shown for someone joining, from their profile row.
+// True when a saved profile name was never really chosen: signup fills
+// `display_name` with the first part of the email (or "Guest") when the
+// person gives no name.
+export function isPlaceholderDisplayName(name: string, email: string | null | undefined): boolean {
+  const normalized = name.trim().toLowerCase();
+  const emailName = email?.split("@")[0]?.trim().toLowerCase();
+  return !normalized || normalized === "guest" || Boolean(emailName && normalized === emailName);
+}
+
+// Name and photo shown to a group for a member, from their profile row.
+// Never shows any part of their email: a name signup copied from the email
+// counts as no name, and gets a neutral default. `email` is only compared.
 export function buildJoinProfile(
   profile: unknown,
   email: string | null | undefined,
-  userId: string
+  userId: string,
+  fallbackName = "Venture friend"
 ): { displayName: string; avatarPath: string | null } {
   const row = isRecord(profile) ? profile : {};
-  const displayName = typeof row.display_name === "string" ? row.display_name.trim().slice(0, 60) : "";
+  const savedName = typeof row.display_name === "string" ? row.display_name.trim().slice(0, 60) : "";
   return {
-    displayName: displayName || email?.split("@")[0] || "Venture friend",
+    displayName: isPlaceholderDisplayName(savedName, email) ? fallbackName : savedName,
     avatarPath: ownAvatarPath(row.avatar_path, userId)
   };
 }
