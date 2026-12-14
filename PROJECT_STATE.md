@@ -2,6 +2,17 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Newsletter sign-up no longer reveals who is subscribed (audit #9, part 2)
+
+- `/api/newsletter/subscribe` told anyone "You are already subscribed" for an
+  active address. Now an already-subscribed address gets the same "Check your
+  inbox..." answer as a new signup, and nothing is changed or sent. The
+  honeypot answer now matches too, so bots can't tell they were caught.
+- Trade-off: a real subscriber who signs up again gets no email. (Option
+  later: send them a short "you're already subscribed" note.)
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 351/351
+  tests, build.
+
 ## 2026-12-14 — MapTiler key: lock to Venture's address (audit #9, part 1)
 
 - No code change: the key is public by design (`NEXT_PUBLIC_`), so the fix is

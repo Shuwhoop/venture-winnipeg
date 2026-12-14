@@ -36,6 +36,23 @@ type SubscribeBody = {
 };
 
 
+/*
+ * Every accepted signup gets this same answer, whether the address is new,
+ * pending or already subscribed, so the form can't be used to check who is
+ * on the list. (The honeypot uses it too, so bots can't tell they were caught.)
+ */
+function checkInboxResponse() {
+  return NextResponse.json({
+    ok:
+      true,
+    pendingConfirmation:
+      true,
+    message:
+      "Check your inbox and confirm your subscription. The link expires in 48 hours."
+  });
+}
+
+
 function isValidEmail(
   email: string
 ): boolean {
@@ -118,12 +135,7 @@ export async function POST(
       "string" &&
     body.website.trim()
   ) {
-    return NextResponse.json({
-      ok:
-        true,
-      message:
-        "Check your inbox to confirm your subscription."
-    });
+    return checkInboxResponse();
   }
 
   const firstName =
@@ -280,14 +292,9 @@ export async function POST(
       "active" &&
     existing.confirmed_at
   ) {
-    return NextResponse.json({
-      ok:
-        true,
-      alreadySubscribed:
-        true,
-      message:
-        "You are already subscribed to The Thursday Venture."
-    });
+    // Already on the list: answer exactly like a new signup and change
+    // nothing, so this can't reveal that the address is subscribed.
+    return checkInboxResponse();
   }
 
   const now =
@@ -494,12 +501,5 @@ export async function POST(
     );
   }
 
-  return NextResponse.json({
-    ok:
-      true,
-    pendingConfirmation:
-      true,
-    message:
-      "Check your inbox and confirm your subscription. The link expires in 48 hours."
-  });
+  return checkInboxResponse();
 }
