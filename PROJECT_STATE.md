@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Signup no longer names people after their email
+
+- Migration `20261214200000_signup_name_without_email.sql` redefines
+  `handle_new_venture_user`: no name given -> "Guest" (was the first part of
+  the email). Existing profiles not changed (names are only shown to the
+  owner and, since #146, never to a group when they match the email).
+  Google sign-in still replaces "Guest" with the Google name.
+- **Not run** — Prince runs it in the Supabase SQL editor.
+- `npm run check`: 7 warnings / 0 errors, 351/351 tests, build.
+
 ## 2026-12-14 — Prince ran the pending migrations on production
 
 - Run in the Supabase SQL editor, all succeeded:
