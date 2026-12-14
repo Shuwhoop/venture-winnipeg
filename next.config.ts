@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
 
+import { buildContentSecurityPolicy } from "./lib/content-security-policy";
+
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: "base-uri 'self'; frame-ancestors 'none'; object-src 'none'"
+    value: buildContentSecurityPolicy({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      mapStyleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL,
+      development: process.env.NODE_ENV === "development",
+      vercelPreview: process.env.VERCEL_ENV === "preview"
+    })
   },
   {
     key: "X-Content-Type-Options",

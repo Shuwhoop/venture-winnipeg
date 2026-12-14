@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Fuller Content-Security-Policy (audit #9, part 3)
+
+- The CSP only set `base-uri`, `frame-ancestors`, `object-src`. New
+  `lib/content-security-policy.ts` (used by `next.config.ts`) adds: scripts
+  only from Venture itself; data requests only to Venture, Supabase
+  (`NEXT_PUBLIC_SUPABASE_URL`, https + wss), OpenFreeMap, MapTiler and a
+  custom `NEXT_PUBLIC_MAP_STYLE_URL` host; map workers from `blob:`; forms
+  post only to Venture; no outside frames; `upgrade-insecure-requests`.
+  Images still allow any https (venue photos come from many sites).
+  Dev mode adds `'unsafe-eval'`; Vercel previews allow the vercel.live toolbar.
+- Kept `'unsafe-inline'` for scripts: Next.js + the theme script need it;
+  removing it needs per-request nonces, which would make every page dynamic.
+- Adding a new outside service (analytics, embeds, another map/API called
+  from the browser) now needs its host added in that file.
+- Checked: 11 main pages in Chromium on a production build, no CSP
+  violations; MapLibre renders under the policy (a stricter test policy
+  did get blocked, so the check works). Real tiles not testable here.
+- Tests: `tests/content-security-policy.test.mjs` (3). Checks: `npm run
+  check` lint 7 warnings / 0 errors, typecheck, 354/354 tests, build.
+
 ## 2026-12-14 — Newsletter sign-up no longer reveals who is subscribed (audit #9, part 2)
 
 - `/api/newsletter/subscribe` told anyone "You are already subscribed" for an
