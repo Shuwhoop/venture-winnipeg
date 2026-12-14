@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Prince ran the pending migrations on production
+
+- Run in the Supabase SQL editor, all succeeded:
+  `20261214180000_lock_shared_outing_function.sql` (shared outings now
+  server-only), `20261209141000_shared_rate_limits.sql` (shared rate limits
+  now live), `20261209120000_listing_photo_originals.sql`,
+  `20261209140000_lock_spatial_ref_sys.sql`,
+  `20261210120000_create_featured_outings.sql`,
+  `20261213200000_grant_service_role_reports.sql`.
+- Older "Not run" notes below for these files are now done.
+- Still open: audit #2 Supabase settings check ("Confirm email" on, every
+  admin address has an account); decide on stopping signup copying the
+  email part into `display_name`; audit #8 next.
+
 ## 2026-12-14 — Group members no longer named after their email (audit #7)
 
 - Joining a group (and the host, when a group plan is shared) took the
