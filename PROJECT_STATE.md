@@ -2,6 +2,22 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Outing builder: rate limit + 5-minute listing cache (audit #3)
+
+- `/api/outings/options` (GET) had no rate limit: now 60 per 10 min per
+  connection (`protectMutationRequest`, scope `outing-options`), same
+  friendly message style; the builder already shows the route's error.
+- `getAllPublishedPlaceListings` / `getAllUpcomingEventListings` (used by
+  build, add/replace stop, options, share) now read from a 5-minute
+  in-memory cache per server (`lib/ttl-cache.ts`): concurrent requests
+  share one load, a failed load is not kept. Trade-off: a newly published
+  or edited listing can take up to 5 min to reach the builder; an event
+  that just ended can linger that long (the builder still checks times).
+  Explore/Today/listing pages are unchanged.
+- Tests: `tests/ttl-cache.test.mjs` (4). Checks: `npm run check` lint 7
+  warnings / 0 errors, typecheck, 339/339 tests, build. Built app: 63
+  parallel requests -> 60 answered, 3 got 429.
+
 ## 2026-12-14 — Security audit + fix: shared group outings leaked private details
 
 - Pre-beta audit (security, bugs, UI, performance). Findings, by priority:

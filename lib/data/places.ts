@@ -6,6 +6,9 @@ import type { Listing, VerificationStatus } from "@/lib/types";
 import { hasPublishablePhotoRights } from "@/lib/media/photo-rights";
 import { supabaseServerFetch } from "@/lib/supabase/fetch";
 import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
+import { createTtlCache } from "@/lib/ttl-cache";
+
+const LISTINGS_CACHE_MS = 5 * 60 * 1000;
 
 export type PlaceRow = {
   id: string;
@@ -423,6 +426,20 @@ export const placeFields = `
 export async function getPublishedPlaceListings(
   limit = 10,
 ): Promise<Listing[]> {
+  const { listings, error } = await queryPublishedPlaces(limit);
+
+  if (error) {
+    reportDataAccessError("Unable to load Venture places", error);
+
+    return [];
+  }
+
+  return listings;
+}
+
+async function queryPublishedPlaces(
+  limit: number,
+): Promise<{ listings: Listing[]; error: unknown }> {
   const supabase = getPublicSupabaseClient();
 
   const { data, error } = await fetchAllPages(
@@ -452,18 +469,37 @@ export async function getPublishedPlaceListings(
     { maxRows: limit },
   );
 
+  return {
+    listings: (data as unknown as PlaceRow[]).map(convertPlaceToListing),
+    error,
+  };
+}
+
+// Kept for 5 minutes: every outing builder request needs all of them.
+const allPlacesCache = createTtlCache(async () => {
+  const { listings, error } = await queryPublishedPlaces(
+    Number.POSITIVE_INFINITY,
+  );
+
   if (error) {
+    throw error;
+  }
+
+  return listings;
+}, LISTINGS_CACHE_MS);
+
+/**
+ * Every published place, with no cap: for the outing builder. Read from a
+ * 5-minute cache, so a new or changed place can take that long to appear.
+ */
+export async function getAllPublishedPlaceListings(): Promise<Listing[]> {
+  try {
+    return [...(await allPlacesCache.get())];
+  } catch (error) {
     reportDataAccessError("Unable to load Venture places", error);
 
     return [];
   }
-
-  return (data as unknown as PlaceRow[]).map(convertPlaceToListing);
-}
-
-/** Every published place, with no cap: for the outing builder. */
-export function getAllPublishedPlaceListings(): Promise<Listing[]> {
-  return getPublishedPlaceListings(Number.POSITIVE_INFINITY);
 }
 
 export async function getPublishedPlaceListingBySlug(
