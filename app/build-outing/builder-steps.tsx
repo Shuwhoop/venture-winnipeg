@@ -443,10 +443,13 @@ export function BudgetStep({
   maxTravelMinutes,
   neighbourhoods,
   areaMode,
+  locating,
+  locationNote,
   moreSummary,
   onBudget,
   onTransportation,
   onAnywhere,
+  onNearMe,
   onOpenAreas,
   onOpenMore
 }: {
@@ -454,11 +457,14 @@ export function BudgetStep({
   transportation: string;
   maxTravelMinutes: number;
   neighbourhoods: string[];
-  areaMode: "anywhere" | "areas";
+  areaMode: "anywhere" | "areas" | "near-me";
+  locating: boolean;
+  locationNote: string;
   moreSummary: string;
   onBudget: (value: BudgetPreference) => void;
   onTransportation: (value: string) => void;
   onAnywhere: () => void;
+  onNearMe: () => void;
   onOpenAreas: () => void;
   onOpenMore: () => void;
 }) {
@@ -505,8 +511,8 @@ export function BudgetStep({
         </div>
       </Section>
 
-      <Section title="Where" aside="Stops stay close together">
-        <div className={styles.grid2}>
+      <Section title="Where" aside={areaMode === "near-me" ? "Starting close to you" : "Stops stay close together"}>
+        <div className={styles.grid3}>
           <button
             type="button"
             aria-pressed={areaMode === "anywhere"}
@@ -518,6 +524,17 @@ export function BudgetStep({
           </button>
           <button
             type="button"
+            aria-pressed={areaMode === "near-me"}
+            aria-busy={locating}
+            disabled={locating}
+            className={`${styles.iconOption} ${areaMode === "near-me" ? styles.active : ""}`}
+            onClick={onNearMe}
+          >
+            <Icon path={<><circle cx="12" cy="12" r="3.2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" /></>} />
+            {locating ? "Finding you…" : "Near me"}
+          </button>
+          <button
+            type="button"
             aria-pressed={areaMode === "areas"}
             className={`${styles.iconOption} ${areaMode === "areas" ? styles.active : ""}`}
             onClick={onOpenAreas}
@@ -526,6 +543,7 @@ export function BudgetStep({
             <span className={styles.clip}>{areasLabel}</span>
           </button>
         </div>
+        {locationNote ? <p className={styles.locationNote} role="status">{locationNote}</p> : null}
       </Section>
 
       <button type="button" className={styles.moreRow} onClick={onOpenMore}>

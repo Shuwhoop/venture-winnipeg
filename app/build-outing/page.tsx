@@ -15,7 +15,9 @@ import { OutingResultTransition } from "@/components/outing-result-transition";
 import { RETURN_PATH_KEY, pickReturnPath } from "@/lib/return-path";
 import {
   OUTING_DRAFT_KEY,
-  type OutingDraft
+  parseStartPoint,
+  type OutingDraft,
+  type StartPoint
 } from "@/lib/outings/outing-draft";
 import {
   defaultPreferences,
@@ -97,7 +99,7 @@ type SavedSession = {
   budget: BudgetPreference;
   transportation: string;
   maxTravelMinutes: number;
-  areaMode: "anywhere" | "areas";
+  areaMode: "anywhere" | "areas" | "near-me";
   neighbourhoods: string[];
   alcoholFree: boolean;
   newOnly: boolean;
@@ -157,7 +159,12 @@ export default function BuildOutingPage() {
   const [budget, setBudget] = useState<BudgetPreference>(defaultPreferences.budget);
   const [transportation, setTransportation] = useState("Transit");
   const [maxTravelMinutes, setMaxTravelMinutes] = useState(25);
-  const [areaMode, setAreaMode] = useState<"anywhere" | "areas">("anywhere");
+  const [areaMode, setAreaMode] = useState<"anywhere" | "areas" | "near-me">("anywhere");
+  // "Near me": rounded to ~100 m. Not kept in the builder session; it goes
+  // only into this device's current draft, never into saved or shared outings.
+  const [startPoint, setStartPoint] = useState<StartPoint | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationNote, setLocationNote] = useState("");
   const [neighbourhoods, setNeighbourhoods] = useState<string[]>([]);
   const [alcoholFree, setAlcoholFree] = useState(false);
   const [newOnly, setNewOnly] = useState(false);
@@ -217,6 +224,7 @@ export default function BuildOutingPage() {
       if (transportationOptions.some((option) => option.value === saved.transportation)) setTransportation(saved.transportation as string);
       if (typeof saved.maxTravelMinutes === "number" && maxTravelOptions.includes(saved.maxTravelMinutes)) setMaxTravelMinutes(saved.maxTravelMinutes);
       if (saved.areaMode === "anywhere" || saved.areaMode === "areas") setAreaMode(saved.areaMode);
+      // "near-me" isn't restored: the location is never stored, so ask again.
       if (isStrings(saved.neighbourhoods)) setNeighbourhoods(saved.neighbourhoods);
       if (typeof saved.alcoholFree === "boolean") setAlcoholFree(saved.alcoholFree);
       if (typeof saved.newOnly === "boolean") setNewOnly(saved.newOnly);
@@ -445,6 +453,46 @@ export default function BuildOutingPage() {
     setPlaceQuery("");
   }, []);
 
+  /* "Near me": ask the browser once; keep the point in memory only. */
+  function findNearMe() {
+    setLocationNote("");
+
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationNote("This browser can't share your location. Pick areas instead.");
+      return;
+    }
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+
+        const point = parseStartPoint({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        });
+
+        if (!point) {
+          setLocationNote("You seem to be outside Winnipeg, so plans can't start from where you are. Pick areas instead.");
+          return;
+        }
+
+        setStartPoint(point);
+        setAreaMode("near-me");
+      },
+      (error) => {
+        setLocating(false);
+        setLocationNote(
+          error.code === error.PERMISSION_DENIED
+            ? "Location is off for Venture. Allow it in your browser settings, or pick areas instead."
+            : "Couldn't find where you are. Try again, or pick areas instead."
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 }
+    );
+  }
+
   function goForward() {
     setFlowMessage("");
     setLaunchError("");
@@ -509,6 +557,7 @@ export default function BuildOutingPage() {
       duration: toDurationText(timeWindow.end - timeWindow.start),
       interests: Array.from(new Set([...interests, ...mustIncludeTerms])),
       neighbourhoods: areaMode === "areas" ? neighbourhoods : [],
+      startPoint: areaMode === "near-me" ? startPoint : null,
       budget,
       transportation,
       alcoholFree,
@@ -633,10 +682,16 @@ export default function BuildOutingPage() {
             maxTravelMinutes={maxTravelMinutes}
             neighbourhoods={neighbourhoods}
             areaMode={areaMode}
+            locating={locating}
+            locationNote={locationNote}
             moreSummary={moreSummary}
             onBudget={setBudget}
             onTransportation={changeTransportation}
-            onAnywhere={() => setAreaMode("anywhere")}
+            onAnywhere={() => {
+              setAreaMode("anywhere");
+              setLocationNote("");
+            }}
+            onNearMe={findNearMe}
             onOpenAreas={() => setSheet("areas")}
             onOpenMore={() => setSheet("more")}
           />

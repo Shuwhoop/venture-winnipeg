@@ -22,7 +22,8 @@ import type {
 } from "@/lib/saved-outings";
 
 import {
-  parseOutingDraft
+  parseOutingDraft,
+  withoutStartPoint
 } from "@/lib/outings/outing-draft";
 
 import {
@@ -376,7 +377,7 @@ async function handleSharePost(
             plan.estimatedTotalCad,
 
           builder_answers:
-            draft,
+            withoutStartPoint(draft),
 
           generated_plan:
             generatedPlan,

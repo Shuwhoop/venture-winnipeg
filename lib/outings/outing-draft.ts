@@ -57,6 +57,61 @@ export type GroupVibe =
   | "family-plan"
   | "nightlife";
 
+/**
+ * "Near me": where the person is standing when they build the plan,
+ * rounded to about 100 m. Used only to build the plan; never saved with a
+ * saved or shared outing (see withoutStartPoint).
+ */
+export type StartPoint = {
+  latitude: number;
+  longitude: number;
+};
+
+// Generous box around Winnipeg and nearby towns. A point outside it is
+// ignored, so a plan never starts "near" someone in another city.
+const WINNIPEG_AREA = {
+  minLatitude: 49.6,
+  maxLatitude: 50.2,
+  minLongitude: -97.6,
+  maxLongitude: -96.6
+};
+
+export function parseStartPoint(
+  value: unknown
+): StartPoint | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+
+  const { latitude, longitude } =
+    value as Record<string, unknown>;
+
+  if (
+    typeof latitude !== "number" ||
+    typeof longitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < WINNIPEG_AREA.minLatitude ||
+    latitude > WINNIPEG_AREA.maxLatitude ||
+    longitude < WINNIPEG_AREA.minLongitude ||
+    longitude > WINNIPEG_AREA.maxLongitude
+  ) {
+    return null;
+  }
+
+  return {
+    latitude: Math.round(latitude * 1000) / 1000,
+    longitude: Math.round(longitude * 1000) / 1000
+  };
+}
+
+/** The draft without the person's location, for anything that is stored. */
+export function withoutStartPoint(
+  draft: OutingDraft
+): OutingDraft {
+  return { ...draft, startPoint: null };
+}
+
 export type GroupPriority =
   | "everyone-happy"
   | "budget-friendly"
@@ -96,6 +151,8 @@ export type OutingDraft = {
   soloPace: SoloPace | null;
   groupVibe: GroupVibe | null;
   groupPriority: GroupPriority | null;
+  /** "Near me" start; null or missing means no location. */
+  startPoint?: StartPoint | null;
   createdAt?: string;
 };
 
@@ -440,6 +497,8 @@ export function parseOutingDraft(
     soloPace,
     groupVibe,
     groupPriority,
+    startPoint:
+      parseStartPoint(value.startPoint),
     createdAt:
       typeof value.createdAt === "string"
         ? value.createdAt

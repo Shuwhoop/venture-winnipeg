@@ -18,6 +18,10 @@ import {
   getTravelMinutes
 } from "./constraints.ts";
 import {
+  estimateTravelMinutes,
+  type TravelPoint
+} from "./travel-estimate.ts";
+import {
   getEarliestAvailableStart,
   getLatestAvailableStart,
   isAvailableForSlot
@@ -239,7 +243,11 @@ export function chooseForwardStop(
     | null,
   currentCost: number,
   budgetLimit: number | null,
-  chosenListings: Listing[] = []
+  chosenListings: Listing[] = [],
+  // "Near me": where the person starts. Only used for the first stop
+  // (no previous listing): it must be within the travel limit from here.
+  // Their start time is unchanged; this only picks a close first stop.
+  origin: TravelPoint | null = null
 ): ProposedStop | null {
   const proposals:
     Array<{
@@ -285,6 +293,22 @@ export function chooseForwardStop(
             draft.transportation
           )
         : 0;
+
+    const originMinutes =
+      !previousListing && origin
+        ? estimateTravelMinutes(
+            origin,
+            candidate.listing,
+            draft.transportation
+          )
+        : 0;
+
+    if (
+      originMinutes >
+      draft.maxTravelMinutes
+    ) {
+      continue;
+    }
 
     const earliestStart =
       earliestTime +
@@ -356,7 +380,7 @@ export function chooseForwardStop(
       },
       contextualScore:
         candidate.score -
-        travelMinutes * 0.22 -
+        (travelMinutes + originMinutes) * 0.22 -
         getRepeatPenalty(
           candidate.listing,
           chosenListings
@@ -811,7 +835,9 @@ export function buildPlanForSlots(
     const slot
     of workingSlots
   ) {
-    const selected =
+    const pick = (
+      origin: TravelPoint | null
+    ) =>
       chooseForwardStop(
         slot,
         candidates,
@@ -825,8 +851,20 @@ export function buildPlanForSlots(
         stops.map(
           (stop) =>
             stop.candidate.listing
-        )
+        ),
+        origin
       );
+
+    // "Near me": try a first stop within reach of the person; if none
+    // fits, fall back to the best one anywhere rather than an empty plan.
+    const origin =
+      stops.length === 0
+        ? draft.startPoint ?? null
+        : null;
+
+    const selected =
+      (origin ? pick(origin) : null) ??
+      pick(null);
 
     if (!selected) {
       continue;
