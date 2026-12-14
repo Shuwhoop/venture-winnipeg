@@ -3,6 +3,7 @@ import "server-only";
 import { reportDataAccessError } from "@/lib/network-errors";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
+import { createTtlCache } from "@/lib/ttl-cache";
 import type {
   Listing,
   VerificationStatus
@@ -10,6 +11,8 @@ import type {
 import {
   hasPublishablePhotoRights
 } from "@/lib/media/photo-rights";
+
+const LISTINGS_CACHE_MS = 5 * 60 * 1000;
 
 type VenueRow = {
   name: string;
@@ -416,6 +419,24 @@ export function eventToListing(event: EventRow): Listing {
 export async function getPublishedEventListings(
   limit = 25
 ): Promise<Listing[]> {
+  const { listings, error } =
+    await queryPublishedEvents(limit);
+
+  if (error) {
+    reportDataAccessError(
+      "Unable to load published events",
+      error
+    );
+
+    return [];
+  }
+
+  return listings;
+}
+
+async function queryPublishedEvents(
+  limit: number
+): Promise<{ listings: Listing[]; error: unknown }> {
   const supabase = getSupabaseAdminClient();
 
   const now = new Date().toISOString();
@@ -434,7 +455,36 @@ export async function getPublishedEventListings(
     { maxRows: limit }
   );
 
+  return {
+    listings: (
+      data as unknown as EventRow[]
+    ).map(eventToListing),
+    error
+  };
+}
+
+// Kept for 5 minutes: every outing builder request needs all of them.
+const allEventsCache = createTtlCache(async () => {
+  const { listings, error } =
+    await queryPublishedEvents(Number.POSITIVE_INFINITY);
+
   if (error) {
+    throw error;
+  }
+
+  return listings;
+}, LISTINGS_CACHE_MS);
+
+/**
+ * Every upcoming published event, with no cap: for the outing builder.
+ * Read from a 5-minute cache, so a new or changed event can take that long
+ * to appear, and an event that just ended can stay that long (the builder
+ * still checks each event's own times).
+ */
+export async function getAllUpcomingEventListings(): Promise<Listing[]> {
+  try {
+    return [...(await allEventsCache.get())];
+  } catch (error) {
     reportDataAccessError(
       "Unable to load published events",
       error
@@ -442,15 +492,6 @@ export async function getPublishedEventListings(
 
     return [];
   }
-
-  return (
-    data as unknown as EventRow[]
-  ).map(eventToListing);
-}
-
-/** Every upcoming published event, with no cap: for the outing builder. */
-export function getAllUpcomingEventListings(): Promise<Listing[]> {
-  return getPublishedEventListings(Number.POSITIVE_INFINITY);
 }
 
 export async function getPublishedEventListingBySlug(

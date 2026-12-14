@@ -3,6 +3,9 @@ import {
 } from "next/server";
 
 import {
+  protectMutationRequest
+} from "@/lib/api/production-protection";
+import {
   getAllUpcomingEventListings
 } from "@/lib/data/events";
 
@@ -157,6 +160,23 @@ function getListingKey(
 export async function GET(
   request: Request
 ) {
+  // The builder asks once per chosen date; this stops scripts from making
+  // the server reread every listing over and over.
+  const blocked = await protectMutationRequest(
+    request,
+    {
+      scope: "outing-options",
+      limit: 60,
+      windowMs: 10 * 60 * 1000,
+      maxBodyBytes: 1024,
+      rateLimitMessage: "Venture is getting a lot of requests from this connection. Give it a moment and try again."
+    }
+  );
+
+  if (blocked) {
+    return blocked;
+  }
+
   const url =
     new URL(request.url);
 
