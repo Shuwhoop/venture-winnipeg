@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Production password rules checklist (audit #9, part 4)
+
+- Only admins use passwords. The 12-character rule on `/admin/reset-password`
+  is browser-only; Supabase enforces its own setting (default 6). Can't see
+  production settings from here, so added `docs/guides/auth-password-settings.md`
+  (min length 12, secure password change on, confirm email on, leaked-password
+  check only if the plan has it). **Prince to check** in the Supabase dashboard.
+- `supabase/config.toml` (local Supabase only) now matches: min length 12,
+  secure password change on. No app code change.
+
 ## 2026-12-14 — Fuller Content-Security-Policy (audit #9, part 3)
 
 - The CSP only set `base-uri`, `frame-ancestors`, `object-src`. New
