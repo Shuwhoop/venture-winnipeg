@@ -2,6 +2,17 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Audit dashboard checks done
+
+- Audit #2: admin address(es) have Supabase accounts and "Confirm email" is
+  on (Prince checked). Done.
+- Audit #9 MapTiler key: not needed. Production map is
+  `NEXT_PUBLIC_MAP_STYLE_URL` = OpenFreeMap (liberty style), no MapTiler key.
+- Still Prince's: Supabase password settings
+  (`docs/guides/auth-password-settings.md`). Vercel flags
+  `SUPABASE_SECRET_KEY` and `NEWSLETTER_TOKEN_SECRET` "Needs Attention"
+  (stored as Config, not Secret); Prince to switch them to Secret.
+
 ## 2026-12-14 — Prince ran signup-name migration; Confirm email checked
 
 - `20261214200000_signup_name_without_email.sql` run on production (new
