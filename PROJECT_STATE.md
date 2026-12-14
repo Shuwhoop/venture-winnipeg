@@ -2,6 +2,18 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — MapTiler key: lock to Venture's address (audit #9, part 1)
+
+- No code change: the key is public by design (`NEXT_PUBLIC_`), so the fix is
+  MapTiler's "Allowed HTTP origins" setting. Steps added to
+  `docs/guides/map-provider-setup.md` (allow `venture.boogiebangers.com`
+  only; set the Vercel variable for Production only so previews/local use
+  OpenFreeMap). **Prince to do** in the MapTiler dashboard + Vercel. Unknown
+  whether production uses MapTiler at all; if the variable isn't set, nothing
+  to do.
+- Rest of #9 still open: newsletter subscribe reveals subscription, thin
+  CSP, production password rules, city-map memo note.
+
 ## 2026-12-14 — Health check no longer shows raw database errors (audit #8)
 
 - `/api/health/supabase` is public and returned the database's error
