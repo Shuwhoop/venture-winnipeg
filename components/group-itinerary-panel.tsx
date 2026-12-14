@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import Link from "next/link";
 import {
   useCallback,
@@ -178,7 +180,7 @@ export function GroupItineraryPanel({
 
   const load = useCallback(async (silent = false) => {
     try {
-      const response = await fetch(`/api/outings/${shareCode}/group`, { cache: "no-store" });
+      const response = await fetchWithTimeout(`/api/outings/${shareCode}/group`, { cache: "no-store" });
       const result = await response.json() as GroupState & { error?: string };
       if (!response.ok) throw new Error(result.error || "The group could not be loaded.");
       setState(result);
@@ -219,7 +221,7 @@ export function GroupItineraryPanel({
     setWorking(actionKey);
     setMessage("");
     try {
-      const response = await fetch(`/api/outings/${shareCode}/group`, {
+      const response = await fetchWithTimeout(`/api/outings/${shareCode}/group`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)

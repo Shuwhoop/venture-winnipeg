@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import Link from "next/link";
 
 import {
@@ -245,7 +247,7 @@ async function loadSavedListings() {
     window.navigator.onLine
   ) {
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/saved-listings",
         {
           method: "POST",

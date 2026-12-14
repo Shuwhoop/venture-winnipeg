@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   useEffect,
   useId,
@@ -124,7 +126,7 @@ export function BetaFeedback() {
     setResponseMessage("");
 
     try {
-      const response = await fetch("/api/beta/feedback", {
+      const response = await fetchWithTimeout("/api/beta/feedback", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

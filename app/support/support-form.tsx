@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import { FormEvent, useState } from "react";
 import styles from "./support.module.css";
 
@@ -27,7 +29,7 @@ export function SupportForm() {
     };
 
     try {
-      const response = await fetch("/api/support", {
+      const response = await fetchWithTimeout("/api/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)

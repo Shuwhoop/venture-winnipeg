@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   useState
 } from "react";
@@ -51,7 +53,7 @@ export default function ConfirmForm({
 
     try {
       const response =
-        await fetch(
+        await fetchWithTimeout(
           "/api/newsletter/confirm",
           {
             method:

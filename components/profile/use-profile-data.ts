@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   useCallback,
   useEffect,
@@ -42,7 +44,7 @@ export function useProfileData() {
     setError("");
 
     try {
-      const response = await fetch("/api/profile", {
+      const response = await fetchWithTimeout("/api/profile", {
         cache: "no-store",
         credentials: "same-origin"
       });
@@ -110,7 +112,7 @@ export function useProfileData() {
     preferences?: VentureUserPreferences;
     notifications?: VentureNotificationPreferences;
   }) => {
-    const response = await fetch("/api/profile", {
+    const response = await fetchWithTimeout("/api/profile", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json"

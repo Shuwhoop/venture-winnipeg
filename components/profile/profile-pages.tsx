@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import Link from "next/link";
 import {
   useRouter
@@ -766,7 +768,7 @@ export function ProfileSettings() {
     }
 
     try {
-      const response = await fetch("/api/newsletter/subscribe", {
+      const response = await fetchWithTimeout("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -794,7 +796,7 @@ export function ProfileSettings() {
     setWorking("newsletter");
     setMessage("");
     try {
-      const response = await fetch("/api/profile/newsletter", { method: "DELETE" });
+      const response = await fetchWithTimeout("/api/profile/newsletter", { method: "DELETE" });
       const result = await response.json() as { error?: string };
       if (!response.ok) {
         throw new Error(result.error || "Venture could not unsubscribe this account.");
@@ -830,7 +832,7 @@ export function ProfileSettings() {
     setWorking("delete");
     setMessage("");
     try {
-      const response = await fetch("/api/profile/delete", {
+      const response = await fetchWithTimeout("/api/profile/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmation: deleteText })
@@ -1020,7 +1022,7 @@ export function ProfileOnboarding() {
       });
 
       if (newsletterOptIn && !currentNotifications.newsletterActive) {
-        const response = await fetch("/api/newsletter/subscribe", {
+        const response = await fetchWithTimeout("/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

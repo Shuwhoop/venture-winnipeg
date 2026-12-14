@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent
@@ -433,7 +435,7 @@ export default function OutingResultsPage() {
 
       try {
         const response =
-          await fetch(
+          await fetchWithTimeout(
             "/api/outings/generate",
             {
               method: "POST",
@@ -1027,7 +1029,7 @@ export default function OutingResultsPage() {
     }
 
     const response =
-      await fetch(
+      await fetchWithTimeout(
         "/api/outings/generate/replace-stop",
         {
           method: "POST",
@@ -1398,7 +1400,7 @@ export default function OutingResultsPage() {
     );
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/outings/generate/add-stop",
         {
           method: "POST",
@@ -1473,7 +1475,7 @@ export default function OutingResultsPage() {
     );
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/outings/generate/add-stop",
         {
           method: "POST",
@@ -1593,7 +1595,7 @@ export default function OutingResultsPage() {
     );
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/outings/generate/remove-stop",
         {
           method: "POST",
@@ -2128,7 +2130,7 @@ export default function OutingResultsPage() {
           parseDraft: parseOutingDraft,
           shareText: buildShareText(plan),
           fetchShareLink: (input, init) =>
-            fetch(input, init),
+            fetchWithTimeout(input, init),
           nativeShare:
             typeof navigator.share ===
             "function"

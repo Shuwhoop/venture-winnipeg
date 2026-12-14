@@ -2,6 +2,8 @@ import { createBrowserClient } from "@supabase/ssr";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { fetchWithTimeout } from "../request-timeout";
+
 let browserClient: SupabaseClient | null = null;
 
 export function getSupabaseBrowserClient(): SupabaseClient {
@@ -15,7 +17,9 @@ export function getSupabaseBrowserClient(): SupabaseClient {
     );
   }
 
-  browserClient ??= createBrowserClient(url, publishableKey);
+  browserClient ??= createBrowserClient(url, publishableKey, {
+    global: { fetch: fetchWithTimeout },
+  });
 
   return browserClient;
 }
