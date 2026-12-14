@@ -3,11 +3,11 @@ import {
 } from "next/server";
 
 import {
-  getPublishedEventListings
+  getAllUpcomingEventListings
 } from "@/lib/data/events";
 
 import {
-  getPublishedPlaceListings
+  getAllPublishedPlaceListings
 } from "@/lib/data/places";
 
 import {
@@ -203,12 +203,8 @@ export async function GET(
     events,
     places
   ] = await Promise.all([
-    getPublishedEventListings(
-      limit
-    ),
-    getPublishedPlaceListings(
-      limit
-    )
+    getAllUpcomingEventListings(),
+    getAllPublishedPlaceListings()
   ]);
 
   const options = [

@@ -15,11 +15,11 @@ import {
 } from "@/lib/beta/server";
 
 import {
-  getPublishedEventListings
+  getAllUpcomingEventListings
 } from "@/lib/data/events";
 
 import {
-  getPublishedPlaceListings
+  getAllPublishedPlaceListings
 } from "@/lib/data/places";
 
 import type {
@@ -259,13 +259,9 @@ async function handleReplaceStopPost(
     events,
     places
   ] = await Promise.all([
-    getPublishedEventListings(
-      100
-    ),
+    getAllUpcomingEventListings(),
 
-    getPublishedPlaceListings(
-      100
-    )
+    getAllPublishedPlaceListings()
   ]);
 
   const candidates:

@@ -2,6 +2,7 @@ import "server-only";
 
 import { reportDataAccessError } from "@/lib/network-errors";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 import type {
   Listing,
   VerificationStatus
@@ -417,15 +418,21 @@ export async function getPublishedEventListings(
 ): Promise<Listing[]> {
   const supabase = getSupabaseAdminClient();
 
-  const { data, error } = await supabase
-    .from("events")
-    .select(eventFields)
-    .eq("status", "published")
-    .gt("expires_at", new Date().toISOString())
-    .order("start_at", {
-      ascending: true
-    })
-    .limit(limit);
+  const now = new Date().toISOString();
+  const { data, error } = await fetchAllPages(
+    (from, to) =>
+      supabase
+        .from("events")
+        .select(eventFields)
+        .eq("status", "published")
+        .gt("expires_at", now)
+        .order("start_at", {
+          ascending: true
+        })
+        .order("id", { ascending: true })
+        .range(from, to),
+    { maxRows: limit }
+  );
 
   if (error) {
     reportDataAccessError(
@@ -437,8 +444,13 @@ export async function getPublishedEventListings(
   }
 
   return (
-    (data ?? []) as unknown as EventRow[]
+    data as unknown as EventRow[]
   ).map(eventToListing);
+}
+
+/** Every upcoming published event, with no cap: for the outing builder. */
+export function getAllUpcomingEventListings(): Promise<Listing[]> {
+  return getPublishedEventListings(Number.POSITIVE_INFINITY);
 }
 
 export async function getPublishedEventListingBySlug(

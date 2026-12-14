@@ -38,11 +38,11 @@ import {
 } from "@/lib/outings/group-collaboration";
 
 import {
-  getPublishedEventListings
+  getAllUpcomingEventListings
 } from "@/lib/data/events";
 
 import {
-  getPublishedPlaceListings
+  getAllPublishedPlaceListings
 } from "@/lib/data/places";
 
 function isRecord(
@@ -254,8 +254,8 @@ async function handleSharePost(
     publishedEvents,
     publishedPlaces
   ] = await Promise.all([
-    getPublishedEventListings(1000),
-    getPublishedPlaceListings(1000)
+    getAllUpcomingEventListings(),
+    getAllPublishedPlaceListings()
   ]);
 
   const checked =
