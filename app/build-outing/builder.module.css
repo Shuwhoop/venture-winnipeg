@@ -697,12 +697,21 @@
 /* ---------- Step 4 ---------- */
 
 .grid2,
+.grid3,
 .grid4 {
   display: grid;
   gap: 8px;
 }
 
 .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.locationNote {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--v-muted);
+}
 .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .optionButton {

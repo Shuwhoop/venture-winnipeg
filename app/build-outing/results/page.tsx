@@ -34,6 +34,7 @@ import {
   GENERATED_OUTING_KEY,
   OUTING_DRAFT_KEY,
   parseOutingDraft,
+  withoutStartPoint,
   type OutingDraft,
   type StopKind
 } from "@/lib/outings/outing-draft";
@@ -901,7 +902,7 @@ export default function OutingResultsPage() {
     if (saved) {
       saveOuting({
         ...nextPlan,
-        sourceDraft: nextPlan.sourceDraft ?? draft ?? undefined
+        sourceDraft: nextPlan.sourceDraft ?? (draft ? withoutStartPoint(draft) : undefined)
       });
       setSaved(true);
     } else {
@@ -955,7 +956,7 @@ export default function OutingResultsPage() {
 
     saveOuting({
       ...plan,
-      sourceDraft: plan.sourceDraft ?? draft ?? undefined
+      sourceDraft: plan.sourceDraft ?? (draft ? withoutStartPoint(draft) : undefined)
     });
 
     trackBetaEvent({

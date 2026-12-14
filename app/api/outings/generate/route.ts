@@ -112,7 +112,9 @@ async function handleGeneratePost(
       stopKindDiversity: summary.stopKindDiversity,
       recommendationVersion:
         RECOMMENDATION_VERSION,
-      alcoholFree: draft.alcoholFree
+      alcoholFree: draft.alcoholFree,
+      // Only whether "Near me" was used, never the location.
+      nearMe: Boolean(draft.startPoint)
     }
   });
 

@@ -2,6 +2,28 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Outing builder: "Near me"
+
+- Last builder step, "Where": new **Near me** choice (Anywhere / Near me /
+  Pick areas). Asks the browser for the location once; rounded to ~100 m;
+  points outside a box around Winnipeg are refused with a message. Denied
+  or failed location shows a short note and keeps "Anywhere".
+- Plan: `draft.startPoint` (optional, checked by `parseStartPoint` in
+  `lib/outings/outing-draft.ts`). Places a few minutes away score up to +8,
+  far ones down to -6 (`getNearMeBonus`, like a chosen neighbourhood). The
+  first stop must be within the max travel time of you; if nothing is, it
+  falls back to the best anywhere. Start time is not shifted. Close stops
+  say "Close to where you are now."
+- Privacy: location is stripped (`withoutStartPoint`) before saving an
+  outing (synced to the account) and before share links store builder
+  answers. Not in the builder session or analytics (only `nearMe: true`).
+  It does stay in this device's current draft so Add/Replace stop work.
+- Not done: the anchor/event-first plans only get the score bonus (no
+  first-stop limit); no "distance from you" shown on the results page.
+- Tests: `tests/near-me.test.mjs` (6). Checks: `npm run check` lint 7
+  warnings / 0 errors, typecheck, 332/332 tests, build. Tried in a browser
+  with a simulated Winnipeg, Toronto and blocked location.
+
 ## 2026-12-14 — Cleanup: unused styles and code
 
 - Removed ~4,400 lines nobody uses; no visible change.

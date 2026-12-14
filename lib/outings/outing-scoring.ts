@@ -34,6 +34,9 @@ import {
 import {
   neighbourhoodMatchesPreference
 } from "../winnipeg-neighbourhoods.ts";
+import {
+  estimateTravelMinutes
+} from "./travel-estimate.ts";
 
 export type Candidate = {
   listing: Listing;
@@ -113,6 +116,31 @@ const outingTypeKeywords:
     "surprise-me": []
   };
 
+/**
+ * "Near me": places a few minutes away score up to +8 (like a chosen
+ * neighbourhood); about 25 min away is neutral; far away down to -6.
+ */
+export function getNearMeBonus(
+  listing: Listing,
+  draft: OutingDraft
+): number {
+  if (!draft.startPoint) {
+    return 0;
+  }
+
+  const minutes =
+    estimateTravelMinutes(
+      draft.startPoint,
+      listing,
+      draft.transportation
+    );
+
+  return Math.max(
+    -6,
+    Math.min(8, 10 - minutes * 0.4)
+  );
+}
+
 export function scoreListing(
   listing: Listing,
   draft: OutingDraft
@@ -183,6 +211,11 @@ export function scoreListing(
         ? 8
         : -3;
   }
+
+  score += getNearMeBonus(
+    listing,
+    draft
+  );
 
   if (
     draft.planningMode ===
@@ -448,6 +481,17 @@ export function getStopReason(
     )
   ) {
     return "Keeps the route close to your preferred area.";
+  }
+
+  if (
+    draft.startPoint &&
+    estimateTravelMinutes(
+      draft.startPoint,
+      candidate.listing,
+      draft.transportation
+    ) <= 10
+  ) {
+    return "Close to where you are now.";
   }
 
   return "Fits the route timing and travel plan.";
