@@ -11,11 +11,6 @@ type StateTone =
   | "missing"
   | "offline";
 
-type LoadingLayout =
-  | "cards"
-  | "detail"
-  | "outing";
-
 type VentureStateAction = {
   label: string;
   href?: string;
@@ -141,52 +136,6 @@ export function VentureState({
         ) : null}
       </div>
     </section>
-  );
-}
-
-export function VentureLoadingState({
-  eyebrow = "VENTURE IS LOOKING",
-  title = "Getting the city ready.",
-  body = "Pulling together the useful bits without making you stare at a blank screen.",
-  layout = "cards"
-}: {
-  eyebrow?: string;
-  title?: string;
-  body?: string;
-  layout?: LoadingLayout;
-}) {
-  return (
-    <VentureState tone="loading" eyebrow={eyebrow} title={title} body={body}>
-      <div className={`${styles.skeleton} ${styles[layout]}`} aria-hidden="true">
-        {layout === "detail" ? (
-          <>
-            <i className={styles.heroSkeleton} />
-            <div className={styles.lineGroup}>
-              <i />
-              <i />
-              <i />
-            </div>
-          </>
-        ) : layout === "outing" ? (
-          <>
-            <i className={styles.routeSkeleton} />
-            <i className={styles.stopSkeleton} />
-            <i className={styles.stopSkeleton} />
-          </>
-        ) : (
-          <>
-            <i className={styles.searchSkeleton} />
-            <div className={styles.chipSkeletons}>
-              <i />
-              <i />
-              <i />
-            </div>
-            <i className={styles.cardSkeleton} />
-            <i className={styles.cardSkeleton} />
-          </>
-        )}
-      </div>
-    </VentureState>
   );
 }
 

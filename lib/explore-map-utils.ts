@@ -247,29 +247,3 @@ export function getListingProximity(
       )
   };
 }
-
-export function mapBoundsAreNearlyEqual(
-  first: MapBounds | null,
-  second: MapBounds | null
-): boolean {
-  if (!first || !second) {
-    return first === second;
-  }
-
-  const tolerance = 0.0008;
-
-  return (
-    Math.abs(
-      first.north - second.north
-    ) < tolerance &&
-    Math.abs(
-      first.south - second.south
-    ) < tolerance &&
-    Math.abs(
-      first.east - second.east
-    ) < tolerance &&
-    Math.abs(
-      first.west - second.west
-    ) < tolerance
-  );
-}

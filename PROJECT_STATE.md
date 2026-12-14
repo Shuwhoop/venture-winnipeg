@@ -2,6 +2,26 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Cleanup: unused styles and code
+
+- Removed ~4,400 lines nobody uses; no visible change.
+- Styles: style rules whose class names appear in no code file (same
+  safe rule as the Dec 8 cleanup, now also covering the page style
+  modules). ~450 rules: old illustration scenes (bowling/date/football),
+  old saved-outing, detail page, itinerary and search styles, old
+  import/newsletter studio admin parts, unused skeletons. Deleted
+  `components/account-sync/account-sync.module.css` (only the removed
+  sync card used it).
+- Code: 19 functions/components nothing called (e.g. `AccountSyncCard`,
+  `SavedSyncBanner`, `AppStatusCard`, `VentureLoadingState`, 3 old
+  submission-photo helpers, `getVentureMapStyle`) plus helpers only they used.
+- Kept on purpose: `components/claim-listing-form.tsx` (claims after beta),
+  `public/sw.js` (registered by name), the one-off import scripts
+  (run by hand), exports only used inside their own file or by tests.
+- Checked: computed styles of all 2,476 elements on 12 pages (phone light,
+  desktop dark) identical to `main`. `npm run check`: lint 7 warnings /
+  0 errors, typecheck, 325/325 tests, build.
+
 ## 2026-12-14 — Outing builder uses every place and event
 
 - The outing routes (build, add stop, replace stop, "build around" options,

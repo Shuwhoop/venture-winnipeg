@@ -62,8 +62,3 @@ export function getVentureMapConfiguration():
     provider: "openfreemap"
   };
 }
-
-export function getVentureMapStyle():
-  string | StyleSpecification {
-  return getVentureMapConfiguration().style;
-}

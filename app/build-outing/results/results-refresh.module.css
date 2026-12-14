@@ -82,17 +82,6 @@
   gap: 8px;
 }
 
-.stopDetailsPanel {
-  display: grid;
-  gap: 11px;
-  margin-top: 10px;
-  padding: 12px;
-  border: 1.5px solid var(--v-line);
-  border-radius: 15px;
-  background: var(--v-surface);
-  animation: detailsOpen 180ms ease;
-}
-
 @keyframes detailsOpen {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -388,12 +377,6 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-.stopDetailsPanel {
-  position: relative;
-  z-index: 3;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-accent) 18%, transparent);
-}
-
 @media (max-width: 420px) {
 
   .refreshRoot :global(.outing-stop-card-v3) {
@@ -537,10 +520,6 @@
   color: var(--v-ink);
 }
 
-.stopDetailsPanel {
-  animation: detailsOpen 220ms ease-out both;
-}
-
 @keyframes detailsOpen {
   from {
     opacity: 0;
@@ -577,18 +556,6 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-.removeStopButton {
-  border-color: var(--v-primary) !important;
-  background: var(--v-base) !important;
-  color: var(--v-primary-strong) !important;
-}
-
-.removeStopButton:hover:not(:disabled),
-.removeStopButton:focus-visible {
-  border-color: var(--v-primary) !important;
-  background: var(--v-primary-soft) !important;
 }
 
 .addStopSheetBackdrop {
@@ -926,10 +893,6 @@
   }
 }
 
-.refreshRoot :global(.outing-stop-controls) .removeStopButton {
-  grid-column: 1 / -1;
-}
-
 /* VENTURE MOBILE ADD-STOP SHEET + ROUTE REORDER */
 
 .addStopSheetBackdrop {
@@ -1074,119 +1037,6 @@
   line-height: 1.35 !important;
 }
 
-.reorderableStop {
-  cursor: default;
-}
-
-.reorderableStop :global(.outing-stop-card-v3) {
-  padding-top: 58px !important;
-  border-color: var(--v-primary) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-primary) 6%, transparent) !important;
-}
-
-.draggingStop {
-  z-index: 20 !important;
-  opacity: 0.92 !important;
-  transform: scale(1.015) !important;
-}
-
-.draggingStop :global(.outing-stop-card-v3) {
-  border-color: var(--v-primary) !important;
-  box-shadow: 0 14px 35px rgba(73, 58, 82, 0.2) !important;
-}
-
-.routeDragTools {
-  position: absolute;
-  z-index: 8;
-  top: 10px;
-  right: 10px;
-  left: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  pointer-events: none;
-}
-
-.routeDragHandle,
-.routeMoveButtons button {
-  pointer-events: auto;
-}
-
-.routeDragHandle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 82px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1.5px solid var(--v-line);
-  border-radius: 13px;
-  background: var(--v-base);
-  color: var(--v-primary);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.routeDragHandle:active {
-  cursor: grabbing;
-}
-
-.routeDragHandle::after {
-  content: "DRAG";
-  font-size: 0.59rem;
-  font-weight: 950;
-  letter-spacing: 0.07em;
-}
-
-.routeDragHandle > span {
-  display: grid;
-  grid-template-columns: repeat(2, 4px);
-  gap: 3px;
-}
-
-.routeDragHandle i {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: currentColor;
-}
-
-.routeMoveButtons {
-  display: flex;
-  gap: 6px;
-}
-
-.routeMoveButtons button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--v-line);
-  border-radius: 12px;
-  background: var(--v-surface);
-  color: var(--v-ink-soft);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 950;
-  cursor: pointer;
-}
-
-.routeMoveButtons button:disabled {
-  opacity: 0.32;
-  cursor: not-allowed;
-}
-
-.routeMoveButtons button:not(:disabled):hover,
-.routeMoveButtons button:not(:disabled):focus-visible {
-  border-color: var(--v-primary);
-  background: var(--v-base);
-  color: var(--v-primary);
-}
-
 :global(body.venture-route-reordering) .refreshRoot {
   cursor: grabbing !important;
   user-select: none !important;
@@ -1225,10 +1075,6 @@
   .addStopOptionPrice i {
     margin: 0 0 0 auto !important;
   }
-
-  .routeDragTools {
-    left: 52px;
-  }
 }
 
 @media (max-width: 360px) {
@@ -1250,21 +1096,6 @@
   .addStopOptionFit {
     font-size: 0.52rem !important;
   }
-
-  .routeDragTools {
-    right: 8px;
-    left: 48px;
-  }
-
-  .routeDragHandle {
-    min-width: 68px;
-    padding: 8px 9px;
-  }
-
-  .routeMoveButtons button {
-    width: 36px;
-    height: 38px;
-  }
 }
 
 @media (min-width: 820px) {
@@ -1280,80 +1111,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .draggingStop {
-    transition: none !important;
-  }
-}
-
 /* VENTURE STOP EDITOR + SMART ROUTE CHECK v0.5 */
-
-.stopMenuPanel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  margin: 10px 0 12px;
-  padding: 9px;
-  border: 1px solid color-mix(in srgb, var(--v-primary) 15%, transparent);
-  border-radius: 17px;
-  background: linear-gradient(145deg, var(--v-base), var(--v-base));
-  box-shadow: 0 14px 30px rgba(63, 50, 68, 0.1);
-  animation: routeMenuOpen 180ms ease-out both;
-}
-
-.stopMenuPanel button,
-.stopMenuPanel a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  min-height: 40px;
-  padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--v-line-strong) 10%, transparent);
-  border-radius: 12px;
-  color: var(--v-ink-soft);
-  background: color-mix(in srgb, var(--v-surface) 84%, transparent);
-  font: inherit;
-  font-size: 0.67rem;
-  font-weight: 800;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.stopMenuPanel button > span,
-.stopMenuPanel a > span {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  color: var(--v-primary);
-  background: var(--v-primary-soft);
-}
-
-.stopMenuPanel button > span svg,
-.stopMenuPanel a > span svg {
-  width: 16px;
-  height: 16px;
-}
-
-.stopMenuPanel button:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-
-.stopMenuPanel .stopMenuRemove {
-  color: var(--v-error);
-  border-color: color-mix(in srgb, var(--v-primary) 14%, transparent);
-}
-
-.stopMenuPanel .stopMenuRemove > span {
-  color: var(--v-error);
-  background: var(--v-error-soft);
-}
 
 .replacementSheet {
   background:
@@ -1390,19 +1148,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@media (max-width: 390px) {
-
-  .stopMenuPanel {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stopMenuPanel {
-    animation: none !important;
   }
 }
 
@@ -1826,12 +1571,6 @@
   background: var(--v-inverse);
   color: var(--v-on-inverse);
   box-shadow: 3px 3px 0 var(--v-primary);
-}
-
-.stopDetailsPanel {
-  border-color: var(--v-line);
-  background: var(--v-surface);
-  color: var(--v-ink-soft);
 }
 
 .hoursRow > span {

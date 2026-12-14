@@ -199,15 +199,6 @@ export function writeSavedListingReferences(
   notifySavedListingsChanged();
 }
 
-export function getSavedListingSnapshots():
-  Listing[] {
-  return getSavedListingReferences()
-    .map((reference) =>
-      reference.snapshot
-    )
-    .filter(isListingSnapshot);
-}
-
 export function isListingSaved(
   listing: Pick<
     Listing,

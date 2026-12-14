@@ -132,20 +132,6 @@
   color: var(--v-primary);
 }
 
-.memberNames {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.memberNames span {
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v-primary) 10%, transparent);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
 .emptyPeople {
   padding: 12px;
   border-radius: 14px;

@@ -277,28 +277,6 @@ function getListingSearchText(
     .toLowerCase();
 }
 
-export function matchesDiscoverySearch(
-  listing: Listing,
-  query: string
-) {
-  const normalizedTokens = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (normalizedTokens.length === 0) {
-    return true;
-  }
-
-  const listingText =
-    getListingSearchText(listing);
-
-  return normalizedTokens.every(
-    (token) => listingText.includes(token)
-  );
-}
-
 function isFoodPlace(
   listing: Listing
 ) {

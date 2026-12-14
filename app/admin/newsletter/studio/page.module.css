@@ -38,8 +38,7 @@
 .hero span,
 .readiness article > span,
 .commandBar span,
-.sectionHeading span,
-.productionPanel > span {
+.sectionHeading span {
   color: var(--v-primary);
   font-size: 0.64rem;
   font-weight: 950;
@@ -160,10 +159,7 @@
 }
 
 .commandBar button,
-.sectionHeading button,
-.previewButton,
-.testPanel button,
-.broadcastButton {
+.sectionHeading button {
   min-height: 46px;
   padding: 10px 14px;
   border: 2px solid var(--v-ink);
@@ -181,10 +177,7 @@
 }
 
 .commandBar button:disabled,
-.sectionHeading button:disabled,
-.previewButton:disabled,
-.testPanel button:disabled,
-.broadcastButton:disabled {
+.sectionHeading button:disabled {
   cursor: not-allowed;
   opacity: 0.48;
   box-shadow: none;
@@ -260,22 +253,19 @@
 }
 
 .editor > label,
-.editor fieldset label,
-.testPanel label {
+.editor fieldset label {
   display: grid;
   gap: 6px;
 }
 
-.editor label > span,
-.testPanel label > span {
+.editor label > span {
   color: var(--v-ink-soft);
   font-size: 0.69rem;
   font-weight: 900;
 }
 
 .editor input,
-.editor textarea,
-.testPanel input {
+.editor textarea {
   width: 100%;
   min-height: 45px;
   padding: 10px 12px;
@@ -293,7 +283,6 @@
 
 .editor input:focus-visible,
 .editor textarea:focus-visible,
-.testPanel input:focus-visible,
 .page button:focus-visible,
 .page a:focus-visible {
   outline: 4px solid var(--v-line-strong);
@@ -323,52 +312,10 @@
   font-weight: 950;
 }
 
-.fieldGrid,
-.splitFields {
+.fieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-}
-
-.previewButton {
-  width: 100%;
-  background: var(--v-surface);
-}
-
-.testPanel,
-.productionPanel {
-  display: grid;
-  gap: 11px;
-  padding: 14px;
-  border: 2px solid var(--v-ink);
-  border-radius: 16px;
-  background: var(--v-surface);
-}
-
-.testPanel button {
-  background: var(--v-accent-soft);
-}
-
-.productionPanel {
-  background: var(--v-base);
-}
-
-.productionPanel h3 {
-  margin: 0;
-  font-size: 1.18rem;
-}
-
-.productionPanel p,
-.productionPanel small {
-  margin: 0;
-  color: var(--v-ink-soft);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-
-.broadcastButton {
-  background: var(--v-primary);
-  color: var(--v-on-primary);
 }
 
 .history {
@@ -385,77 +332,10 @@
   color: var(--v-ink-soft);
 }
 
-.broadcastList {
-  display: grid;
-  gap: 10px;
-}
-
-.broadcastList article {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.65fr);
-  gap: 14px;
-  padding: 14px;
-  border: 1.5px solid var(--v-ink);
-  border-radius: 15px;
-  background: var(--v-surface);
-}
-
-.broadcastList h3 {
-  margin: 7px 0 2px;
-  font-size: 1rem;
-}
-
-.broadcastList p {
-  margin: 0;
-  color: var(--v-ink-soft);
-  font-size: 0.75rem;
-}
-
-.broadcastStatus {
-  display: inline-flex;
-  padding: 4px 8px;
-  border: 1.5px solid var(--v-ink);
-  border-radius: 999px;
-  background: var(--v-accent-soft);
-  font-size: 0.61rem;
-  font-weight: 950;
-  text-transform: uppercase;
-}
-
-.broadcastList dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 0;
-}
-
-.broadcastList dl > div {
-  padding: 9px;
-  border-radius: 10px;
-  background: var(--v-base);
-}
-
-.broadcastList dt {
-  color: var(--v-muted);
-  font-size: 0.58rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.broadcastList dd {
-  margin: 5px 0 0;
-  font-size: 0.68rem;
-  font-weight: 750;
-  line-height: 1.35;
-}
-
 @media (hover: hover) {
   .hero nav a:hover,
   .commandBar button:hover:not(:disabled),
-  .sectionHeading button:hover:not(:disabled),
-  .previewButton:hover:not(:disabled),
-  .testPanel button:hover:not(:disabled),
-  .broadcastButton:hover:not(:disabled) {
+  .sectionHeading button:hover:not(:disabled) {
     transform: translate(-1px, -1px);
     box-shadow: 5px 5px 0 rgba(36, 31, 32, 0.18);
   }
@@ -472,10 +352,6 @@
 
   .actions {
     position: static;
-  }
-
-  .broadcastList article {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -495,8 +371,7 @@
   }
 
   .readiness,
-  .fieldGrid,
-  .splitFields {
+  .fieldGrid {
     grid-template-columns: 1fr;
   }
 
@@ -517,19 +392,12 @@
   .history {
     padding: 14px;
   }
-
-  .broadcastList dl {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero nav a,
   .commandBar button,
-  .sectionHeading button,
-  .previewButton,
-  .testPanel button,
-  .broadcastButton {
+  .sectionHeading button {
     transition: none;
   }
 }
