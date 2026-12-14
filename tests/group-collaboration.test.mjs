@@ -8,6 +8,7 @@ const {
   buildVibeContribution,
   parseCollaboration,
   validStopKeys,
+  withoutCollaboration,
   MAX_GROUP_MEMBERS
 } = await import(new URL("../lib/outings/group-collaboration.ts", import.meta.url).href);
 
@@ -205,4 +206,32 @@ test("ownAvatarPath keeps only paths in the person's own folder", () => {
   assert.equal(ownAvatarPath("me/" + "x".repeat(300), "me"), null);
   assert.equal(ownAvatarPath(null, "me"), null);
   assert.equal(ownAvatarPath("me/profile.webp", ""), null);
+});
+
+test("shared page plan drops members, votes and private vibes", () => {
+  const plan = {
+    planId: "p1",
+    title: "Friday night",
+    stops: [{ order: 1 }],
+    collaboration: {
+      version: 2,
+      members: [{ userId: OWNER, displayName: "Host" }],
+      votes: [{ userId: FRIEND, stopKey: STOP_A, choice: "love" }],
+      vibes: [{ userId: FRIEND, dietaryNeeds: ["celiac"], accessibilityNeeds: ["step-free"] }]
+    }
+  };
+
+  const shown = withoutCollaboration(plan);
+
+  assert.equal("collaboration" in shown, false);
+  assert.equal(shown.title, "Friday night");
+  assert.deepEqual(shown.stops, [{ order: 1 }]);
+  assert.doesNotMatch(JSON.stringify(shown), /celiac|step-free|owner|friend/);
+  assert.ok(plan.collaboration, "the saved plan itself is not changed");
+});
+
+test("shared page plan without a group part is passed through", () => {
+  const solo = { planId: "p2", title: "Solo", stops: [] };
+  assert.equal(withoutCollaboration(solo), solo);
+  assert.equal(withoutCollaboration(null), null);
 });

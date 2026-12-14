@@ -2,6 +2,34 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Security audit + fix: shared group outings leaked private details
+
+- Pre-beta audit (security, bugs, UI, performance). Findings, by priority:
+  1. (fixed here) Shared outing page sent the whole group plan to the
+     browser: members' user IDs, avatar paths, votes and shared vibes
+     (dietary + accessibility needs). `get_shared_outing` was also callable
+     by anyone with the public key.
+  2. Admin = email on `VENTURE_ADMIN_EMAILS` + password, no two-factor.
+     Prince to check Supabase: "Confirm email" on, every admin address has
+     an account. Consider MFA or user-ID allowlist.
+  3. `/api/outings/options` has no rate limit; it and the builder routes
+     read every place/event per request uncached. Add limit + ~5 min cache.
+  4. Beta feedback/event limits are in-memory per server; use the shared one.
+  5. No timeouts on Supabase server fetch or client API calls.
+  6. `fetchAllPages` page error -> loaders return [] -> "no matches".
+  7. Group member name falls back to email username (also in share route).
+  8. `/api/health/supabase` returns raw database error details publicly.
+  9. Low: newsletter subscribe reveals if an email is subscribed; thin CSP;
+     restrict MapTiler key by domain; check production password rules;
+     city-map rebuilds if parent callbacks stop being memoized.
+- Fix for 1: `withoutCollaboration` (in `lib/outings/group-collaboration.ts`)
+  strips `collaboration` before the plan reaches the page; the group panel
+  still gets its safe summary from the group route. Migration
+  `20261214180000_lock_shared_outing_function.sql` makes `get_shared_outing`
+  server-only. **Not run** — Prince runs it in Supabase (SQL editor).
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 335/335
+  tests, build.
+
 ## 2026-12-14 — Outing builder: "Near me"
 
 - Last builder step, "Where": new **Near me** choice (Anywhere / Near me /

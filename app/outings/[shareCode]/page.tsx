@@ -13,6 +13,10 @@ import {
 } from "@/components/group-itinerary-panel";
 
 import {
+  withoutCollaboration
+} from "@/lib/outings/group-collaboration";
+
+import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
 
@@ -102,8 +106,11 @@ export default async function SharedOutingPage({
     notFound();
   }
 
+  // Never send group members' private details to the browser.
   const plan =
-    sharedOuting.generated_plan;
+    withoutCollaboration(
+      sharedOuting.generated_plan
+    );
 
   return (
     <OutingDetailExperience
