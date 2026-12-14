@@ -5,7 +5,6 @@ import {
 import { isTransientNetworkError } from "@/lib/network-errors";
 
 import {
-  checkBetaRateLimit,
   cleanClientCreatedAt,
   cleanEventName,
   cleanEventProperties,
@@ -13,11 +12,15 @@ import {
   cleanPagePath,
   cleanSessionId,
   cleanVisitorId,
-  getBetaEnvironment,
-  getClientAddress
+  getBetaEnvironment
 } from "@/lib/beta/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
+import {
+  consumeSharedRateLimit,
+  getRequestAddress,
+  rateLimitHeaders
+} from "@/lib/server-rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -31,17 +34,17 @@ export async function POST(
     );
   }
 
-  const key =
-    `beta-event:${getClientAddress(request)}`;
-
-  if (!checkBetaRateLimit({
-    key,
+  // Counted in the database, so every server shares one limit.
+  const rateLimit = await consumeSharedRateLimit({
+    key: `beta-event:${getRequestAddress(request)}`,
     limit: 240,
-    windowMinutes: 60
-  })) {
+    windowMs: 60 * 60 * 1000
+  });
+
+  if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: "Too many analytics requests." },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rateLimit) }
     );
   }
 

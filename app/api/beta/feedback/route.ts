@@ -3,17 +3,20 @@ import {
 } from "next/server";
 
 import {
-  checkBetaRateLimit,
   cleanContactEmail,
   cleanFeedbackCategory,
   cleanFeedbackMessage,
   cleanPagePath,
   cleanRating,
-  cleanSessionId,
-  getClientAddress
+  cleanSessionId
 } from "@/lib/beta/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
+import {
+  consumeSharedRateLimit,
+  getRequestAddress,
+  rateLimitHeaders
+} from "@/lib/server-rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -27,20 +30,20 @@ export async function POST(
     );
   }
 
-  const key =
-    `beta-feedback:${getClientAddress(request)}`;
-
-  if (!checkBetaRateLimit({
-    key,
+  // Counted in the database, so every server shares one limit.
+  const rateLimit = await consumeSharedRateLimit({
+    key: `beta-feedback:${getRequestAddress(request)}`,
     limit: 10,
-    windowMinutes: 60
-  })) {
+    windowMs: 60 * 60 * 1000
+  });
+
+  if (!rateLimit.allowed) {
     return NextResponse.json(
       {
         error:
           "Too many feedback attempts. Please try again later."
       },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rateLimit) }
     );
   }
 
