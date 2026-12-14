@@ -122,7 +122,6 @@
   color: var(--z-ink);
   font-family: var(--z-type); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.issueTitle { display: grid; gap: 12px; }
 .greeting { margin: 0; font-family: var(--z-serif); font-size: 1.9rem; font-style: italic; }
 .prose p { margin: 0 0 14px; font-family: var(--z-serif); font-size: 1.2rem; line-height: 1.65; }
 .prose p:last-child { margin-bottom: 0; }

@@ -86,19 +86,6 @@ body.venture-body {
   font-size: 1.1rem;
 }
 
-.brand-copy strong {
-  font-size: 1.28rem;
-  letter-spacing: -0.045em;
-}
-
-.brand-copy small {
-  margin-top: 2px;
-  color: var(--venture-polish-muted);
-  font-size: 0.56rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
-
 .avatar {
   width: 38px;
   height: 38px;
@@ -197,7 +184,6 @@ body.venture-body {
 
 /* Calm the placeholder art. It should read as an intentional fallback, not broken content. */
 .image-food,
-.image-market,
 .image-concert {
   background:
     radial-gradient(circle at 72% 18%, color-mix(in srgb, var(--v-accent) 65%, transparent), transparent 35%),
@@ -280,10 +266,6 @@ body.venture-body {
   .app-header {
     padding-left: 13px;
     padding-right: 13px;
-  }
-
-  .brand-copy strong {
-    font-size: 1.18rem;
   }
 }
 

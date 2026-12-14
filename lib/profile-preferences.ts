@@ -46,41 +46,6 @@ function isStringArray(
   );
 }
 
-export function isVenturePreferences(
-  value: unknown
-): value is VenturePreferences {
-  if (
-    !value ||
-    typeof value !== "object"
-  ) {
-    return false;
-  }
-
-  const record = value as Record<
-    string,
-    unknown
-  >;
-
-  return (
-    typeof record.displayName === "string" &&
-    isStringArray(record.interests) &&
-    isStringArray(record.neighbourhoods) &&
-    isStringArray(record.outingStyles) &&
-    (
-      record.budget === "free" ||
-      record.budget === "under-40" ||
-      record.budget === "under-80" ||
-      record.budget === "flexible"
-    ) &&
-    typeof record.alcoholFree === "boolean" &&
-    typeof record.newsletterInterested === "boolean" &&
-    (
-      record.updatedAt === null ||
-      typeof record.updatedAt === "string"
-    )
-  );
-}
-
 export function normalizePreferences(
   value: unknown
 ): VenturePreferences {
@@ -176,22 +141,6 @@ export function savePreferences(
   window.localStorage.setItem(
     PROFILE_PREFERENCES_KEY,
     nextValue
-  );
-
-  window.dispatchEvent(
-    new Event(
-      PROFILE_PREFERENCES_EVENT
-    )
-  );
-}
-
-export function clearPreferences() {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  window.localStorage.removeItem(
-    PROFILE_PREFERENCES_KEY
   );
 
   window.dispatchEvent(

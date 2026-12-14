@@ -97,22 +97,3 @@ export function hasPublishablePhotoRights(
   // evidence unless it contains one of the unsafe markers above.
   return normalized.length >= 8;
 }
-
-export function photoRightsLabel(
-  basis: PublishablePhotoRightsBasis
-): string {
-  switch (basis) {
-    case "venture_owned":
-      return "Venture-owned photo";
-    case "business_permission":
-      return "Photo supplied with business permission";
-    case "organizer_permission":
-      return "Photo supplied with organizer permission";
-    case "submitter_owned":
-      return "Photo supplied by its owner";
-    case "licensed":
-      return "Licensed photo";
-    case "public_domain":
-      return "Public-domain photo";
-  }
-}

@@ -259,13 +259,3 @@ export function writeStoredAccountSyncMeta(
     JSON.stringify(meta)
   );
 }
-
-export function clearStoredAccountSyncMeta() {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  window.localStorage.removeItem(
-    ACCOUNT_SYNC_META_KEY
-  );
-}

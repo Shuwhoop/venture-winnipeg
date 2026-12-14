@@ -299,10 +299,6 @@ export function getBetaSessionId(): string {
   return getBetaIdentity().sessionId;
 }
 
-export function getBetaVisitorId(): string {
-  return getBetaIdentity().visitorId;
-}
-
 export function hasTrackedSessionStart():
   boolean {
   if (typeof window === "undefined") {

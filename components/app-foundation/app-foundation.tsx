@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./app-foundation.module.css";
 
@@ -313,74 +313,5 @@ export function AppFoundationRuntime({
         </section>
       ) : null}
     </>
-  );
-}
-
-export function AppStatusCard() {
-  const [loaded, setLoaded] = useState(false);
-  const [standalone, setStandalone] = useState(false);
-  const [online, setOnline] = useState(true);
-  const [serviceWorker, setServiceWorker] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only data (storage, URL, device) after the first render, so it matches the server HTML
-    setStandalone(isStandaloneMode());
-    setOnline(window.navigator.onLine);
-    setServiceWorker("serviceWorker" in navigator);
-    setLoaded(true);
-
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
-  }, []);
-
-  const build = useMemo(
-    () => process.env.NEXT_PUBLIC_VENTURE_BUILD || "local",
-    []
-  );
-
-  if (!loaded) {
-    return null;
-  }
-
-  return (
-    <section className={styles.statusCard} aria-labelledby="venture-app-status">
-      <header>
-        <span>VENTURE APP</span>
-        <h2 id="venture-app-status">Your pocket-city setup</h2>
-        <p>See how Venture is running on this device.</p>
-      </header>
-
-      <div className={styles.statusGrid}>
-        <article>
-          <span aria-hidden="true">â–£</span>
-          <div>
-            <strong>{standalone ? "Installed" : "Browser mode"}</strong>
-            <small>{standalone ? "Running as a standalone app" : "Add Venture to your home screen"}</small>
-          </div>
-        </article>
-        <article>
-          <span aria-hidden="true">âŒ</span>
-          <div>
-            <strong>{online ? "Connected" : "Offline"}</strong>
-            <small>{online ? "Live discovery is available" : "Using saved local information"}</small>
-          </div>
-        </article>
-        <article>
-          <span aria-hidden="true">â†»</span>
-          <div>
-            <strong>{serviceWorker ? "Offline support ready" : "Browser limited"}</strong>
-            <small>Build {build}</small>
-          </div>
-        </article>
-      </div>
-    </section>
   );
 }

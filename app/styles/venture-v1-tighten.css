@@ -42,9 +42,6 @@
 }
 
 @media (max-width: 360px) {
-  .brand-copy small {
-    display: none;
-  }
 
   .nav-link small {
     font-size: 0.58rem;

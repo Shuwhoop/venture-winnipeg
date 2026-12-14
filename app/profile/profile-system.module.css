@@ -1,7 +1,6 @@
 .stateCard,
 .guestHero,
 .formCard,
-.settingsCard,
 .avatarEditor,
 .onboardingShell {
   border: 2px solid var(--venture-ink);
@@ -22,7 +21,6 @@
 .stateCard h1,
 .guestHero h1,
 .pageHeader h1,
-.settingsCard h2,
 .onboardingHeader h1 {
   margin: 0;
   color: var(--venture-ink);
@@ -33,7 +31,6 @@
 .stateCard p,
 .guestHero p,
 .pageHeader p,
-.settingsCard p,
 .onboardingHeader p {
   margin: 0;
   color: var(--venture-muted);
@@ -73,7 +70,6 @@
 
 .guestHero > span,
 .pageHeader span,
-.sectionEyebrow,
 .onboardingHeader span {
   color: var(--venture-red);
   font-size: 10px;
@@ -143,12 +139,9 @@
 .backLink:focus-visible,
 .chip:focus-visible,
 .chipActive:focus-visible,
-.profileMenu a:focus-visible,
-.onboardingBanner:focus-visible,
 .formCard input:focus-visible,
 .formCard textarea:focus-visible,
 .formCard select:focus-visible,
-.settingsCard input:focus-visible,
 .onboardingCard input:focus-visible,
 .onboardingCard textarea:focus-visible,
 .onboardingCard select:focus-visible {
@@ -156,8 +149,7 @@
   outline-offset: 3px;
 }
 
-.avatarLarge,
-.avatarSmall {
+.avatarLarge {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -176,106 +168,19 @@
   font-size: 25px;
 }
 
-.avatarSmall {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  font-size: 14px;
-}
-
-.avatarLarge img,
-.avatarSmall img {
+.avatarLarge img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.onboardingBanner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 24px;
-  gap: 12px;
-  align-items: center;
-  margin-top: 16px;
-  padding: 15px 16px;
-  border: 2px solid var(--venture-ink);
-  border-radius: 18px;
-  background: var(--venture-red);
-  color: var(--v-on-primary);
-  text-decoration: none;
-  box-shadow: 4px 5px 0 rgba(36, 31, 32, 0.14);
-}
-
-.onboardingBanner span {
-  display: grid;
-  gap: 3px;
-}
-
-.onboardingBanner small {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.onboardingBanner svg,
-.profileMenu > a > svg,
 .backLink svg,
-.menuIcon svg,
 .chipActive svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.onboardingBanner svg,
-.profileMenu > a > svg {
-  width: 22px;
-  height: 22px;
-}
-
-.profileMenu {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.profileMenu a {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 22px;
-  gap: 12px;
-  align-items: center;
-  padding: 13px;
-  border: 2px solid var(--venture-ink);
-  border-radius: 18px;
-  background: var(--v-surface);
-  color: var(--venture-ink);
-  text-decoration: none;
-}
-
-.profileMenu a > span:nth-child(2) {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.profileMenu small {
-  color: var(--venture-muted);
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-.menuIcon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--venture-yellow);
-  color: var(--venture-ink);
-}
-
-.menuIcon svg {
-  width: 22px;
-  height: 22px;
 }
 
 .pageHeader {
@@ -371,7 +276,6 @@
 }
 
 .formCard,
-.settingsCard,
 .onboardingCard {
   display: grid;
   gap: 16px;
@@ -379,7 +283,6 @@
 }
 
 .formCard label,
-.settingsCard label,
 .onboardingCard label,
 .disclosureBody > label:not(.toggleRow) {
   display: grid;
@@ -390,8 +293,7 @@
   font-weight: 800;
 }
 
-.formCard label > small,
-.settingsCard label > small {
+.formCard label > small {
   color: var(--venture-muted);
   font-weight: 500;
 }
@@ -399,7 +301,6 @@
 .formCard input,
 .formCard textarea,
 .formCard select,
-.settingsCard input,
 .onboardingCard input,
 .onboardingCard textarea,
 .onboardingCard select,
@@ -419,7 +320,6 @@
 
 .formCard input,
 .formCard select,
-.settingsCard input,
 .onboardingCard input,
 .onboardingCard select,
 .disclosureBody > label:not(.toggleRow) > input,
@@ -555,22 +455,6 @@
   accent-color: var(--venture-red);
 }
 
-.settingsCard {
-  margin-bottom: 16px;
-}
-
-.settingsCard {
-  background: var(--v-surface);
-}
-
-.settingsCard h2 {
-  font-size: 24px;
-}
-
-.settingsCard > p {
-  font-size: 13px;
-}
-
 .onboardingShell {
   overflow: hidden;
   background: var(--venture-cream);
@@ -642,26 +526,6 @@
 }
 
 /* Profile Event Hub V1.0 */
-
-.menuIconRed {
-  background: var(--venture-red);
-  color: var(--v-on-primary);
-}
-
-.menuIconYellow {
-  background: var(--venture-yellow);
-  color: var(--venture-ink);
-}
-
-.menuIconSoft {
-  background: var(--venture-yellow-soft);
-  color: var(--venture-red);
-}
-
-.menuIconInk {
-  background: var(--venture-ink);
-  color: var(--v-on-inverse);
-}
 
 
 /* Profile Event Hub V1.1 -------------------------------------------------- */
@@ -782,13 +646,9 @@
 }
 
 .guestDashboard { display:grid; gap:24px; }
-.guestActions { display:flex; flex-wrap:wrap; gap:12px; }
-.guestActions > a { flex:1 1 140px; }
 .guestHero small { color:var(--venture-muted); font-size:.875rem; line-height:1.5; }
 .guestField { display:grid; gap:8px; font-weight:700; }
 .guestField input, .guestField select { width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid var(--venture-line); border-radius:12px; font:inherit; font-size:1rem; background:var(--v-surface); color:var(--venture-ink); }
-.guestFieldset { min-width:0; margin:0; padding:0; border:0; }
-.guestFieldset legend { margin-bottom:12px; font-weight:700; }
 .guestCheck { display:flex; align-items:center; gap:12px; min-height:48px; cursor:pointer; }
 .guestCheck input { width:22px; height:22px; flex:0 0 22px; accent-color:var(--venture-red); }
 .guestCheck span { display:grid; gap:4px; }
@@ -797,27 +657,6 @@
 .formCard .guestCheck { display:flex; align-items:center; gap:12px; }
 .formCard .guestCheck input { width:22px; min-height:22px; margin:0; }
 
-.profileSummary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 8px 0 18px;
-}
-
-.profileSummary h1 {
-  margin: 0;
-  color: var(--venture-ink);
-  font-size: clamp(26px, 7vw, 34px);
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-}
-
-.profileSummary p {
-  margin: 4px 0 0;
-  color: color-mix(in srgb, var(--v-ink) 68%, transparent);
-  overflow-wrap: anywhere;
-}
-
 /* Spacing and type sizes moved from app/styles/venture-ux.css. Kept last so
  * they win over the earlier rules in this file, as they did before. */
 .guestHero { padding:24px 20px; }
@@ -825,12 +664,8 @@
 .formCard { gap:20px; padding:24px 20px; }
 .formCard h2 { margin:8px 0; font-size:1.3rem; line-height:1.3; }
 .formCard p { font-size:1rem; line-height:1.6; }
-.settingsCard { display:grid; gap:16px; }
 .chip,
 .chipActive { min-height:44px; padding:10px 12px; font-size:.875rem; line-height:1.4; white-space:normal; }
-.profileMenu a { min-height:76px; padding:16px 12px; }
-.profileMenu strong { font-size:1rem; line-height:1.4; }
-.profileMenu small { font-size:.875rem; line-height:1.5; }
 
 /* ------------------------------------------------------------------------
    Soft profile theme (Dec 2026): the Account, Name & photo, Preferences
@@ -841,11 +676,9 @@
 .stateCard,
 .guestHero,
 .formCard,
-.settingsCard,
 .avatarEditor,
 .onboardingShell,
-.profileDisclosure,
-.profileMenu a {
+.profileDisclosure {
   border: 1px solid var(--v-line);
   border-radius: 18px;
   background: var(--v-surface);
@@ -855,7 +688,6 @@
 .stateCard h1,
 .guestHero h1,
 .pageHeader h1,
-.settingsCard h2,
 .onboardingHeader h1 {
   color: var(--v-ink);
   font-family: inherit;
@@ -866,22 +698,18 @@
 .stateCard p,
 .guestHero p,
 .pageHeader p,
-.settingsCard p,
 .onboardingHeader p,
-.profileMenu small,
 .consentNote,
 .guestHero small,
 .guestCheck small,
 .preferenceSection p,
 .toggleRow small,
-.formCard label > small,
-.settingsCard label > small {
+.formCard label > small {
   color: var(--v-muted);
 }
 
 .guestHero > span,
 .pageHeader span,
-.sectionEyebrow,
 .onboardingHeader span {
   color: var(--v-primary);
 }
@@ -954,8 +782,7 @@
 }
 
 /* Avatars: round like the profile page. */
-.avatarLarge,
-.avatarSmall {
+.avatarLarge {
   border: 0;
   border-radius: 999px;
   background: var(--v-primary);
@@ -978,7 +805,6 @@
 .formCard input,
 .formCard textarea,
 .formCard select,
-.settingsCard input,
 .onboardingCard input,
 .onboardingCard textarea,
 .onboardingCard select,
@@ -993,7 +819,6 @@
 }
 
 .formCard label,
-.settingsCard label,
 .onboardingCard label,
 .disclosureBody > label:not(.toggleRow),
 .preferenceSection legend {
@@ -1075,22 +900,6 @@
 }
 
 /* Menu rows and banners */
-.menuIcon,
-.menuIconRed,
-.menuIconYellow,
-.menuIconSoft,
-.menuIconInk {
-  border-radius: 12px;
-  background: var(--v-primary-soft);
-  color: var(--v-primary);
-}
-
-.onboardingBanner {
-  border: 0;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  box-shadow: none;
-}
 
 .globalMessage {
   border: 1px solid var(--v-line);

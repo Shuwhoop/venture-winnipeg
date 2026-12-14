@@ -195,16 +195,6 @@
   font-weight: 800;
 }
 
-.quote {
-  margin: 0;
-  border-left: 3px solid var(--v-line);
-  padding: 4px 0 4px 12px;
-  color: var(--v-ink);
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .source,
 .check,
 .note {

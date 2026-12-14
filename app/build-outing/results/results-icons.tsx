@@ -94,78 +94,6 @@ export function RefreshRouteIcon() {
   );
 }
 
-
-export function SnapshotIcon({
-  kind
-}: {
-  kind:
-    | "date"
-    | "start"
-    | "people"
-    | "length"
-    | "travel"
-    | "price"
-    | "group";
-}) {
-  const common = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const
-  };
-
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {kind === "date" ? (
-        <>
-          <rect x="4" y="5.5" width="16" height="14" rx="3" {...common} />
-          <path d="M8 3.8v3.4M16 3.8v3.4M4 9.5h16" {...common} />
-          <path d="M8 13h2M14 13h2M8 16.5h2" {...common} />
-        </>
-      ) : null}
-      {kind === "start" ? (
-        <>
-          <circle cx="12" cy="12" r="8" {...common} />
-          <path d="M12 7.5V12l3.2 2" {...common} />
-        </>
-      ) : null}
-      {kind === "people" ? (
-        <>
-          <circle cx="9" cy="9" r="3" {...common} />
-          <circle cx="16.5" cy="10" r="2.3" {...common} />
-          <path d="M4.8 19c.4-3.3 2.1-5 4.2-5s3.8 1.7 4.2 5M13.2 15.2c.8-.8 1.8-1.2 3-1.2 1.9 0 3.2 1.5 3.5 4" {...common} />
-        </>
-      ) : null}
-      {kind === "length" ? (
-        <>
-          <path d="M8 4h8M8 20h8M9 4c0 3.4 1.3 5.4 3 6.4 1.7 1 3 3 3 5.6M15 4c0 3.4-1.3 5.4-3 6.4-1.7 1-3 3-3 5.6" {...common} />
-        </>
-      ) : null}
-      {kind === "travel" ? (
-        <>
-          <circle cx="12" cy="12" r="8" {...common} />
-          <path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z" {...common} />
-          <circle cx="12" cy="12" r="1.2" fill="currentColor" />
-        </>
-      ) : null}
-      {kind === "price" ? (
-        <>
-          <rect x="3.5" y="6" width="17" height="12" rx="2.5" {...common} />
-          <circle cx="12" cy="12" r="3" {...common} />
-          <path d="M6.5 9.5h.01M17.5 14.5h.01" {...common} />
-        </>
-      ) : null}
-      {kind === "group" ? (
-        <>
-          <path d="M5 5.5h14v13H5z" {...common} />
-          <path d="M8 9h8M8 12h5M8 15h4" {...common} />
-        </>
-      ) : null}
-    </svg>
-  );
-}
-
 export function AddStopIcon({
   kind
 }: {
@@ -323,17 +251,6 @@ export function CompleteRouteIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
       <path d="m8.5 12.2 2.2 2.2 4.9-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function ReorderRouteIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M8 6h11M8 12h11M8 18h11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="4.5" cy="6" r="1.1" fill="currentColor" />
-      <circle cx="4.5" cy="12" r="1.1" fill="currentColor" />
-      <circle cx="4.5" cy="18" r="1.1" fill="currentColor" />
     </svg>
   );
 }
