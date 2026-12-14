@@ -491,14 +491,18 @@ const allPlacesCache = createTtlCache(async () => {
 /**
  * Every published place, with no cap: for the outing builder. Read from a
  * 5-minute cache, so a new or changed place can take that long to appear.
+ * Returns null when the places couldn't be read (so callers don't mistake a
+ * failed read for "no places").
  */
-export async function getAllPublishedPlaceListings(): Promise<Listing[]> {
+export async function getAllPublishedPlaceListings(): Promise<
+  Listing[] | null
+> {
   try {
     return [...(await allPlacesCache.get())];
   } catch (error) {
     reportDataAccessError("Unable to load Venture places", error);
 
-    return [];
+    return null;
   }
 }
 

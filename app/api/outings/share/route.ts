@@ -45,6 +45,10 @@ import {
 import {
   getAllPublishedPlaceListings
 } from "@/lib/data/places";
+import {
+  loadOutingListings,
+  OUTING_LISTINGS_UNAVAILABLE
+} from "@/lib/outings/outing-listings";
 
 function isRecord(
   value: unknown
@@ -251,13 +255,23 @@ async function handleSharePost(
    * The plan comes from the browser: swap each stop for the real published
    * listing, so a share link can only ever show Venture's own data.
    */
-  const [
-    publishedEvents,
-    publishedPlaces
-  ] = await Promise.all([
-    getAllUpcomingEventListings(),
-    getAllPublishedPlaceListings()
-  ]);
+  const listings =
+    await loadOutingListings(
+      getAllUpcomingEventListings,
+      getAllPublishedPlaceListings
+    );
+
+  if (!listings) {
+    return NextResponse.json(
+      { error: OUTING_LISTINGS_UNAVAILABLE },
+      { status: 503 }
+    );
+  }
+
+  const {
+    events: publishedEvents,
+    places: publishedPlaces
+  } = listings;
 
   const checked =
     checkSharedPlan(
