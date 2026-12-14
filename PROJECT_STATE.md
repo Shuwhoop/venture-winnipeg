@@ -2,6 +2,19 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Outing builder uses every place and event
+
+- The outing routes (build, add stop, replace stop, "build around" options,
+  share) loaded only the 220 newest places and 180 soonest events (100 for
+  replace, 120 for options), so older places and events further out
+  silently dropped out. New `getAllPublishedPlaceListings` /
+  `getAllUpcomingEventListings` read everything page by page with
+  `fetchAllPages` (added an `id` tiebreaker so pages never overlap). The
+  options route still returns at most its `limit`, but now after searching
+  all listings, so searching finds older places too.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 325/325
+  tests, build.
+
 ## 2026-12-13 — Review: newsletter sending (no changes needed)
 
 - The app never sends a newsletter itself: "broadcast" routes only create a
@@ -105,8 +118,8 @@ Short running log so each session can pick up without rereading old conversation
 1. ~~**Shared links can show made-up text (medium).**~~ Done (next entry
    above): share now swaps every stop for the published listing.
 2. ~~**Another user's photo via avatar path (low).**~~ Done (entry above).
-3. **Outing builder reads only the 220 newest places (low, later).** Fine at
-   ~156 published; past 220 the oldest silently drop out.
+3. ~~**Outing builder reads only the 220 newest places (low, later).**~~
+   Done 2026-12-14 (entry at top).
 4. **Not reviewed yet:** browser-side code, live database settings (only
    migration files were read). Newsletter: reviewed 2026-12-13, no problems. Import: reviewed
    2026-12-13 (entry above).

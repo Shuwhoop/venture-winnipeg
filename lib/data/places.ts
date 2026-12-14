@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Listing, VerificationStatus } from "@/lib/types";
 import { hasPublishablePhotoRights } from "@/lib/media/photo-rights";
 import { supabaseServerFetch } from "@/lib/supabase/fetch";
+import { fetchAllPages } from "@/lib/supabase/fetch-all-pages";
 
 export type PlaceRow = {
   id: string;
@@ -424,27 +425,32 @@ export async function getPublishedPlaceListings(
 ): Promise<Listing[]> {
   const supabase = getPublicSupabaseClient();
 
-  const { data, error } = await supabase
-    .from("places")
-    .select(placeFields)
-    .eq("status", "published")
-    .neq("place_type", "event_venue")
-    .in("place_type", [
-      "restaurant",
-      "cafe",
-      "bakery_dessert",
-      "bar_pub",
-      "brewery",
-      "food_truck",
-      "fast_casual",
-      "fine_dining",
-      "late_night_food",
-      "market",
-    ])
-    .order("published_at", {
-      ascending: false,
-    })
-    .limit(limit);
+  const { data, error } = await fetchAllPages(
+    (from, to) =>
+      supabase
+        .from("places")
+        .select(placeFields)
+        .eq("status", "published")
+        .neq("place_type", "event_venue")
+        .in("place_type", [
+          "restaurant",
+          "cafe",
+          "bakery_dessert",
+          "bar_pub",
+          "brewery",
+          "food_truck",
+          "fast_casual",
+          "fine_dining",
+          "late_night_food",
+          "market",
+        ])
+        .order("published_at", {
+          ascending: false,
+        })
+        .order("id", { ascending: true })
+        .range(from, to),
+    { maxRows: limit },
+  );
 
   if (error) {
     reportDataAccessError("Unable to load Venture places", error);
@@ -452,7 +458,12 @@ export async function getPublishedPlaceListings(
     return [];
   }
 
-  return ((data ?? []) as unknown as PlaceRow[]).map(convertPlaceToListing);
+  return (data as unknown as PlaceRow[]).map(convertPlaceToListing);
+}
+
+/** Every published place, with no cap: for the outing builder. */
+export function getAllPublishedPlaceListings(): Promise<Listing[]> {
+  return getPublishedPlaceListings(Number.POSITIVE_INFINITY);
 }
 
 export async function getPublishedPlaceListingBySlug(
