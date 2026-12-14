@@ -60,6 +60,5 @@ Read `PROJECT_STATE.md` at the start of a session for history and current status
 
 ## Next up
 1. Prince is filling in the hours sheet; check and help load batches when asked.
-2. Prince: try the session 18 bottom bar/glow on his phone, then name the next
-   Tim Hortons-app moments he wants Venture to feel like.
-3. Suggested: a "How we write" voice guide card in the newsletter studio.
+2. Prince's call: no queued feature work. (Tim Hortons-app feel idea dropped
+   Dec 14 2026; newsletter voice guide card is done.)

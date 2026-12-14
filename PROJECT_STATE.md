@@ -1839,3 +1839,12 @@ PRs #27 and #28 are merged (Submissions, Hide/Restore, profile, Saved, Today are
   paper sheet with square inputs, typewriter labels and a red send button.
   Dropped the gradient card, blobs, marquee and doodle. Form logic unchanged.
   Checked in a phone-sized browser.
+
+## 2026-12-14 — Break test + idea dropped
+- Break test: `npm run check` green (325 tests, 7 known warnings). Every page
+  loads with the database unreachable (shows empty/unavailable states, no
+  crashes); no console errors or sideways scrolling at phone/desktop sizes.
+  Prince confirmed the real flows are good on his phone.
+- Unknown `/listings/...` returns 200 (the loading skeleton streams first) but
+  shows "Listing not found" with `noindex`, so search engines skip it. Left as is.
+- Prince dropped the "feel like the Tim Hortons app" idea. Removed from Next up.
