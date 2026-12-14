@@ -75,6 +75,20 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
+// A saved group plan keeps its members, votes and shared vibes (dietary and
+// accessibility needs included) under `collaboration`. The shared outing
+// page sends the plan to every browser with the link, so it goes out without
+// that part; the group panel gets a safe summary from the group route.
+export function withoutCollaboration<T>(plan: T): T {
+  if (!isRecord(plan) || !("collaboration" in plan)) {
+    return plan;
+  }
+
+  const publicPlan: Record<string, unknown> = { ...plan };
+  delete publicPlan.collaboration;
+  return publicPlan as T;
+}
+
 export function safeStringArray(value: unknown, limit = 30): string[] {
   if (!Array.isArray(value)) return [];
   return Array.from(new Set(
