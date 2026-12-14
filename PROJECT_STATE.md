@@ -8,10 +8,10 @@ Short running log so each session can pick up without rereading old conversation
   on (Prince checked). Done.
 - Audit #9 MapTiler key: not needed. Production map is
   `NEXT_PUBLIC_MAP_STYLE_URL` = OpenFreeMap (liberty style), no MapTiler key.
-- Still Prince's: Supabase password settings
-  (`docs/guides/auth-password-settings.md`). Vercel flags
-  `SUPABASE_SECRET_KEY` and `NEWSLETTER_TOKEN_SECRET` "Needs Attention"
-  (stored as Config, not Secret); Prince to switch them to Secret.
+- Done (Prince): Supabase password settings
+  (`docs/guides/auth-password-settings.md`); `SUPABASE_SECRET_KEY` and
+  `NEWSLETTER_TOKEN_SECRET` switched to Secret in Vercel. Audits #1-#9 have
+  no open items.
 
 ## 2026-12-14 — Prince ran signup-name migration; Confirm email checked
 
