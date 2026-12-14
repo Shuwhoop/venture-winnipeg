@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Prince ran signup-name migration; Confirm email checked
+
+- `20261214200000_signup_name_without_email.sql` run on production (new
+  accounts with no name start as "Guest"). Older "Not run" note is done.
+- Audit #2: "Confirm email" is on (Prince checked). Still open: every
+  admin address in `VENTURE_ADMIN_EMAILS` has a Supabase account.
+- Still Prince's: lock MapTiler key by domain; Supabase password settings
+  (`docs/guides/auth-password-settings.md`).
+
 ## 2026-12-14 — City map no longer depends on parent callbacks staying memoized (audit #9, part 5)
 
 - `components/city-map.tsx` listed `onViewportChanged` and `onSelectListing`
