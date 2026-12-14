@@ -123,3 +123,14 @@ test("Near me with nothing in reach still builds a plan", () => {
   assert.equal(result.ok, true);
   assert.equal(result.plan.stops.length, 1);
 });
+
+test("minutes from you: only with a start point and a mapped stop", async () => {
+  const { getMinutesFromStartPoint } = await import(
+    new URL("../lib/outings/travel-estimate.ts", import.meta.url).href
+  );
+  const nearby = { latitude: 49.835, longitude: -97.1 };
+  const minutes = getMinutesFromStartPoint(ST_VITAL, nearby, "Walk");
+  assert.ok(minutes >= 3 && minutes <= 15, `got ${minutes}`);
+  assert.equal(getMinutesFromStartPoint(null, nearby, "Walk"), null);
+  assert.equal(getMinutesFromStartPoint(ST_VITAL, { latitude: null, longitude: null }, "Walk"), null);
+});

@@ -107,6 +107,21 @@ export function estimateTravelMinutes(
   return estimateTravelMinutesForDistance(distance, transportation);
 }
 
+// "Near me": minutes from where the person started to a stop, or null
+// when there is no start point or the stop has no map location (so the
+// page never shows a guess).
+export function getMinutesFromStartPoint(
+  startPoint: TravelPoint | null | undefined,
+  stop: TravelPoint,
+  transportation: string
+): number | null {
+  if (!startPoint || getStraightLineKm(startPoint, stop) === null) {
+    return null;
+  }
+
+  return estimateTravelMinutes(startPoint, stop, transportation);
+}
+
 // After a stop is added or removed: number the stops 1, 2, 3… in their
 // current order and redo the travel time from each stop to the next.
 // The first stop has no travel (null).

@@ -19,7 +19,12 @@ Short running log so each session can pick up without rereading old conversation
   answers. Not in the builder session or analytics (only `nearMe: true`).
   It does stay in this device's current draft so Add/Replace stop work.
 - Not done: the anchor/event-first plans only get the score bonus (no
-  first-stop limit); no "distance from you" shown on the results page.
+  first-stop limit).
+- Follow-up (same day): results page shows "N min <mode> from you" above
+  the first stop (`getMinutesFromStartPoint` in `travel-estimate.ts`,
+  worked out on the device from the draft; not in the plan, so saved and
+  shared plans don't show it). Hidden when the stop has no map location.
+  333/333 tests; checked in a browser with a test plan.
 - Tests: `tests/near-me.test.mjs` (6). Checks: `npm run check` lint 7
   warnings / 0 errors, typecheck, 332/332 tests, build. Tried in a browser
   with a simulated Winnipeg, Toronto and blocked location.
