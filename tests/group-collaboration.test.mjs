@@ -185,10 +185,17 @@ test("stop keys come only from the plan's real stops", () => {
   assert.deepEqual([...keys], [STOP_A]);
 });
 
-test("join name falls back to the email name, then a default", () => {
+test("member name comes from the profile, else a default, never the email", () => {
   assert.deepEqual(buildJoinProfile({ display_name: "  Ama  ", avatar_path: "a/b.png" }, "x@y.z", "a"), { displayName: "Ama", avatarPath: "a/b.png" });
-  assert.equal(buildJoinProfile(null, "kofi@example.com", "k").displayName, "kofi");
-  assert.equal(buildJoinProfile(null, null, "k").displayName, "Venture friend");
+  assert.equal(buildJoinProfile(null, "kofi@example.com", "k").displayName, "Venture friend");
+  assert.equal(buildJoinProfile({ display_name: "   " }, "kofi@example.com", "k").displayName, "Venture friend");
+  assert.equal(buildJoinProfile(null, "kofi@example.com", "k", "Venture host").displayName, "Venture host");
+});
+
+test("a name signup copied from the email is not shown to the group", () => {
+  assert.equal(buildJoinProfile({ display_name: "kofi.mensah" }, "Kofi.Mensah@example.com", "k").displayName, "Venture friend");
+  assert.equal(buildJoinProfile({ display_name: "Guest" }, "kofi@example.com", "k").displayName, "Venture friend");
+  assert.equal(buildJoinProfile({ display_name: "Kofi" }, "kofi.mensah@example.com", "k").displayName, "Kofi");
 });
 
 test("a joiner's photo path pointing at someone else's folder is dropped", () => {
