@@ -4,23 +4,28 @@ import { supabaseServerFetch } from "@/lib/supabase/fetch";
 
 export const dynamic = "force-dynamic";
 
+// Public endpoint: says only whether the database answers. The real error
+// goes to the server log, never to the visitor (it can name tables,
+// columns or settings).
+function unhealthy() {
+  return NextResponse.json(
+    { ok: false, error: "Venture can't reach its database right now." },
+    { status: 503 },
+  );
+}
+
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const publishableKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!url || !publishableKey) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Supabase environment variables are missing.",
-        diagnostics: {
-          hasUrl: Boolean(url),
-          hasPublishableKey: Boolean(publishableKey),
-        },
-      },
-      { status: 500 },
-    );
+    console.error("Supabase health-check: environment variables missing", {
+      hasUrl: Boolean(url),
+      hasPublishableKey: Boolean(publishableKey),
+    });
+
+    return unhealthy();
   }
 
   try {
@@ -43,16 +48,7 @@ export async function GET() {
     if (error) {
       console.error("Supabase health-check error:", error);
 
-      return NextResponse.json(
-        {
-          ok: false,
-          error: error.message || "Supabase returned an unknown error.",
-          code: error.code || null,
-          details: error.details || null,
-          hint: error.hint || null,
-        },
-        { status: 500 },
-      );
+      return unhealthy();
     }
 
     return NextResponse.json({
@@ -63,13 +59,6 @@ export async function GET() {
   } catch (error) {
     console.error("Supabase health-check exception:", error);
 
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          error instanceof Error ? error.message : "Unknown connection error.",
-      },
-      { status: 500 },
-    );
+    return unhealthy();
   }
 }
