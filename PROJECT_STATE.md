@@ -2,6 +2,17 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — City map no longer depends on parent callbacks staying memoized (audit #9, part 5)
+
+- `components/city-map.tsx` listed `onViewportChanged` and `onSelectListing`
+  as effect dependencies, so if the parent ever passed a fresh function each
+  render, the whole map (or all its pins) would be torn down and rebuilt.
+  Now they go through React 19.2 `useEffectEvent`: the map always calls the
+  latest callback but no longer rebuilds when it changes. No visible change today.
+- Audit #9 is now done (Prince's dashboard steps from parts 1 and 4 remain).
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 354/354
+  tests, build.
+
 ## 2026-12-14 — Production password rules checklist (audit #9, part 4)
 
 - Only admins use passwords. The 12-character rule on `/admin/reset-password`
