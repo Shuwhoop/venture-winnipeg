@@ -31,59 +31,6 @@ export function getBetaEnvironment(): string {
   );
 }
 
-type RateLimitEntry = {
-  count: number;
-  resetAt: number;
-};
-
-const rateLimits =
-  new Map<string, RateLimitEntry>();
-
-export function getClientAddress(
-  request: Request
-): string {
-  return (
-    request.headers
-      .get("x-forwarded-for")
-      ?.split(",")[0]
-      ?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-export function checkBetaRateLimit({
-  key,
-  limit,
-  windowMinutes
-}: {
-  key: string;
-  limit: number;
-  windowMinutes: number;
-}): boolean {
-  const now = Date.now();
-  const current = rateLimits.get(key);
-
-  if (!current || current.resetAt <= now) {
-    rateLimits.set(key, {
-      count: 1,
-      resetAt:
-        now +
-        windowMinutes * 60 * 1000
-    });
-
-    return true;
-  }
-
-  if (current.count >= limit) {
-    return false;
-  }
-
-  current.count += 1;
-  rateLimits.set(key, current);
-  return true;
-}
-
 export function cleanSessionId(
   value: unknown
 ): string | null {

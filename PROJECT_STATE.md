@@ -2,6 +2,16 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Beta feedback/analytics use the shared rate limit (audit #4)
+
+- `/api/beta/feedback` (10/hour) and `/api/beta/event` (240/hour) counted
+  in each server's memory, so on Vercel the limit barely worked. Both now
+  use `consumeSharedRateLimit` (database counter, falls back to memory if
+  it's down), same limits, plus Retry-After headers. Removed the old
+  `checkBetaRateLimit` / `getClientAddress` from `lib/beta/server.ts`.
+- Checks: `npm run check` lint 7 warnings / 0 errors, typecheck, 339/339
+  tests, build. Built app: 12 feedback posts -> 10 through, 2 got 429.
+
 ## 2026-12-14 — Outing builder: rate limit + 5-minute listing cache (audit #3)
 
 - `/api/outings/options` (GET) had no rate limit: now 60 per 10 min per
