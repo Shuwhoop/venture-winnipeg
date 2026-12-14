@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   FormEvent,
   useState
@@ -51,7 +53,7 @@ export default function NewsletterSignup({
     setMessage("Sending your confirmation link...");
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/newsletter/subscribe",
         {
           method: "POST",

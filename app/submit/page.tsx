@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 
@@ -30,7 +32,7 @@ export default function SubmitToVenturePage() {
     setMessage("Sending it to the Venture desk...");
 
     try {
-      const response = await fetch("/api/newsletter/submissions", {
+      const response = await fetchWithTimeout("/api/newsletter/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

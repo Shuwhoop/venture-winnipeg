@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   useEffect,
   useState
@@ -32,7 +34,7 @@ export function useProfileAvatar(): ProfileAvatar {
 
     async function refresh() {
       try {
-        const response = await fetch("/api/profile", {
+        const response = await fetchWithTimeout("/api/profile", {
           cache: "no-store"
         });
 

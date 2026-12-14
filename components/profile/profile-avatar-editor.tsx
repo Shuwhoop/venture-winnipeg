@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   ChangeEvent,
   useRef,
@@ -134,7 +136,7 @@ export function ProfileAvatarEditor({
         throw upload.error;
       }
 
-      const response = await fetch("/api/profile", {
+      const response = await fetchWithTimeout("/api/profile", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"
@@ -180,7 +182,7 @@ export function ProfileAvatarEditor({
     setMessage("");
 
     try {
-      const response = await fetch("/api/profile/avatar", {
+      const response = await fetchWithTimeout("/api/profile/avatar", {
         method: "DELETE"
       });
       const result = await response.json() as { error?: string };

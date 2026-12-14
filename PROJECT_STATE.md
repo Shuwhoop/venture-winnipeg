@@ -28,6 +28,21 @@ Short running log so each session can pick up without rereading old conversation
   warnings / 0 errors, typecheck, 339/339 tests, build. Built app: 63
   parallel requests -> 60 answered, 3 got 429.
 
+## 2026-12-14 — Timeouts: slow database shows "try again", not a stuck spinner
+
+- Audit item 5. New `lib/request-timeout.ts`: `fetch` with a time limit
+  (15 s; 60 s for Supabase Storage uploads/downloads). When hit it throws
+  "Venture is taking too long to respond. Please try again."; a caller's
+  own cancel still comes through as a normal AbortError.
+- Server: every Supabase call (`supabaseServerFetch`, used by the server,
+  admin and proxy clients) now has the limit. Browser Supabase client too.
+- Browser API calls in the public app (builder, results, saved, profile,
+  group panel, forms, newsletter) use `fetchWithTimeout`. Left alone on
+  purpose: admin screens (imports and newsletter jobs can run long),
+  the fire-and-forget beta analytics ping and client error reports.
+- Tests: `tests/request-timeout.test.mjs`. `npm run check`: 7 warnings /
+  0 errors, 345/345 tests, build.
+
 ## 2026-12-14 — Security audit + fix: shared group outings leaked private details
 
 - Pre-beta audit (security, bugs, UI, performance). Findings, by priority:

@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   type MouseEvent,
   useCallback,
@@ -287,7 +289,7 @@ export default function BuildOutingPage() {
       setOptionsError("");
 
       try {
-        const response = await fetch(
+        const response = await fetchWithTimeout(
           `/api/outings/options?${new URLSearchParams({ date: dateKey, limit: "120" })}`,
           { cache: "no-store", signal: controller.signal }
         );

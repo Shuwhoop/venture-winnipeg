@@ -1,6 +1,8 @@
 import "server-only";
 
-export const supabaseServerFetch: typeof fetch = (input, init) => {
+import { createFetchWithTimeout } from "../request-timeout";
+
+const routeToInternalUrl: typeof fetch = (input, init) => {
   const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const internalUrl = process.env.SUPABASE_INTERNAL_URL;
 
@@ -23,3 +25,6 @@ export const supabaseServerFetch: typeof fetch = (input, init) => {
 
   return fetch(request, init);
 };
+
+/** Every server-side Supabase call goes through here, with a time limit. */
+export const supabaseServerFetch = createFetchWithTimeout(routeToInternalUrl);

@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   useMemo,
   useState,
@@ -117,7 +119,7 @@ export function ExploreMissingListingRequest({
     setMessage("");
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/explore/requests",
         {
           method: "POST",

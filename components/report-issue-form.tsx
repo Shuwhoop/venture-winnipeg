@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithTimeout } from "@/lib/request-timeout";
+
 import {
   FormEvent,
   useState
@@ -49,7 +51,7 @@ export function ReportIssueForm({
     setMessage("");
 
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         "/api/reports",
         {
           method: "POST",
