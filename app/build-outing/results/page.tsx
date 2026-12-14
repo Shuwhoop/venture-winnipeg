@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import { createPortal } from "react-dom";
 
+import { getMinutesFromStartPoint } from "@/lib/outings/travel-estimate";
 import styles from "./results-refresh.module.css";
 import v from "./results-v5.module.css";
 import { PlanSummaryCard } from "./plan-summary-card";
@@ -2387,6 +2388,16 @@ export default function OutingResultsPage() {
                   const stopKey = getOutingStopKey(stop);
                   const isDragged = drag?.key === stopKey;
                   const dragOffset = getDragOffset(stopIndex);
+                  // "Near me": the start point lives only in this device's
+                  // draft, never in the plan, so saved/shared plans skip it.
+                  const firstStopMinutesFromYou =
+                    stopIndex === 0
+                      ? getMinutesFromStartPoint(
+                          draft?.startPoint,
+                          stop.listing,
+                          plan.transportation
+                        )
+                      : null;
                   const menuOpen = openStopMenuOrder === stop.order;
                   const busy =
                     replacingOrder !== null ||
@@ -2416,6 +2427,13 @@ export default function OutingResultsPage() {
                             <TravelModeIcon mode={plan.transportation} />
                           </span>
                           {stop.travelFromPreviousMinutes} min {plan.transportation.toLowerCase()}
+                        </p>
+                      ) : stopIndex === 0 && firstStopMinutesFromYou !== null ? (
+                        <p className={v.leg}>
+                          <span aria-hidden="true">
+                            <TravelModeIcon mode={plan.transportation} />
+                          </span>
+                          {firstStopMinutesFromYou} min {plan.transportation.toLowerCase()} from you
                         </p>
                       ) : null}
 
