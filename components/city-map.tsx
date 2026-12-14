@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState
 } from "react";
@@ -183,6 +184,23 @@ export function CityMap({
   const selectedKeyRef =
     useRef<string | null>(
       selectedListingKey ?? null
+    );
+
+  // Always call the parent's latest callbacks without listing them as
+  // effect dependencies, so a parent passing a new function each render
+  // can't tear down and rebuild the map or its pins.
+  const notifyViewportChanged =
+    useEffectEvent(
+      (bounds: Parameters<NonNullable<CityMapProps["onViewportChanged"]>>[0]) => {
+        onViewportChanged?.(bounds);
+      }
+    );
+
+  const notifySelectListing =
+    useEffectEvent(
+      (listing: Parameters<NonNullable<CityMapProps["onSelectListing"]>>[0]) => {
+        onSelectListing?.(listing);
+      }
     );
 
   // Hide pins that overlap on screen and show one "N" circle for them.
@@ -531,7 +549,7 @@ export function CityMap({
       }
 
       userMovedMapRef.current = false;
-      onViewportChanged?.(
+      notifyViewportChanged(
         getCurrentBounds(map)
       );
     };
@@ -589,7 +607,6 @@ export function CityMap({
       mapRef.current = null;
     };
   }, [
-    onViewportChanged,
     refreshClusters,
     retryVersion
   ]);
@@ -705,7 +722,7 @@ export function CityMap({
             "click",
             (event) => {
               event.stopPropagation();
-              onSelectListing?.(
+              notifySelectListing(
                 listing
               );
             }
@@ -789,7 +806,6 @@ export function CityMap({
     fitAll,
     fitVersion,
     listings,
-    onSelectListing,
     refreshClusters,
     retryVersion
   ]);
