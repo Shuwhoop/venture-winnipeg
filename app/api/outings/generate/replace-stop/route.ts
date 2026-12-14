@@ -21,6 +21,10 @@ import {
 import {
   getAllPublishedPlaceListings
 } from "@/lib/data/places";
+import {
+  loadOutingListings,
+  OUTING_LISTINGS_UNAVAILABLE
+} from "@/lib/outings/outing-listings";
 
 import type {
   GeneratedOutingStop
@@ -255,14 +259,23 @@ async function handleReplaceStopPost(
         0
       );
 
-  const [
+  const listings =
+    await loadOutingListings(
+      getAllUpcomingEventListings,
+      getAllPublishedPlaceListings
+    );
+
+  if (!listings) {
+    return NextResponse.json(
+      { error: OUTING_LISTINGS_UNAVAILABLE },
+      { status: 503 }
+    );
+  }
+
+  const {
     events,
     places
-  ] = await Promise.all([
-    getAllUpcomingEventListings(),
-
-    getAllPublishedPlaceListings()
-  ]);
+  } = listings;
 
   const candidates:
     ReplacementCandidate[] = [

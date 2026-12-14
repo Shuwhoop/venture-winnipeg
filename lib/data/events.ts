@@ -479,9 +479,12 @@ const allEventsCache = createTtlCache(async () => {
  * Every upcoming published event, with no cap: for the outing builder.
  * Read from a 5-minute cache, so a new or changed event can take that long
  * to appear, and an event that just ended can stay that long (the builder
- * still checks each event's own times).
+ * still checks each event's own times). Returns null when the events
+ * couldn't be read (so callers don't mistake a failed read for "no events").
  */
-export async function getAllUpcomingEventListings(): Promise<Listing[]> {
+export async function getAllUpcomingEventListings(): Promise<
+  Listing[] | null
+> {
   try {
     return [...(await allEventsCache.get())];
   } catch (error) {
@@ -490,7 +493,7 @@ export async function getAllUpcomingEventListings(): Promise<Listing[]> {
       error
     );
 
-    return [];
+    return null;
   }
 }
 

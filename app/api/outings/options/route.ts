@@ -12,6 +12,10 @@ import {
 import {
   getAllPublishedPlaceListings
 } from "@/lib/data/places";
+import {
+  loadOutingListings,
+  OUTING_LISTINGS_UNAVAILABLE
+} from "@/lib/outings/outing-listings";
 
 import {
   isOutingEligible
@@ -219,13 +223,23 @@ export async function GET(
         )
       : 100;
 
-  const [
+  const listings =
+    await loadOutingListings(
+      getAllUpcomingEventListings,
+      getAllPublishedPlaceListings
+    );
+
+  if (!listings) {
+    return NextResponse.json(
+      { error: OUTING_LISTINGS_UNAVAILABLE },
+      { status: 503 }
+    );
+  }
+
+  const {
     events,
     places
-  ] = await Promise.all([
-    getAllUpcomingEventListings(),
-    getAllPublishedPlaceListings()
-  ]);
+  } = listings;
 
   const options = [
     ...events,

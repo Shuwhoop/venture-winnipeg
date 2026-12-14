@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-14 — Failed database read no longer shows "no matches" (audit #6)
+
+- If reading all events or places failed (e.g. one page of a multi-page
+  read), the outing builder got an empty list and said "no matches".
+  `getAllUpcomingEventListings` / `getAllPublishedPlaceListings` now return
+  null on failure; `loadOutingListings` (`lib/outings/outing-listings.ts`)
+  combines them, and the 5 builder routes (options, generate, add-stop,
+  replace-stop, share) answer 503 "Venture couldn't load places and events
+  right now. Please try again." The pages already show the route's error.
+- Left alone: home and Tonight pages still show empty sections on a failed
+  read (one page each, logged).
+- Tests: `tests/outing-listings.test.mjs`. `npm run check`: 7 warnings /
+  0 errors, 350/350 tests, build.
+
 ## 2026-12-14 — Beta feedback/analytics use the shared rate limit (audit #4)
 
 - `/api/beta/feedback` (10/hour) and `/api/beta/event` (240/hour) counted
