@@ -132,6 +132,14 @@
   background:
     radial-gradient(90% 120% at 15% 0%, color-mix(in srgb, var(--v-accent) 16%, transparent), transparent 70%),
     radial-gradient(80% 110% at 90% 0%, color-mix(in srgb, var(--v-primary) 10%, transparent), transparent 70%);
+  /* Fade the box out at the bottom so it never shows a hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+/* Home draws its own, larger glow from the top of the screen. */
+body:has([data-home-ambient]) .top-fade::before {
+  display: none;
 }
 
 /* The fade: once scrolled, content melts into the page colour at the top. */
@@ -173,4 +181,50 @@
   .top-fade::after {
     transition: none;
   }
+}
+
+/* ---------- Dock (Dec 2026 polish) ----------
+   Frosted glass; the current tab is bold ink with a small berry dot under
+   its label (no tinted bubble at rest); Build stays the only filled pill. */
+.bottom-nav {
+  border-color: color-mix(in srgb, var(--v-line) 70%, transparent);
+  background: color-mix(in srgb, var(--v-base) 90%, transparent);
+  box-shadow: 0 8px 28px rgba(var(--v-shadow-color), 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+
+:root[data-theme="dark"] .bottom-nav {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+/* The bubble only appears as the lens while you press or slide. */
+.nav-bubble[data-visible="true"] {
+  opacity: 0;
+}
+
+.nav-link.active:not(.special) {
+  color: var(--v-ink);
+}
+
+.nav-link.active:not(.special) small {
+  font-weight: 800;
+}
+
+.nav-link.active:not(.special)::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--v-primary);
+}
+
+/* A ring in the dock colour so the count sits cleanly on the heart. */
+.saved-count-badge {
+  border: 2px solid var(--v-base);
 }

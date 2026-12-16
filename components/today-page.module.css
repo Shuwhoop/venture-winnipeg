@@ -70,15 +70,21 @@
   --glow-b: rgba(242, 100, 127, 0.08);
 }
 
-/* Soft light behind the greeting; scrolls with the page. */
+/* Soft light behind the logo and greeting; scrolls with the page. It starts
+   above the page (under the see-through header, so top: 0 of the screen)
+   and a mask fades it into the page colour, so there is no hard edge. */
 .ambient {
   position: absolute;
-  inset: 0 0 auto;
+  top: calc(-1 * (140px + env(safe-area-inset-top)));
+  right: 0;
+  left: 0;
   z-index: -1;
-  height: 380px;
+  height: calc(560px + env(safe-area-inset-top));
   background:
-    radial-gradient(65% 75% at 12% 0%, var(--glow-a), transparent 72%),
-    radial-gradient(55% 65% at 92% 8%, var(--glow-b), transparent 72%);
+    radial-gradient(70% 60% at 12% 18%, var(--glow-a), transparent 75%),
+    radial-gradient(60% 55% at 92% 22%, var(--glow-b), transparent 75%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 45%, transparent 100%);
   pointer-events: none;
 }
 
@@ -305,12 +311,25 @@
   background: var(--pill-hover);
 }
 
-/* Pressed: morphs to solid ink with light text. */
+/* Pressed or current: morphs to solid ink (cream in dark mode). */
 .chips a:active,
-.chips button:active:not(:disabled) {
+.chips button:active:not(:disabled),
+.chips [aria-current="page"],
+.chips [aria-pressed="true"] {
   background: var(--v-inverse);
   color: var(--v-on-inverse);
-  transform: scale(0.97);
+}
+
+.chips a:active,
+.chips button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* End spacer: some browsers (iOS Safari) drop a scroller's end padding,
+   which clipped "Near me" against the screen edge. */
+.chips::after {
+  content: "";
+  flex: 0 0 1px;
 }
 
 .chips button:disabled {
@@ -1091,6 +1110,10 @@
 }
 
 .planCopy strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-family: var(--v-font-heading-stack);
   font-size: 1.05rem;
   font-weight: 700;
@@ -1102,6 +1125,44 @@
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.35;
+}
+
+.planChevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: transform 260ms var(--spring), color 160ms ease;
+}
+
+.planCard:hover:not(:disabled) .planChevron {
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+/* Whole week empty: one quiet line, no box, so the plans sit higher. */
+.weekEmpty {
+  display: grid;
+  gap: 2px;
+  margin-top: -4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.weekEmpty p {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.weekEmpty a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-underline-offset: 3px;
 }
 
 .planBadges {

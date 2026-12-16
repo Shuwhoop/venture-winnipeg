@@ -577,7 +577,10 @@ function ReadyPlanCard({
           <OccasionArt id={plan.art} />
         </span>
         <span className={styles.planCopy}>
-          <strong>{plan.title}</strong>
+          <strong>
+            {plan.title}
+            <span className={styles.planChevron} aria-hidden="true">›</span>
+          </strong>
           <span>{plan.stopsLine}</span>
           <span className={styles.planBadges}>
             {start ? <small>From {formatPlanClock(start.minutes)}</small> : null}
@@ -811,6 +814,7 @@ export function TodayDiscovery({
   }
 
   const selectedEvents = selectedDay?.events ?? [];
+  const weekIsEmpty = week.every((day) => day.events.length === 0);
   const dayName =
     selectedDay?.label === "Today" || selectedDay?.label === "Tomorrow"
       ? selectedDay.label.toLowerCase()
@@ -824,7 +828,8 @@ export function TodayDiscovery({
 
   return (
     <main className={styles.page} data-tone={daypart?.tone}>
-      <div className={styles.ambient} aria-hidden="true" />
+      {/* data-home-ambient lets the shared header glow step aside on Home. */}
+      <div className={styles.ambient} data-home-ambient="" aria-hidden="true" />
       <HomeSubmitLast />
       <section className={styles.hero}>
         <div className={styles.topLine}>
@@ -905,10 +910,10 @@ export function TodayDiscovery({
           aria-label="Quick discovery filters"
         >
           <Link
-            href="/explore?when=tonight"
-            onClick={() => trackQuickFilter("tonight")}
+            href="/explore?filter=food"
+            onClick={() => trackQuickFilter("food-drink")}
           >
-            Tonight
+            Food &amp; drink
           </Link>
 
           <Link
@@ -963,18 +968,30 @@ export function TodayDiscovery({
         <section className={styles.section}>
           <SectionHeading
             title="Happening this week"
-            href="/explore?filter=events"
+            href={weekIsEmpty ? undefined : "/explore?filter=events"}
             linkLabel="All events"
             source="this-week-see-all"
           />
 
-          <DayPicker
-            days={week}
-            selectedKey={selectedDay.key}
-            onSelect={setPickedDayKey}
-          />
+          {weekIsEmpty ? null : (
+            <DayPicker
+              days={week}
+              selectedKey={selectedDay.key}
+              onSelect={setPickedDayKey}
+            />
+          )}
 
-          {selectedEvents.length > 0 ? (
+          {weekIsEmpty ? (
+            // Nothing all week: one short prompt instead of seven empty days.
+            <div className={styles.weekEmpty}>
+              <p>No events listed this week yet.</p>
+              <span>
+                <Link href="/explore">Explore local spots</Link>
+                {" or "}
+                <Link href="/build-outing">build your own night →</Link>
+              </span>
+            </div>
+          ) : selectedEvents.length > 0 ? (
             <>
               <ul className={styles.eventList} aria-live="polite">
                 {selectedEvents.slice(0, DAY_LIST_LIMIT).map((listing) => (
@@ -1004,9 +1021,7 @@ export function TodayDiscovery({
                     Next up: {nextBusyDayName} has {nextBusyDay.events.length}{" "}
                     {nextBusyDay.events.length === 1 ? "event" : "events"}.
                   </span>
-                ) : (
-                  <span>Nothing else listed this week yet.</span>
-                )}
+                ) : null}
               </p>
               {nextBusyDay ? (
                 <button
