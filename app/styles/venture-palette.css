@@ -372,4 +372,7 @@ h4,
 /* Phone sizing: one 16 px side margin for every page (iOS standard). */
 .page-content {
   padding-inline: 16px;
+  /* An older layer tinted this area; the tint began at the header's bottom
+     edge and drew a faint line under the logo. One canvas instead. */
+  background: none;
 }

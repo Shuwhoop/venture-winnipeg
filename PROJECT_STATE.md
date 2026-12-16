@@ -2,6 +2,24 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home final polish (seamless top, dock, chips, empty week)
+
+- Top: one canvas. Removed the faint line under the logo (an old
+  `.page-content` tint in city-pulse v1-1 started at the header's edge) and
+  masked the shared header glow so it has no hard bottom. Home's ambient glow
+  now starts at the top of the screen and fades out; the shared glow steps
+  aside on Home (`[data-home-ambient]`).
+- Week: if nothing is listed all week, the day pills hide and one line shows
+  ("No events listed this week yet. Explore local spots or build your own
+  night →"). Removed "Nothing else listed this week yet."
+- Chips: "Tonight" replaced by "Food & drink" (`/explore?filter=food`, which
+  includes cafés and bars). End spacer so "Near me" isn't clipped on iOS;
+  press scales to 0.95 and turns solid ink (cream in dark).
+- Plan cards: right-aligned chevron on the title row.
+- Dock (`venture-motion.css`): no tinted bubble at rest (it still appears as
+  the lens while pressing/sliding); active tab is bold ink plus a 4px berry
+  dot; Saved count has a 2px dock-coloured ring; 90% frosted glass, 12px blur.
+
 ## 2026-12-16 — Home screen polish (elevation, headings, search, plans, motion)
 
 - Home cards (search, week list, empty-day prompt, plans, photo cards) share
