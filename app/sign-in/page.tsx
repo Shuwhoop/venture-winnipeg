@@ -15,6 +15,7 @@ import {
 } from "@/lib/supabase/client";
 
 import styles from "./page.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 function safeNextPath(
   value: string | null
@@ -323,7 +324,8 @@ export default function SignInPage() {
             The Thursday Venture is the main thing right now: a weekly Winnipeg
             city digest with Venture&apos;s own curation and voice. No account needed.
           </p>
-          <Link href="/newsletter">See what the newsletter is for →</Link>
+          <Link href="/newsletter">See what the newsletter is for <ArrowIcon />
+          </Link>
         </div>
 
         <NewsletterSignup placement="sign-in" />

@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { Listing } from "@/lib/types";
 
 import styles from "@/app/saved/saved-v1.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type SavedListingCardProps = {
   listing: Listing;
@@ -70,7 +71,7 @@ export function SavedListingCard({
           className={styles.planAround}
           href={`/build-outing?anchor=${encodeURIComponent(anchorKey)}`}
         >
-          Plan around it →
+          Plan around it <ArrowIcon />
         </Link>
       </div>
     </article>

@@ -14,6 +14,7 @@ import {
 import type { Listing } from "@/lib/types";
 
 import styles from "./explore-map-card.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type ExploreMapCardProps = {
   listing: Listing;
@@ -177,7 +178,9 @@ export function ExploreMapCard({
         >
           <Icon name="route" />
           Plan around it
-          <b aria-hidden="true">→</b>
+          <b aria-hidden="true">
+            <ArrowIcon />
+          </b>
         </Link>
       </div>
 

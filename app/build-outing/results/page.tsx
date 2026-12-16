@@ -107,6 +107,7 @@ import {
 import {
   shareOuting
 } from "./share-outing";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type AddStopOption = {
   key: string;
@@ -2616,7 +2617,9 @@ export default function OutingResultsPage() {
                                     href={`/listings/${stop.listing.slug}`}
                                   >
                                     View listing
-                                    <i aria-hidden="true">→</i>
+                                    <i aria-hidden="true">
+                                      <ArrowIcon />
+                                    </i>
                                   </Link>
                                 </div>
                               </div>
@@ -2692,7 +2695,9 @@ export default function OutingResultsPage() {
               <strong>Been on this outing?</strong>
               <small>Mark the stops you made it to</small>
             </span>
-            <i aria-hidden="true">→</i>
+            <i aria-hidden="true">
+              <ArrowIcon />
+            </i>
           </button>
 
           <section className={v.more} aria-label="Try different picks">
@@ -2998,7 +3003,7 @@ export default function OutingResultsPage() {
                       <i aria-hidden="true">
                         {addingKind === addStopSheetKind
                           ? "…"
-                          : "→"}
+                          : <ArrowIcon />}
                       </i>
                     </span>
                   </button>
@@ -3121,7 +3126,11 @@ export default function OutingResultsPage() {
                             {formatCost(option.estimatedCostCad)}
                           </strong>
                           <i aria-hidden="true">
-                            {applyingReplacementKey === option.key ? "…" : "→"}
+                            {applyingReplacementKey === option.key ? (
+                              "…"
+                            ) : (
+                              <ArrowIcon />
+                            )}
                           </i>
                         </span>
                       </button>

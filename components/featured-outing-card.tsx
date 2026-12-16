@@ -21,6 +21,7 @@ import {
 import type { Listing } from "@/lib/types";
 
 import styles from "./featured-outing-card.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 // Same placeholder text the Today page hides.
 const PLACEHOLDERS = new Set([
@@ -163,7 +164,9 @@ export function FeaturedOutingCard({ outing }: { outing: FeaturedOuting }) {
                   {line ? <span>{line}</span> : null}
                   {note ? <em>{note}</em> : null}
                 </span>
-                <span className={styles.arrow} aria-hidden="true">→</span>
+                <span className={styles.arrow} aria-hidden="true">
+                  <ArrowIcon />
+                </span>
               </Link>
             </li>
           );

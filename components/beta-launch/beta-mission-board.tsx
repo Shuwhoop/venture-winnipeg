@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import styles from "./beta-mission-board.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 const STORAGE_KEY = "venture:beta-missions:v1";
 
@@ -221,7 +222,7 @@ export function BetaMissionBoard() {
                 <div className={styles.actions}>
                   <Link href={mission.href}>
                     {mission.action}
-                    <span aria-hidden="true">→</span>
+                    <ArrowIcon />
                   </Link>
 
                   <button
