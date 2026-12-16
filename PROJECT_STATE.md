@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home: one primary action, 44px chips, burgundy cover card
+
+- Date night card: white circle arrow replaced by a quiet glass pill
+  ("View itinerary →"); the whole card was already the button, so the coral
+  Build button in the dock is the only loud action. Background is now
+  burgundy `#36141F` → espresso `#1D1816` with a 1px white/8% border (film
+  grain kept); purple/pink mesh removed.
+- Blurb: "Dinner → what's on tonight → a nightcap, in one plan." Not the
+  requested "in the Exchange … all within 5 mins": the generator picks stops
+  city-wide with no distance limit, so that would be untrue.
+- Week section title reads "Open right now" only when the week is empty and
+  the open-now bar shows; with events it stays "Happening this week".
+- Chips 44px tall (were 36), 8px gap, full-bleed scroll kept.
+- Tighter spacing: page gap 34→26px, hero gap 16→12px, top padding 22→16px.
+
 ## 2026-12-16 — Home: editorial plans, line icons, open-now bar
 
 - Plans: first plan (Date night) is a tall cover card ("Tonight's pick",

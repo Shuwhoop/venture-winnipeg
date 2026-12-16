@@ -652,7 +652,9 @@ function FeaturedPlanCard({
         <span>{plan.blurb}</span>
         <span className={styles.heroPlanFooter}>
           <PlanMeta plan={plan} start={start} />
-          <b aria-hidden="true">→</b>
+          <b className={styles.heroPlanCta} aria-hidden="true">
+            View itinerary →
+          </b>
         </span>
       </span>
     </button>
@@ -1063,7 +1065,13 @@ export function TodayDiscovery({
       {selectedDay ? (
         <section className={styles.section}>
           <SectionHeading
-            title="Happening this week"
+            // With nothing listed all week the section shows only the
+            // open-now shortcut, so the title says that instead.
+            title={
+              weekIsEmpty && openNowCount > 0
+                ? "Open right now"
+                : "Happening this week"
+            }
             href={weekIsEmpty ? undefined : "/explore?filter=events"}
             linkLabel="All events"
             source="this-week-see-all"
