@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 
 import styles from "./page.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
@@ -211,7 +212,13 @@ export default function SubmitToVenturePage() {
           </label>
 
           <button className={styles.submitButton} disabled={status === "submitting"} type="submit">
-            {status === "submitting" ? "Sending..." : "Send it to Venture →"}
+            {status === "submitting" ? (
+              "Sending..."
+            ) : (
+              <>
+                Send it to Venture <ArrowIcon />
+              </>
+            )}
           </button>
 
           {message ? (

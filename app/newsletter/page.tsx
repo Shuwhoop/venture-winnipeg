@@ -10,6 +10,7 @@ import {
 } from "@/lib/newsletter/public-issues";
 
 import styles from "./zine.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 export const metadata: Metadata = {
   title: "The Thursday Venture | Venture by Boogie Bangers",
@@ -120,8 +121,10 @@ export default async function NewsletterPage() {
         </p>
         <p className={styles.signoff}>— Venture, Winnipeg</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/submit">Tip us off →</Link>
-          <a href="#newsletter-signup">Get it on Thursday →</a>
+          <Link className={styles.primary} href="/submit">Tip us off <ArrowIcon />
+          </Link>
+          <a href="#newsletter-signup">Get it on Thursday <ArrowIcon />
+          </a>
         </div>
       </section>
     </main>

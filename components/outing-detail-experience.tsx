@@ -15,6 +15,7 @@ import type {
 } from "@/lib/saved-outings";
 
 import styles from "./outing-detail-experience.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type OutingDetailExperienceProps = {
   plan: GeneratedOutingPlan;
@@ -392,7 +393,7 @@ export function OutingDetailExperience({
                       >
                         View listing
                         <span aria-hidden="true">
-                          →
+                          <ArrowIcon />
                         </span>
                       </Link>
                     </div>

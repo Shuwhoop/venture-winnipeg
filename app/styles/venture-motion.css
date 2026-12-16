@@ -269,3 +269,62 @@ body:has([data-home-ambient]) .top-fade::before {
     border-color: rgba(255, 255, 255, 0.1);
   }
 }
+
+/* ---------- Shared arrow icon ----------
+   Replaces typed "→" on go-links; nudges toward where the tap leads. */
+.v-arrow {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:is(a, button):is(:hover, :active) .v-arrow {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-arrow {
+    transition: none;
+  }
+}
+
+/* ---------- Top wash on every page ----------
+   The same warm wash Home uses, drawn on the app column itself so it scrolls
+   with the page, spans the full width and fades to clear: no seams. Home
+   draws its own (data-home-ambient). It replaces the header's glow. */
+:root {
+  --v-page-wash: rgba(244, 194, 194, 0.28);
+}
+
+:root[data-theme="dark"] {
+  --v-page-wash: rgba(180, 50, 80, 0.14);
+}
+
+.app-shell {
+  background-image: linear-gradient(
+    to bottom,
+    var(--v-page-wash),
+    transparent calc(340px + env(safe-area-inset-top))
+  );
+  background-repeat: no-repeat;
+}
+
+body:has([data-home-ambient]) .app-shell {
+  background-image: none;
+}
+
+.top-fade::before {
+  display: none;
+}
+
+/* ---------- Touch targets ---------- */
+.filter-chip,
+.chips a.filter-chip {
+  min-height: 44px;
+}

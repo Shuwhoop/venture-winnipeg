@@ -36,6 +36,7 @@ import {
 } from "@/lib/data/places";
 
 import styles from "./listing.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 export const dynamic =
   "force-dynamic";
@@ -1013,7 +1014,9 @@ export default async function ListingPage({
             <strong>Plan a night around it</strong>
             <small>Venture adds food, a show or drinks that fit.</small>
           </span>
-          <b aria-hidden="true">→</b>
+          <b aria-hidden="true">
+            <ArrowIcon />
+          </b>
         </ListingPlanLink>
 
         {nearby.length > 0 ? (

@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home polish carried to the other pages
+
+- Top wash on every page: the Home rose wash (`--v-page-wash`, light/dark)
+  is drawn as the app column's background image, so it scrolls, spans the
+  full width and fades to clear by 340px. Replaces the header's radial glow
+  (`.top-fade::before` hidden). Home keeps its own ambient layer.
+- Shared `components/arrow-icon.tsx` (`.v-arrow` in `venture-motion.css`)
+  replaces typed "→" on beta, submit, sign-in, newsletter, listing, outing
+  results/detail, featured outing, map card, saved card, newsletter signup
+  and beta missions. Admin untouched; the stop list joined with " → " on
+  Saved stays text (it's a route, not a link).
+- Explore chip rail runs to the screen/frame edge with the right-edge fade
+  (bleed 16px, 34px from 700px wide); Explore and Tonight chips 44px tall.
+- Already global from earlier PRs: flush dock, desktop frame, press scale.
+
 ## 2026-12-16 — Home: seamless glow, flush dock, desktop frame
 
 - Glow: one linear wash from the top of the screen, rose

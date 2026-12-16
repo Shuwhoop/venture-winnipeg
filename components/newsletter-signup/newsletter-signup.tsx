@@ -14,6 +14,7 @@ import {
 } from "@/lib/beta/client";
 
 import styles from "./newsletter-signup.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 type NewsletterSignupProps = {
   placement?:
@@ -212,7 +213,7 @@ export default function NewsletterSignup({
           {formState === "submitting"
             ? "Sending confirmation..."
             : "Join The Thursday Venture"}
-          <span aria-hidden="true">→</span>
+          <ArrowIcon />
         </button>
       </form>
 

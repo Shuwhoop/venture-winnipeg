@@ -18,6 +18,7 @@ import {
 } from "@/lib/newsletter/public-issues";
 
 import styles from "../zine.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 export const revalidate = 600;
 
@@ -155,8 +156,10 @@ export default async function NewsletterIssuePage({ params }: Props) {
         <Paragraphs text={issue.closingNote || "Know something Venture should have caught? Send it in and help make the next issue sharper."} />
         <p className={styles.signoff}>— Venture, Winnipeg</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/submit">Tip us off →</Link>
-          <Link href="/newsletter#newsletter-signup">Get it on Thursday →</Link>
+          <Link className={styles.primary} href="/submit">Tip us off <ArrowIcon />
+          </Link>
+          <Link href="/newsletter#newsletter-signup">Get it on Thursday <ArrowIcon />
+          </Link>
         </div>
       </section>
     </main>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BetaMissionBoard } from "@/components/beta-launch/beta-mission-board";
 
 import styles from "./beta.module.css";
+import { ArrowIcon } from "@/components/arrow-icon";
 
 export const metadata: Metadata = {
   title: "Venture Private Beta | Help Shape Winnipeg Discovery",
@@ -94,7 +95,7 @@ export default function BetaPage() {
         <div className={styles.heroActions}>
           <Link href="/explore" className={styles.primaryAction}>
             Start exploring
-            <span aria-hidden="true">→</span>
+            <ArrowIcon />
           </Link>
 
           <Link href="/build-outing" className={styles.secondaryAction}>

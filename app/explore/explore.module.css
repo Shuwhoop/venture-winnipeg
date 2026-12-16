@@ -1820,7 +1820,7 @@
 
 .page.page .filterRail a,
 .page.page .filterRail .filterChip {
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 14px;
   border: 1px solid var(--v-line);
   border-radius: 999px;
@@ -2807,4 +2807,37 @@
   .mapStatus.mapStatus {
     padding-bottom: 260px;
   }
+}
+
+/* Chip rail runs to the screen edge and tapers off there, so the last chip
+   never looks cut against an invisible wall (Dec 2026 polish). */
+.filterRail,
+.filterActionRow .filterRail {
+  margin-right: -16px;
+  padding-right: 16px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+}
+
+.filterRail {
+  width: calc(100% + 16px);
+}
+
+/* Wide screens: the page has 18px more side padding to cross. */
+@media (min-width: 700px) {
+  .filterRail,
+  .filterActionRow .filterRail {
+    margin-right: -34px;
+    padding-right: 34px;
+  }
+
+  .filterRail {
+    width: calc(100% + 34px);
+  }
+}
+
+/* iOS Safari can drop a scroller's end padding: keep a spacer. */
+.filterRail::after {
+  content: "";
+  flex: 0 0 1px;
 }
