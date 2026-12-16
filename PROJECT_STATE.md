@@ -2,6 +2,24 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home: editorial plans, line icons, open-now bar
+
+- Plans: first plan (Date night) is a tall cover card ("Tonight's pick",
+  gradient + film grain, one-line blurb); the other two sit as a compact
+  pair. New `blurb` field in `lib/ready-plans.ts`; stop lines rewritten
+  ("Dinner, a show, then a nightcap", ...).
+- The old plan art was custom SVG illustrations (not emoji); replaced on
+  Home with line icons in duotone tiles. Builder still uses `OccasionArt`.
+- Plan details are plain text with middle dots ("6 p.m. · ~4 hrs · Under $80
+  each"); pills only for tappable things.
+- Empty week: one bar with the real count of places open now linking to
+  `/explore?when=open&view=map` (new `view=map` → `startOnMap`); with none
+  open, "Build your own night →".
+- Chips: soft fade at the right screen edge (16px, matches the page margin).
+- Not done: neighbourhood names in plan copy ("Exchange District dinner").
+  The generator picks stops city-wide, so that would be untrue. Could pin a
+  plan to an area later if there are enough listings there.
+
 ## 2026-12-16 — Home final polish (seamless top, dock, chips, empty week)
 
 - Top: one canvas. Removed the faint line under the logo (an old

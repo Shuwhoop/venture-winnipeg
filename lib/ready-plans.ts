@@ -14,6 +14,8 @@ export type ReadyPlan = {
   art: "date" | "friends" | "just-me";
   title: string;
   stopsLine: string;
+  /** One honest line about what the generator does, for the featured card. */
+  blurb: string;
   budget: BudgetPreference;
   budgetLabel: string;
   lineup: StopKind[];
@@ -37,7 +39,8 @@ export const READY_PLANS: readonly ReadyPlan[] = [
     id: "date-night",
     art: "date",
     title: "Date night",
-    stopsLine: "Dinner → a show → drinks",
+    stopsLine: "Dinner, a show, then a nightcap",
+    blurb: "A table, something on tonight and a bar close by, all a short ride apart.",
     budget: "under-80",
     budgetLabel: "Under $80 each",
     lineup: ["food", "event", "drinks"],
@@ -57,7 +60,8 @@ export const READY_PLANS: readonly ReadyPlan[] = [
     id: "friends-night",
     art: "friends",
     title: "Friends night out",
-    stopsLine: "Food → fun → drinks",
+    stopsLine: "Shared plates, something fun, one more round",
+    blurb: "Somewhere to eat together, something to do, then a round, at a price everyone's fine with.",
     budget: "under-40",
     budgetLabel: "Under $40 each",
     lineup: ["food", "event", "drinks"],
@@ -77,7 +81,8 @@ export const READY_PLANS: readonly ReadyPlan[] = [
     id: "cozy-and-cheap",
     art: "just-me",
     title: "Cozy and cheap",
-    stopsLine: "A bite → something cozy",
+    stopsLine: "A warm bite, then something low-key",
+    blurb: "A good meal and an easy, quiet thing to do after. No rush.",
     budget: "under-40",
     budgetLabel: "Under $40",
     lineup: ["food", "event"],

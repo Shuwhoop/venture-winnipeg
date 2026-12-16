@@ -55,6 +55,7 @@ type ExplorePageProps = {
     near?: string;
     take?: string;
     filters?: string;
+    view?: string;
   }>;
 };
 
@@ -241,7 +242,8 @@ export default async function ExplorePage({
     new: requestedNew,
     near: requestedNear,
     take: requestedTakeValue,
-    filters: requestedFilters
+    filters: requestedFilters,
+    view: requestedView
   } = await searchParams;
 
   const intent =
@@ -676,6 +678,7 @@ export default async function ExplorePage({
         loadMoreHref={loadMoreHref}
         pageSize={EXPLORE_PAGE_SIZE}
         nearbyRequested={nearbyRequested}
+        startOnMap={requestedView === "map"}
         resultLimit={requestedTake}
         analyticsContext={{
           filter: activeFilter,
