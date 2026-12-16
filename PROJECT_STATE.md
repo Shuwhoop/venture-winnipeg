@@ -2,6 +2,15 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Dock skirt: nothing peeks out under the dock
+
+- The dock floats 10px above the screen edge, so scrolling content showed
+  through that gap. New `.bottom-nav-skirt` (rendered before the nav in
+  `components/bottom-nav.tsx`, styles at the end of `venture-motion.css`):
+  a fixed band from the screen bottom to about the dock's middle, fading
+  to `--v-base`. Phones only (<820px); hidden on builder routes and while
+  typing, like the dock. Floating pill look kept.
+
 ## 2026-12-16 — Home: SVG arrows, no duplicate open-now heading, press feel
 
 - Empty week with places open: no heading over the "N places open now" bar
