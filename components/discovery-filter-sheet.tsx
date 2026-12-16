@@ -33,6 +33,8 @@ type DiscoveryFilterSheetProps = {
   newToMe: boolean;
   nearbyRequested?: boolean;
   neighbourhoods: string[];
+  /** Open straight away (Home's filter button links here with ?filters=1). */
+  openOnLoad?: boolean;
 };
 
 export function DiscoveryFilterSheet({
@@ -44,12 +46,21 @@ export function DiscoveryFilterSheet({
   currentArea,
   newToMe,
   nearbyRequested = false,
-  neighbourhoods
+  neighbourhoods,
+  openOnLoad = false
 }: DiscoveryFilterSheetProps) {
   const router = useRouter();
 
   const [open, setOpen] =
     useState(false);
+
+  // Opened after mount, not on the server, so hydration matches.
+  useEffect(() => {
+    if (openOnLoad) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open requested by the URL
+      setOpen(true);
+    }
+  }, [openOnLoad]);
   const [filter, setFilter] =
     useState<DiscoveryFilter>(
       currentFilter === "open"
