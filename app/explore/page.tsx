@@ -54,6 +54,7 @@ type ExplorePageProps = {
     new?: string;
     near?: string;
     take?: string;
+    filters?: string;
   }>;
 };
 
@@ -239,7 +240,8 @@ export default async function ExplorePage({
     area: requestedArea = "",
     new: requestedNew,
     near: requestedNear,
-    take: requestedTakeValue
+    take: requestedTakeValue,
+    filters: requestedFilters
   } = await searchParams;
 
   const intent =
@@ -564,6 +566,7 @@ export default async function ExplorePage({
             newToMe={newToMe}
             nearbyRequested={nearbyRequested}
             neighbourhoods={neighbourhoods}
+            openOnLoad={requestedFilters === "1"}
           />
 
           <div

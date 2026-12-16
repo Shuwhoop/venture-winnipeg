@@ -35,7 +35,7 @@ import {
 import { OUTING_DRAFT_KEY } from "@/lib/outings/outing-draft";
 import {
   buildReadyPlanDraft,
-  describeReadyPlan,
+  formatPlanClock,
   getReadyPlanStart,
   READY_PLANS,
   type ReadyPlan,
@@ -70,6 +70,8 @@ type LocationState =
 type Daypart = {
   greeting: string;
   dateLabel: string;
+  /** Picks the colour of the ambient glow at the top of the page. */
+  tone: "morning" | "afternoon" | "evening";
 };
 
 // How many events to show for the picked day before "See all".
@@ -110,14 +112,14 @@ function getDaypart(): Daypart {
   }).format(now);
 
   if (hour >= 5 && hour < 12) {
-    return { greeting: "Good morning", dateLabel };
+    return { greeting: "Good morning", dateLabel, tone: "morning" };
   }
 
   if (hour >= 12 && hour < 17) {
-    return { greeting: "Good afternoon", dateLabel };
+    return { greeting: "Good afternoon", dateLabel, tone: "afternoon" };
   }
 
-  return { greeting: "Good evening", dateLabel };
+  return { greeting: "Good evening", dateLabel, tone: "evening" };
 }
 
 function getListingHref(listing: Listing) {
@@ -298,6 +300,21 @@ function handleHorizontalRailKeyDown(
   });
 }
 
+/** "2026-12-18" -> "Friday" (the key is already a Winnipeg date). */
+function fullWeekday(dayKey: string) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "UTC",
+    weekday: "long"
+  }).format(new Date(`${dayKey}T12:00:00Z`));
+}
+
+/** "~4 hrs", "~2.5 hrs" */
+function formatPlanLength(minutes: number) {
+  const hours = Math.round((minutes / 60) * 2) / 2;
+
+  return `~${hours} ${hours === 1 ? "hr" : "hrs"}`;
+}
+
 function SectionHeading({
   title,
   href,
@@ -312,7 +329,6 @@ function SectionHeading({
   return (
     <header className={styles.sectionHeading}>
       <h2>{title}</h2>
-      <i aria-hidden="true" />
       {href ? (
         <Link
           href={href}
@@ -557,16 +573,17 @@ function ReadyPlanCard({
         onClick={() => onStart(plan)}
         disabled={!start}
       >
-        <span className={styles.planArt}>
+        <span className={styles.planArt} data-art={plan.art}>
           <OccasionArt id={plan.art} />
         </span>
         <span className={styles.planCopy}>
           <strong>{plan.title}</strong>
           <span>{plan.stopsLine}</span>
-          <small>
-            {start ? `${describeReadyPlan(start)} · ` : ""}
-            {plan.budgetLabel}
-          </small>
+          <span className={styles.planBadges}>
+            {start ? <small>From {formatPlanClock(start.minutes)}</small> : null}
+            <small>{formatPlanLength(plan.lengthMinutes)}</small>
+            <small>{plan.budgetLabel}</small>
+          </span>
         </span>
       </button>
     </li>
@@ -797,10 +814,17 @@ export function TodayDiscovery({
   const dayName =
     selectedDay?.label === "Today" || selectedDay?.label === "Tomorrow"
       ? selectedDay.label.toLowerCase()
-      : `on ${selectedDay?.weekday ?? ""}`;
+      : `on ${selectedDay ? fullWeekday(selectedDay.key) : ""}`;
+  const nextBusyDayName =
+    nextBusyDay?.label === "Tomorrow"
+      ? "tomorrow"
+      : nextBusyDay
+        ? fullWeekday(nextBusyDay.key)
+        : "";
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-tone={daypart?.tone}>
+      <div className={styles.ambient} aria-hidden="true" />
       <HomeSubmitLast />
       <section className={styles.hero}>
         <div className={styles.topLine}>
@@ -852,7 +876,28 @@ export function TodayDiscovery({
             autoComplete="off"
           />
 
-          <button type="submit">Go</button>
+          {/* Enter still searches; this opens Explore's filter sheet. Not a
+              submit button, so Enter never lands on it. */}
+          <button
+            type="button"
+            className={styles.filterButton}
+            aria-label="Filters"
+            onClick={(event) => {
+              const query = String(
+                new FormData(event.currentTarget.form ?? undefined).get("q") ?? ""
+              ).trim();
+              trackQuickFilter("filters-button");
+              router.push(
+                `/explore?filters=1${query ? `&q=${encodeURIComponent(query)}` : ""}`
+              );
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
+          </button>
         </form>
 
         <nav
@@ -917,7 +962,7 @@ export function TodayDiscovery({
       {selectedDay ? (
         <section className={styles.section}>
           <SectionHeading
-            title="This week"
+            title="Happening this week"
             href="/explore?filter=events"
             linkLabel="All events"
             source="this-week-see-all"
@@ -952,13 +997,23 @@ export function TodayDiscovery({
             </>
           ) : (
             <div className={styles.dayEmpty} aria-live="polite">
-              <p>Nothing listed {dayName} yet.</p>
+              <p>
+                <strong>Nothing listed {dayName} yet.</strong>
+                {nextBusyDay ? (
+                  <span>
+                    Next up: {nextBusyDayName} has {nextBusyDay.events.length}{" "}
+                    {nextBusyDay.events.length === 1 ? "event" : "events"}.
+                  </span>
+                ) : (
+                  <span>Nothing else listed this week yet.</span>
+                )}
+              </p>
               {nextBusyDay ? (
                 <button
                   type="button"
                   onClick={() => setPickedDayKey(nextBusyDay.key)}
                 >
-                  See {nextBusyDay.label === "Tomorrow" ? "tomorrow" : nextBusyDay.weekday} →
+                  Jump to {nextBusyDayName} →
                 </button>
               ) : (
                 <Link href="/explore?filter=events">Browse all events →</Link>
@@ -976,7 +1031,13 @@ export function TodayDiscovery({
       ) : null}
 
       <section className={styles.section}>
-        <SectionHeading title="Ready made plans for you" />
+        <SectionHeading
+          title={
+            planStart && !planStart.isTonight
+              ? "Curated plans for tomorrow"
+              : "Curated plans for tonight"
+          }
+        />
         <ul className={styles.planList}>
           {READY_PLANS.map((plan) => (
             <ReadyPlanCard

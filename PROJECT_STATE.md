@@ -2,6 +2,30 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home screen polish (elevation, headings, search, plans, motion)
+
+- Home cards (search, week list, empty-day prompt, plans, photo cards) share
+  one elevation: white, two-layer warm shadow plus a white top highlight;
+  dark cards `#1F1B18` with a faint white border. Dark canvas `#14110F`,
+  light muted text `#645E6B`. Tokens at the top of
+  `components/today-page.module.css`.
+- Berry now only on CTAs and active badges (date line, event times, card
+  kickers moved to ink/muted).
+- Section labels: sentence-case 18px SemiBold, no divider lines
+  ("Happening this week", "Curated plans for tonight/tomorrow").
+- Search: "Go" button replaced by a Filters icon that opens Explore's filter
+  sheet (`/explore?filters=1`, new `openOnLoad` prop). Enter still searches.
+- Pills: `#EFECE6` / `#292420` fill, solid ink when pressed or selected;
+  4px event dots under day pills.
+- Empty day: borderless warm card, "Next up: Friday has 3 events" and
+  "Jump to Friday →".
+- Plan cards: pastel mesh icon tiles, start / length / budget badges, spring
+  hover lift and `scale(0.985)` press.
+- Motion: time-of-day ambient glow (morning, afternoon, evening) and a
+  staggered fade-up of sections; both off with reduced motion.
+- Not done: a neighbourhood badge on plans. Plans pick their stops when
+  tapped, so there is no real neighbourhood to show yet.
+
 ## 2026-12-16 — Warmer, more editorial theme
 
 - Fonts: Plus Jakarta Sans (600/700/800) for headings, wordmark and card
