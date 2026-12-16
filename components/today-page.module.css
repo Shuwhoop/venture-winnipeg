@@ -239,8 +239,8 @@
 .filterButton {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 12px;
   background: var(--pill);
@@ -1040,7 +1040,7 @@
 }
 
 .heroPlan:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
   transition-duration: 120ms;
 }
 
@@ -1123,6 +1123,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1177,7 +1178,7 @@
 }
 
 .planCard:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
   box-shadow: var(--card-shadow);
   transition-duration: 120ms;
 }
@@ -1355,4 +1356,34 @@
 .filterButton {
   width: 38px;
   height: 38px;
+}
+
+/* Arrow on "go" labels: nudges 2px toward where the tap leads. */
+.arrowIcon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--spring);
+}
+
+.heroPlan:hover:not(:disabled) .arrowIcon,
+.heroPlan:active:not(:disabled) .arrowIcon,
+.weekAction:hover .arrowIcon,
+.weekAction:active .arrowIcon {
+  transform: translateX(2px);
+}
+
+.weekAction b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrowIcon {
+    transition: none;
+  }
 }

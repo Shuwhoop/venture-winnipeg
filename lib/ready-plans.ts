@@ -40,7 +40,7 @@ export const READY_PLANS: readonly ReadyPlan[] = [
     art: "date",
     title: "Date night",
     stopsLine: "Dinner, a show, then a nightcap",
-    blurb: "Dinner → what’s on tonight → a nightcap, in one plan.",
+    blurb: "Dinner · what’s on tonight · a nightcap, in one plan.",
     budget: "under-80",
     budgetLabel: "Under $80 each",
     lineup: ["food", "event", "drinks"],
