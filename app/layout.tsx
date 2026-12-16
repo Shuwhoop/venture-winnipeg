@@ -3,7 +3,22 @@ import type {
   Metadata,
   Viewport
 } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
+// Self-hosted at build time by Next.js, so no Google request from visitors.
+// Jakarta: headings, wordmark, card titles. Inter: UI labels and metadata.
+const headingFont = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--v-font-heading",
+  display: "swap"
+});
+
+const bodyFont = Inter({
+  subsets: ["latin"],
+  variable: "--v-font-body",
+  display: "swap"
+});
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
@@ -71,8 +86,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfaf6" },
-    { media: "(prefers-color-scheme: dark)", color: "#121212" }
+    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#151210" }
   ],
 
   width:
@@ -91,7 +106,11 @@ export default function RootLayout({
     React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${headingFont.variable} ${bodyFont.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
