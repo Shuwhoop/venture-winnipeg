@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home: seamless glow, flush dock, desktop frame
+
+- Glow: one linear wash from the top of the screen, rose
+  `rgba(244,194,194,.28)` (dark `rgba(180,50,80,.14)`) to clear over 340px.
+  Replaces the two radial glows; the morning/evening tint by time of day is
+  gone (`data-tone` still set, unused by CSS).
+- `.page` now bleeds over the shell's 16px side padding at every width (was
+  only <=640px), which removed the vertical seams on wide screens and let
+  the chip row reach the frame edge. Edge fade kept.
+- Dock pinned flush to the bottom, full width (max 500px), hairline top
+  border, safe-area padding. The dock skirt from earlier today is removed.
+- Desktop (>=640px): app column framed with a 1px black/5% (dark white/10%)
+  border, 30px radius and a deep shadow. `body` is `flow-root` so the
+  frame's top margin no longer collapses and leaves a band across the top.
+- Note: below 640px the phone rule sets page gap 28px and top padding 12px,
+  so the earlier 26px/16px tweak only applies on wider screens.
+
 ## 2026-12-16 — Dock skirt: nothing peeks out under the dock
 
 - The dock floats 10px above the screen edge, so scrolling content showed

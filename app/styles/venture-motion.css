@@ -229,39 +229,43 @@ body:has([data-home-ambient]) .top-fade::before {
   border: 2px solid var(--v-base);
 }
 
-/* ---------- Dock skirt ----------
-   The dock floats 10px above the screen edge. This band sits under it,
-   fading from clear to the page colour by the dock's middle, so content
-   scrolling past never peeks out below the dock. Phones only: on wide
-   screens the dock sits inside the framed app shell. */
-.bottom-nav-skirt {
-  display: none;
+/* ---------- Dock pinned flush (Dec 2026) ----------
+   The dock sits on the screen edge, full width, with the home-indicator
+   safe area as padding, so no content can show underneath it. On wider
+   screens it spans the framed app column. */
+.bottom-nav {
+  bottom: 0;
+  width: min(100%, 500px);
+  min-height: 0;
+  padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: 0 -4px 20px rgba(var(--v-shadow-color), 0.06);
 }
 
-@media (max-width: 819px) {
-  .bottom-nav-skirt {
-    position: fixed;
-    z-index: 29;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: block;
-    height: calc(46px + env(safe-area-inset-bottom));
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--v-base) 0%, transparent),
-      var(--v-base) 55%
-    );
-    pointer-events: none;
+:root[data-theme="dark"] .bottom-nav {
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Desktop frame ----------
+   On a laptop the app is a centred column: a thin hairline and a deep soft
+   shadow so it reads as an intentional frame. */
+@media (min-width: 640px) {
+  body.venture-body {
+    /* Stops the frame's top margin collapsing through the body, which left
+       a band of a different colour across the top of the window. */
+    display: flow-root;
   }
-}
 
-body.venture-builder-route .bottom-nav-skirt {
-  display: none;
-}
+  .app-shell {
+    min-height: calc(100dvh - 48px);
+    margin-block: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 30px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
 
-@media (pointer: coarse) {
-  body:has(.page-content :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="file"]),textarea):focus) .bottom-nav-skirt {
-    display: none;
+  :root[data-theme="dark"] .app-shell {
+    border-color: rgba(255, 255, 255, 0.1);
   }
 }
