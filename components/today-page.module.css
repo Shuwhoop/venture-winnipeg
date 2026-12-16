@@ -1,6 +1,6 @@
 /* Today page (Dec 2026 rebuild). One clean stylesheet; same look as the
    Saved and Explore pages: cream background, navy ink, red accents,
-   white cards with a thin warm border. */
+   white borderless cards with a soft warm shadow (Dec 2026 warm refresh). */
 
 .page {
   --ink: var(--v-ink);
@@ -80,7 +80,7 @@
 .greeting h1 {
   margin: 0;
   font-size: clamp(1.7rem, 7vw, 2.15rem);
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -93,10 +93,10 @@
   gap: 8px;
   min-height: 50px;
   padding: 5px;
-  border: 1px solid var(--v-line);
+  border: 1px solid transparent;
   border-radius: 14px;
   background: var(--v-surface);
-  box-shadow: 0 2px 8px rgba(11, 43, 80, 0.04);
+  box-shadow: var(--v-card-shadow);
 }
 
 .search:focus-within {
@@ -172,9 +172,9 @@
   gap: 6px;
   min-height: 36px;
   padding: 6px 13px;
-  border: 1px solid var(--v-line);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--v-surface);
+  background: var(--v-surface-2);
   color: var(--ink);
   font: inherit;
   font-size: 0.82rem;
@@ -186,7 +186,7 @@
 
 .chips a:hover,
 .chips button:hover:not(:disabled) {
-  background: var(--v-base);
+  background: color-mix(in srgb, var(--v-surface-2) 92%, var(--ink));
 }
 
 .chips button:disabled {
@@ -719,6 +719,7 @@
 
 .photoCopy h3 {
   overflow: hidden;
+  font-weight: 700;
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.25;
@@ -847,9 +848,10 @@
   width: 100%;
   min-height: 80px;
   padding: 12px 14px 12px 12px;
-  border: 1px solid var(--v-line);
+  border: 1px solid transparent;
   border-radius: 16px;
   background: var(--v-surface);
+  box-shadow: var(--v-card-shadow);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -890,8 +892,10 @@
 }
 
 .planCopy strong {
+  font-family: var(--v-font-heading-stack);
   font-size: 1rem;
   font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.25;
 }
 

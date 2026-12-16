@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Warmer, more editorial theme
+
+- Fonts: Plus Jakarta Sans (600/700/800) for headings, wordmark and card
+  titles (-0.025em); Inter for UI text. Loaded with `next/font/google` in
+  `app/layout.tsx`, self-hosted at build, so the CSP needs no change.
+- Light palette: alabaster `#FAF7F2` page, ink `#1E1926`, secondary
+  `#5E5866`, berry `#D12B5B` brand (chosen over coral `#F05537`, which fails
+  contrast with white text). Dark: espresso `#151210` / `#201C19` cards /
+  `#2B2521` chips. All in `app/styles/venture-palette.css`.
+- Home: greeting 750 -> 700; plan cards and search bar borderless white with
+  `--v-card-shadow`; quick chips filled `#F0EBE3` (borders kept transparent
+  so sizes and Windows high-contrast outlines are unchanged).
+- Not changed: Explore/Tonight chips and search still have outlines (they
+  pick up the new colours only).
+
 ## 2026-12-14 — Audit dashboard checks done
 
 - Audit #2: admin address(es) have Supabase accounts and "Confirm email" is
