@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Fragment,
   useEffect,
   useMemo,
   useState,
@@ -27,7 +28,6 @@ import type { Listing } from "@/lib/types";
 import styles from "./today-page.module.css";
 
 import { HomeSubmitLast } from "@/components/home-submit-last";
-import { OccasionArt } from "@/app/build-outing/occasion-art";
 import {
   getTodayInputValue,
   getWinnipegNowMinutes
@@ -556,6 +556,109 @@ function getOpenLine(listing: Listing) {
     .join(" · ");
 }
 
+/** Crisp line icons for the plan cards (24px grid, currentColor). */
+function PlanIcon({ art }: { art: ReadyPlan["art"] }) {
+  return (
+    <svg
+      className={styles.planIcon}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {art === "date" ? (
+        <>
+          <path d="M7 3h5l-.6 5.2a2 2 0 0 1-3.8 0z" />
+          <path d="M9.5 10.5V18M7 18h5" />
+          <path d="M14.5 6.5h5l-.6 5.2a2 2 0 0 1-3.8 0z" />
+          <path d="M17 14v6M14.5 20h5" />
+          <path className={styles.planIconAccent} d="M12.8 2.6l.5 1.1 1.1.5-1.1.5-.5 1.1-.5-1.1-1.1-.5 1.1-.5z" />
+        </>
+      ) : art === "friends" ? (
+        <>
+          <circle cx="8" cy="8" r="3" />
+          <circle cx="16.5" cy="9" r="2.5" />
+          <path d="M3 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5" />
+          <path d="M13.5 15.2c.8-1 1.8-1.7 3-1.7 2.1 0 3.6 1.6 4 4.5" />
+          <path className={styles.planIconAccent} d="M12 3.5v1.5M10.2 4.2l.8.8M13.8 4.2l-.8.8" />
+        </>
+      ) : (
+        <>
+          <path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" />
+          <path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H15.5" />
+          <path d="M4 21h13" />
+          <path className={styles.planIconAccent} d="M8.5 7c-.8-1 .8-1.8 0-3M12 7c-.8-1 .8-1.8 0-3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** "6 p.m. · ~4 hrs · Under $80 each" */
+function PlanMeta({
+  plan,
+  start
+}: {
+  plan: ReadyPlan;
+  start: ReadyPlanStart | null;
+}) {
+  return (
+    <small className={styles.planMeta}>
+      {[
+        start ? formatPlanClock(start.minutes) : null,
+        formatPlanLength(plan.lengthMinutes),
+        plan.budgetLabel
+      ]
+        .filter((part): part is string => Boolean(part))
+        .map((part, index, parts) => (
+          // Each piece (with its trailing dot) stays whole; lines break only
+          // after a dot, never before one.
+          <Fragment key={part}>
+            <span>
+              {part}
+              {index < parts.length - 1 ? " ·" : ""}
+            </span>
+            {index < parts.length - 1 ? " " : ""}
+          </Fragment>
+        ))}
+    </small>
+  );
+}
+
+/** The first plan, given room: an atmospheric cover card. */
+function FeaturedPlanCard({
+  plan,
+  start,
+  onStart
+}: {
+  plan: ReadyPlan;
+  start: ReadyPlanStart | null;
+  onStart: (plan: ReadyPlan) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.heroPlan}
+      onClick={() => onStart(plan)}
+      disabled={!start}
+    >
+      <span className={styles.heroPlanIcon}>
+        <PlanIcon art={plan.art} />
+      </span>
+      <span className={styles.heroPlanCopy}>
+        <span className={styles.heroPlanEyebrow}>
+          {start && !start.isTonight ? "Tomorrow’s pick" : "Tonight’s pick"}
+        </span>
+        <strong>{plan.title}</strong>
+        <span>{plan.blurb}</span>
+        <span className={styles.heroPlanFooter}>
+          <PlanMeta plan={plan} start={start} />
+          <b aria-hidden="true">→</b>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function ReadyPlanCard({
   plan,
   start,
@@ -574,20 +677,11 @@ function ReadyPlanCard({
         disabled={!start}
       >
         <span className={styles.planArt} data-art={plan.art}>
-          <OccasionArt id={plan.art} />
+          <PlanIcon art={plan.art} />
         </span>
-        <span className={styles.planCopy}>
-          <strong>
-            {plan.title}
-            <span className={styles.planChevron} aria-hidden="true">›</span>
-          </strong>
-          <span>{plan.stopsLine}</span>
-          <span className={styles.planBadges}>
-            {start ? <small>From {formatPlanClock(start.minutes)}</small> : null}
-            <small>{formatPlanLength(plan.lengthMinutes)}</small>
-            <small>{plan.budgetLabel}</small>
-          </span>
-        </span>
+        <strong>{plan.title}</strong>
+        <span className={styles.planStops}>{plan.stopsLine}</span>
+        <PlanMeta plan={plan} start={start} />
       </button>
     </li>
   );
@@ -815,6 +909,8 @@ export function TodayDiscovery({
 
   const selectedEvents = selectedDay?.events ?? [];
   const weekIsEmpty = week.every((day) => day.events.length === 0);
+  const [featuredPlan, ...otherPlans] = READY_PLANS;
+  const openNowCount = places.filter(isHappeningNow).length;
   const dayName =
     selectedDay?.label === "Today" || selectedDay?.label === "Tomorrow"
       ? selectedDay.label.toLowerCase()
@@ -982,15 +1078,30 @@ export function TodayDiscovery({
           )}
 
           {weekIsEmpty ? (
-            // Nothing all week: one short prompt instead of seven empty days.
-            <div className={styles.weekEmpty}>
-              <p>No events listed this week yet.</p>
-              <span>
-                <Link href="/explore">Explore local spots</Link>
-                {" or "}
-                <Link href="/build-outing">build your own night →</Link>
-              </span>
-            </div>
+            // Nothing listed all week: one quick action instead of seven
+            // empty days. The count is real: places open right now.
+            openNowCount > 0 ? (
+              <Link
+                className={styles.weekAction}
+                href="/explore?when=open&view=map"
+                onClick={() => trackQuickFilter("week-empty-open-map")}
+              >
+                <span className={styles.openDot} aria-hidden="true" />
+                <span>
+                  {openNowCount} {openNowCount === 1 ? "place" : "places"} open now
+                </span>
+                <b>View on map →</b>
+              </Link>
+            ) : (
+              <Link
+                className={styles.weekAction}
+                href="/build-outing"
+                onClick={() => trackQuickFilter("week-empty-build")}
+              >
+                <span>No events listed yet</span>
+                <b>Build your own night →</b>
+              </Link>
+            )
           ) : selectedEvents.length > 0 ? (
             <>
               <ul className={styles.eventList} aria-live="polite">
@@ -1053,8 +1164,13 @@ export function TodayDiscovery({
               : "Curated plans for tonight"
           }
         />
+        <FeaturedPlanCard
+          plan={featuredPlan}
+          start={planStart}
+          onStart={startReadyPlan}
+        />
         <ul className={styles.planList}>
-          {READY_PLANS.map((plan) => (
+          {otherPlans.map((plan) => (
             <ReadyPlanCard
               key={plan.id}
               plan={plan}

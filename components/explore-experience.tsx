@@ -80,6 +80,8 @@ type ExploreExperienceProps = {
   loadMoreHref?: string | null;
   pageSize?: number;
   nearbyRequested?: boolean;
+  /** Open on the map instead of the list (?view=map, used by Home). */
+  startOnMap?: boolean;
   resultLimit?: number;
   analyticsContext?: {
     filter: string;
@@ -165,6 +167,7 @@ export function ExploreExperience({
   loadMoreHref = null,
   pageSize = 24,
   nearbyRequested = false,
+  startOnMap = false,
   resultLimit = 24,
   analyticsContext
 }: ExploreExperienceProps) {
@@ -185,7 +188,7 @@ export function ExploreExperience({
 
   const [view, setView] =
     useState<ExploreView>(
-      nearbyRequested ? "map" : "list"
+      nearbyRequested || startOnMap ? "map" : "list"
     );
 
   // List first (easier to scan on a phone); "Near me" still opens the map.
