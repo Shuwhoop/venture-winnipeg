@@ -393,93 +393,98 @@ export function BottomNav() {
   }, []);
 
   return (
-    <nav
-      className="bottom-nav"
-      aria-label="Primary navigation"
-      ref={navRef}
-      data-pressed={pressed ? "true" : undefined}
-      onPointerDown={onPointerDown}
-      onClickCapture={onClickCapture}
-    >
-      <span
-        className="nav-bubble"
-        aria-hidden="true"
-        data-visible={bubbleBox ? "true" : undefined}
-        style={
-          bubbleBox
-            ? {
-                width: bubbleBox.width,
-                height: bubbleBox.height,
-                transform: `translate(${bubbleBox.x}px, ${bubbleBox.y}px)`
+    <>
+      {/* Solid band under the floating dock so scrolling content never shows
+          through the gap between the dock and the screen edge. */}
+      <div className="bottom-nav-skirt" aria-hidden="true" />
+      <nav
+        className="bottom-nav"
+        aria-label="Primary navigation"
+        ref={navRef}
+        data-pressed={pressed ? "true" : undefined}
+        onPointerDown={onPointerDown}
+        onClickCapture={onClickCapture}
+      >
+        <span
+          className="nav-bubble"
+          aria-hidden="true"
+          data-visible={bubbleBox ? "true" : undefined}
+          style={
+            bubbleBox
+              ? {
+                  width: bubbleBox.width,
+                  height: bubbleBox.height,
+                  transform: `translate(${bubbleBox.x}px, ${bubbleBox.y}px)`
+                }
+              : undefined
+          }
+        />
+        {items.map((item, index) => {
+          const active =
+            isItemActive(pathname, item);
+          const isSavedLink =
+            item.href === "/saved";
+
+          return (
+            <Link
+              className={`nav-link ${item.special ? "special" : ""} ${active ? "active" : ""}`}
+              data-hover={
+                pressed && hoverIndex === index
+                  ? "true"
+                  : undefined
               }
-            : undefined
-        }
-      />
-      {items.map((item, index) => {
-        const active =
-          isItemActive(pathname, item);
-        const isSavedLink =
-          item.href === "/saved";
+              draggable={false}
+              href={item.href}
+              key={item.href}
+              aria-current={active ? "page" : undefined}
+              aria-label={
+                isSavedLink && savedCount > 0
+                  ? `${item.label}, ${savedCount} saved ${savedCount === 1 ? "item" : "items"}`
+                  : item.special
+                    ? "Build an outing"
+                    : item.label
+              }
+              onClick={() => {
+                trackNavigation(item, "bottom-navigation");
+              }}
+            >
+              <span className="nav-icon">
+                {/* Signed in: your photo (or initials) instead of the
+                    person icon, like Instagram. */}
+                {item.icon === "profile" &&
+                (profileAvatar.avatarUrl ||
+                  profileAvatar.initials) ? (
+                  <span className="nav-avatar">
+                    {profileAvatar.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={profileAvatar.avatarUrl}
+                        alt=""
+                      />
+                    ) : (
+                      profileAvatar.initials
+                    )}
+                  </span>
+                ) : (
+                  <NavigationIcon name={item.icon} />
+                )}
 
-        return (
-          <Link
-            className={`nav-link ${item.special ? "special" : ""} ${active ? "active" : ""}`}
-            data-hover={
-              pressed && hoverIndex === index
-                ? "true"
-                : undefined
-            }
-            draggable={false}
-            href={item.href}
-            key={item.href}
-            aria-current={active ? "page" : undefined}
-            aria-label={
-              isSavedLink && savedCount > 0
-                ? `${item.label}, ${savedCount} saved ${savedCount === 1 ? "item" : "items"}`
-                : item.special
-                  ? "Build an outing"
-                  : item.label
-            }
-            onClick={() => {
-              trackNavigation(item, "bottom-navigation");
-            }}
-          >
-            <span className="nav-icon">
-              {/* Signed in: your photo (or initials) instead of the
-                  person icon, like Instagram. */}
-              {item.icon === "profile" &&
-              (profileAvatar.avatarUrl ||
-                profileAvatar.initials) ? (
-                <span className="nav-avatar">
-                  {profileAvatar.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={profileAvatar.avatarUrl}
-                      alt=""
-                    />
-                  ) : (
-                    profileAvatar.initials
-                  )}
-                </span>
-              ) : (
-                <NavigationIcon name={item.icon} />
-              )}
+                {isSavedLink && savedCount > 0 ? (
+                  <b
+                    className="saved-count-badge"
+                    aria-hidden="true"
+                  >
+                    {savedCount > 99 ? "99+" : savedCount}
+                  </b>
+                ) : null}
+              </span>
 
-              {isSavedLink && savedCount > 0 ? (
-                <b
-                  className="saved-count-badge"
-                  aria-hidden="true"
-                >
-                  {savedCount > 99 ? "99+" : savedCount}
-                </b>
-              ) : null}
-            </span>
-
-            <small>{item.label}</small>
-            <NavigationFeedback label={item.label} />
-          </Link>
-        );
-      })}
-    </nav>
+              <small>{item.label}</small>
+              <NavigationFeedback label={item.label} />
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

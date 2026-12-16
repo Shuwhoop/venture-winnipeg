@@ -228,3 +228,40 @@ body:has([data-home-ambient]) .top-fade::before {
 .saved-count-badge {
   border: 2px solid var(--v-base);
 }
+
+/* ---------- Dock skirt ----------
+   The dock floats 10px above the screen edge. This band sits under it,
+   fading from clear to the page colour by the dock's middle, so content
+   scrolling past never peeks out below the dock. Phones only: on wide
+   screens the dock sits inside the framed app shell. */
+.bottom-nav-skirt {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .bottom-nav-skirt {
+    position: fixed;
+    z-index: 29;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: calc(46px + env(safe-area-inset-bottom));
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--v-base) 0%, transparent),
+      var(--v-base) 55%
+    );
+    pointer-events: none;
+  }
+}
+
+body.venture-builder-route .bottom-nav-skirt {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  body:has(.page-content :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="file"]),textarea):focus) .bottom-nav-skirt {
+    display: none;
+  }
+}
