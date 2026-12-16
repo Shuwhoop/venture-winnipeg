@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-16 — Home: SVG arrows, no duplicate open-now heading, press feel
+
+- Empty week with places open: no heading over the "N places open now" bar
+  (it already says it). With events, "Happening this week" stays.
+- "View itinerary", "View on map" and "Build your own night" use a 15px SVG
+  arrow (Lucide ArrowRight paths, inline, no new package) that nudges 2px on
+  hover/press.
+- Date night blurb uses middle dots: "Dinner · what's on tonight · a
+  nightcap, in one plan."
+- Search filter button 40→44px; plan cards press to 0.98. Chips (0.95),
+  dock icons, full-bleed chip scroll and hidden scrollbar were already there.
+- Not changed: bottom padding stays 132px (the asked-for `pb-28` is 112px,
+  which would be less room above the dock, not more).
+
 ## 2026-12-16 — Home: one primary action, 44px chips, burgundy cover card
 
 - Date night card: white circle arrow replaced by a quiet glass pill

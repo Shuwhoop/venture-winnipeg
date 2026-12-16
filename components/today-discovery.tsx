@@ -624,6 +624,22 @@ function PlanMeta({
   );
 }
 
+/** Crisp 15px arrow for "go" labels (Lucide ArrowRight paths). */
+function ArrowIcon() {
+  return (
+    <svg
+      className={styles.arrowIcon}
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
 /** The first plan, given room: an atmospheric cover card. */
 function FeaturedPlanCard({
   plan,
@@ -653,7 +669,8 @@ function FeaturedPlanCard({
         <span className={styles.heroPlanFooter}>
           <PlanMeta plan={plan} start={start} />
           <b className={styles.heroPlanCta} aria-hidden="true">
-            View itinerary →
+            View itinerary
+            <ArrowIcon />
           </b>
         </span>
       </span>
@@ -1064,18 +1081,16 @@ export function TodayDiscovery({
 
       {selectedDay ? (
         <section className={styles.section}>
-          <SectionHeading
-            // With nothing listed all week the section shows only the
-            // open-now shortcut, so the title says that instead.
-            title={
-              weekIsEmpty && openNowCount > 0
-                ? "Open right now"
-                : "Happening this week"
-            }
-            href={weekIsEmpty ? undefined : "/explore?filter=events"}
-            linkLabel="All events"
-            source="this-week-see-all"
-          />
+          {/* With nothing listed all week the section is just the open-now
+              bar, which already says "open now": no heading over it. */}
+          {weekIsEmpty && openNowCount > 0 ? null : (
+            <SectionHeading
+              title="Happening this week"
+              href={weekIsEmpty ? undefined : "/explore?filter=events"}
+              linkLabel="All events"
+              source="this-week-see-all"
+            />
+          )}
 
           {weekIsEmpty ? null : (
             <DayPicker
@@ -1098,7 +1113,10 @@ export function TodayDiscovery({
                 <span>
                   {openNowCount} {openNowCount === 1 ? "place" : "places"} open now
                 </span>
-                <b>View on map →</b>
+                <b>
+                  View on map
+                  <ArrowIcon />
+                </b>
               </Link>
             ) : (
               <Link
@@ -1107,7 +1125,10 @@ export function TodayDiscovery({
                 onClick={() => trackQuickFilter("week-empty-build")}
               >
                 <span>No events listed yet</span>
-                <b>Build your own night →</b>
+                <b>
+                  Build your own night
+                  <ArrowIcon />
+                </b>
               </Link>
             )
           ) : selectedEvents.length > 0 ? (
