@@ -3,6 +3,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { fetchWithTimeout } from "../request-timeout";
+import { ventureAuthCookieOptions } from "./cookie-options";
 
 let browserClient: SupabaseClient | null = null;
 
@@ -19,6 +20,7 @@ export function getSupabaseBrowserClient(): SupabaseClient {
 
   browserClient ??= createBrowserClient(url, publishableKey, {
     global: { fetch: fetchWithTimeout },
+    cookieOptions: ventureAuthCookieOptions,
   });
 
   return browserClient;

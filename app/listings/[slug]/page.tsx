@@ -37,6 +37,7 @@ import {
 
 import styles from "./listing.module.css";
 import { ArrowIcon } from "@/components/arrow-icon";
+import { safeExternalUrl } from "@/lib/safe-url";
 
 export const dynamic =
   "force-dynamic";
@@ -578,8 +579,8 @@ export default async function ListingPage({
       values.indexOf(value) === index
   );
   const officialUrl =
-    detail.officialWebsite ||
-    detail.primarySourceUrl;
+    safeExternalUrl(detail.officialWebsite) ||
+    safeExternalUrl(detail.primarySourceUrl);
   const today = getTodayName();
   const currentStatus =
     detail.entityType === "place"
@@ -597,7 +598,7 @@ export default async function ListingPage({
         detail.organizerName;
   const ticketUrl =
     detail.entityType === "event"
-      ? detail.ticketUrl
+      ? safeExternalUrl(detail.ticketUrl)
       : null;
   const listingDirectionsUrl = address
     ? directionsUrl(detail)
@@ -646,7 +647,7 @@ export default async function ListingPage({
       officialUrl ?? undefined,
     ticketUrl:
       detail.entityType === "event"
-        ? detail.ticketUrl ?? undefined
+        ? ticketUrl ?? undefined
         : undefined,
     latitude:
       detail.latitude ?? undefined,
@@ -738,6 +739,10 @@ export default async function ListingPage({
     external: boolean;
     ariaLabel?: string;
   };
+  const menuUrl =
+    detail.entityType === "place"
+      ? safeExternalUrl(detail.menuUrl)
+      : null;
   const actions: Action[] = [
     listingDirectionsUrl
       ? { key: "directions", href: listingDirectionsUrl, label: "Directions", icon: "directions", detail: "", external: true }
@@ -760,8 +765,8 @@ export default async function ListingPage({
           ariaLabel: `Call ${detail.officialPhone}`
         }
       : null,
-    isPlace && detail.menuUrl
-      ? { key: "menu", href: detail.menuUrl, label: "Menu", icon: "menu", detail: "See the menu", external: true }
+    isPlace && menuUrl
+      ? { key: "menu", href: menuUrl, label: "Menu", icon: "menu", detail: "See the menu", external: true }
       : null,
     !isPlace && officialUrl
       ? { key: "website", href: officialUrl, label: "Website", icon: "globe", detail: hostName(officialUrl), external: true }

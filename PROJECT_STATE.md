@@ -2,6 +2,33 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-17 — Pre-beta security audit (privacy, accounts, data)
+
+Checked: location, ownership/RLS, secrets, XSS/links, rate limits, headers.
+Already solid (no change): RLS + owner-only policies on every user table and
+the avatars bucket; `get_shared_outing` locked to the server; group API hides
+user IDs and strips members' needs; secrets only in `server-only` files;
+no `dangerouslySetInnerHTML` on user data; CSP/XFO/nosniff/Referrer/HSTS
+headers; rate limits on every public write and Build route; safe redirects.
+
+Fixed:
+- Admin login: per-IP (10) and per-email (20) attempt limit per 15 min. The
+  password check runs on our server, so Supabase only saw Vercel's address.
+- Auth cookies now `Secure` in production (`lib/supabase/cookie-options.ts`).
+  Not HttpOnly: the browser client reads the session; making it HttpOnly
+  means moving sign-in, account sync and avatar upload to server routes.
+- "Near me": the Build draft in localStorage no longer keeps the location;
+  it lives in sessionStorage (`lib/outings/draft-storage.ts`), gone when the
+  tab closes. Old drafts lose it on next read.
+- Listing links (website, tickets, menu) only render if http(s)
+  (`lib/safe-url.ts`).
+- Profile PATCH: 32 KB body cap; display name in `preferences` capped at 60.
+- New migration `20261217120000_cap_user_written_fields.sql` (NOT applied):
+  DB size caps on profile/preferences/saved/visit rows (users can write those
+  directly) and sign-up names trimmed to 60. `NOT VALID`, so old rows stay.
+  Tested on a throwaway Postgres. **Prince to run it.**
+- If a MapTiler key is ever set, lock it to Venture's domains in MapTiler.
+
 ## 2026-12-16 — Home polish carried to the other pages
 
 - Top wash on every page: the Home rose wash (`--v-page-wash`, light/dark)
