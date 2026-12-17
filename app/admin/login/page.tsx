@@ -108,7 +108,7 @@ function getMessage(
         "error",
 
       text:
-        "The email or password was not accepted."
+        "Invalid credentials"
     };
   }
 
