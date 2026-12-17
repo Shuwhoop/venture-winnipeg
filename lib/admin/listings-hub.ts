@@ -94,14 +94,14 @@ export function getHubChecks(record: HubRecord): HubCheck[] {
   }));
 }
 
-export function isPastEvent(record: HubRecord): boolean {
+function isPastEvent(record: HubRecord): boolean {
   return (
     record.entityType === "event" &&
     (has(record, "past-event") || has(record, "expired-event"))
   );
 }
 
-export function matchesHubTab(record: HubRecord, tab: HubTab): boolean {
+function matchesHubTab(record: HubRecord, tab: HubTab): boolean {
   switch (tab) {
     case "drafts":
       return record.status === "draft";

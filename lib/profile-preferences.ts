@@ -1,6 +1,6 @@
 "use client";
 
-export const PROFILE_PREFERENCES_KEY =
+const PROFILE_PREFERENCES_KEY =
   "venture:profile-preferences:v1";
 
 export const PROFILE_PREFERENCES_EVENT =

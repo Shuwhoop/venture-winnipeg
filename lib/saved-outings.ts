@@ -9,7 +9,7 @@ import type {
   Listing
 } from "@/lib/types";
 
-export const SAVED_OUTINGS_KEY =
+const SAVED_OUTINGS_KEY =
   "venture:saved-outings:v1";
 
 export const SAVED_OUTINGS_EVENT =

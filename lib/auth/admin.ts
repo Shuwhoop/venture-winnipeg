@@ -24,7 +24,7 @@ function normalizeEmail(
 }
 
 
-export function getVentureAdminEmails():
+function getVentureAdminEmails():
   Set<string> {
   const configured =
     process.env

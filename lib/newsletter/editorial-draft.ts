@@ -97,12 +97,12 @@ function cleanText(value: unknown, max = MAX_TEXT): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-export function cleanEditorialDate(value: unknown): string {
+function cleanEditorialDate(value: unknown): string {
   const text = cleanText(value, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
 }
 
-export function cleanEditorialTime(value: unknown): string {
+function cleanEditorialTime(value: unknown): string {
   const text = cleanText(value, 8);
   return /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(text)
     ? text.slice(0, 5)

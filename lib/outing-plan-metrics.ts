@@ -58,7 +58,7 @@ export function getOutingStopKind(
     : "food";
 }
 
-export function countOutingMix(
+function countOutingMix(
   stops: GeneratedOutingStop[]
 ): OutingStopMix {
   return stops.reduce<OutingStopMix>(
@@ -81,7 +81,7 @@ export function countOutingMix(
   );
 }
 
-export function countMix(
+function countMix(
   mix: OutingStopMix | undefined
 ): number {
   if (!mix) {

@@ -1,4 +1,4 @@
-export const CLIENT_PHOTO_MAX_BYTES =
+const CLIENT_PHOTO_MAX_BYTES =
   3 * 1024 * 1024;
 
 const acceptedTypes =

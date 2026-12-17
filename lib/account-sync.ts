@@ -153,28 +153,6 @@ function currentCounts() {
   };
 }
 
-export function getLocalAccountSyncState():
-  AccountSyncState {
-  const meta =
-    getStoredAccountSyncMeta();
-
-  return {
-    phase:
-      meta.userId
-        ? meta.lastError
-          ? "error"
-          : meta.lastSyncedAt
-            ? "synced"
-            : "idle"
-        : "guest",
-    userId: meta.userId,
-    email: meta.email,
-    lastSyncedAt: meta.lastSyncedAt,
-    error: meta.lastError,
-    ...currentCounts()
-  };
-}
-
 function timestampOf(
   value: string | null | undefined
 ) {
@@ -816,7 +794,7 @@ async function performAccountSync(
   return syncedState;
 }
 
-export async function getCurrentVentureUser() {
+async function getCurrentVentureUser() {
   try {
     const supabase =
       getSupabaseBrowserClient();

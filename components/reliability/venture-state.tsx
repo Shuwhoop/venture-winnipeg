@@ -106,7 +106,7 @@ function Action({
   );
 }
 
-export function VentureState({
+function VentureState({
   tone,
   eyebrow,
   title,

@@ -148,7 +148,7 @@ export async function readProtectedJson(
   }
 }
 
-export function getVentureRequestId(request: Request): string {
+function getVentureRequestId(request: Request): string {
   const supplied = request.headers.get("x-request-id")?.trim();
   if (supplied && supplied.length <= 120) {
     return supplied;
@@ -162,7 +162,7 @@ export function getVentureRequestId(request: Request): string {
   return crypto.randomUUID();
 }
 
-export function reportApiFailure(
+function reportApiFailure(
   scope: string,
   request: Request,
   error: unknown,

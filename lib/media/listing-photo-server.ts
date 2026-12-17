@@ -4,7 +4,7 @@ import {
   getSupabaseAdminClient
 } from "@/lib/supabase/admin";
 
-export const LISTING_PHOTO_MAX_BYTES =
+const LISTING_PHOTO_MAX_BYTES =
   3 * 1024 * 1024;
 
 const allowedPhotoTypes =
@@ -20,10 +20,10 @@ type EntityType =
 
 // Full-size originals go straight from the browser to this private bucket
 // (a signed upload link), so they skip the 4.5 MB server request limit.
-export const LISTING_ORIGINALS_BUCKET =
+const LISTING_ORIGINALS_BUCKET =
   "listing-originals";
 
-export const LISTING_ORIGINAL_MAX_BYTES =
+const LISTING_ORIGINAL_MAX_BYTES =
   30 * 1024 * 1024;
 
 const ORIGINAL_EXTENSIONS: Record<string, string> = {

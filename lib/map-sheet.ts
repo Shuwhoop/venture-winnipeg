@@ -5,9 +5,9 @@ export type MapSheetHeight = "peek" | "half" | "full";
 const ORDER: MapSheetHeight[] = ["peek", "half", "full"];
 
 // Finger travel (px) that counts as a drag rather than a tap.
-export const SHEET_TAP_SLOP_PX = 8;
+const SHEET_TAP_SLOP_PX = 8;
 // Finger travel (px) needed to change height.
-export const SHEET_DRAG_STEP_PX = 36;
+const SHEET_DRAG_STEP_PX = 36;
 
 export function nextSheetHeight(
   current: MapSheetHeight,

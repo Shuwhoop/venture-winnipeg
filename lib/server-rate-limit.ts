@@ -44,7 +44,7 @@ export function getRequestAddress(request: Request) {
   return address.slice(0, 128);
 }
 
-export function consumeRateLimit({
+function consumeRateLimit({
   key,
   limit,
   windowMs,

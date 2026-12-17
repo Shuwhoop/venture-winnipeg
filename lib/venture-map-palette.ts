@@ -49,7 +49,7 @@ export const VENTURE_MAP_COLOURS_DARK: MapColours = {
   otherFill: "#1c1c1c"
 };
 
-export function getVentureMapColours(theme: MapTheme): MapColours {
+function getVentureMapColours(theme: MapTheme): MapColours {
   return theme === "dark" ? VENTURE_MAP_COLOURS_DARK : VENTURE_MAP_COLOURS;
 }
 
@@ -195,7 +195,7 @@ export function applyVentureMapPalette(
 }
 
 // The theme set on <html data-theme> by the header toggle.
-export function readPageMapTheme(): MapTheme {
+function readPageMapTheme(): MapTheme {
   return typeof document !== "undefined" &&
     document.documentElement.dataset.theme === "dark"
     ? "dark"

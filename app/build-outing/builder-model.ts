@@ -5,7 +5,6 @@ import type {
 import type {
   BuildMethod,
   GroupVibe,
-  OutingDraft,
   PlanningMode,
   SoloVibe,
   StopKind,
@@ -13,11 +12,7 @@ import type {
 } from "@/lib/outings/outing-draft";
 
 export type {
-  BuildMethod,
-  OutingDraft,
-  PlanningMode,
-  StopKind,
-  StopMix
+  StopKind
 };
 
 export const TOTAL_STEPS = 4;
@@ -147,8 +142,8 @@ export const WINDOW_TRACK_START = 10 * 60;
 export const WINDOW_TRACK_END = 26 * 60;
 export const WINDOW_STEP = 15;
 /** The route generator plans 2 to 6 hours. */
-export const WINDOW_MIN_LENGTH = 2 * 60;
-export const WINDOW_MAX_LENGTH = 6 * 60;
+const WINDOW_MIN_LENGTH = 2 * 60;
+const WINDOW_MAX_LENGTH = 6 * 60;
 const LATEST_START = 23 * 60 + 45;
 
 export type TimeWindow = {

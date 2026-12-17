@@ -246,11 +246,6 @@ body.venture-body {
   50% { opacity: 1; }
 }
 
-@keyframes venture-arrive {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @media (hover: hover) and (pointer: fine) {
 
   .nav-link:hover .nav-icon {

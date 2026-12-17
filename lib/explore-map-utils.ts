@@ -14,7 +14,7 @@ export type GeoPoint = {
 export const NEARBY_LOCATION_STORAGE_KEY =
   "venture:nearby-location:v1";
 
-export function isValidGeoPoint(
+function isValidGeoPoint(
   value: unknown
 ): value is GeoPoint {
   if (
@@ -141,7 +141,7 @@ export function listingIsInsideBounds(
   );
 }
 
-export function getDistanceKilometres(
+function getDistanceKilometres(
   first: GeoPoint,
   second: GeoPoint
 ): number {
