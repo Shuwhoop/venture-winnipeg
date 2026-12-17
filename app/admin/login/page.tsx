@@ -89,6 +89,18 @@ function getMessage(
   }
 
   if (
+    error === "rate"
+  ) {
+    return {
+      tone:
+        "error",
+
+      text:
+        "Too many sign-in attempts. Wait 15 minutes, then try again."
+    };
+  }
+
+  if (
     error === "invalid"
   ) {
     return {

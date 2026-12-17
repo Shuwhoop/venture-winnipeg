@@ -16,11 +16,11 @@ import { useRouter } from "next/navigation";
 import { OutingResultTransition } from "@/components/outing-result-transition";
 import { RETURN_PATH_KEY, pickReturnPath } from "@/lib/return-path";
 import {
-  OUTING_DRAFT_KEY,
   parseStartPoint,
   type OutingDraft,
   type StartPoint
 } from "@/lib/outings/outing-draft";
+import { writeOutingDraft } from "@/lib/outings/draft-storage";
 import {
   defaultPreferences,
   loadPreferences,
@@ -583,7 +583,7 @@ export default function BuildOutingPage() {
     };
 
     try {
-      window.localStorage.setItem(OUTING_DRAFT_KEY, JSON.stringify(draft));
+      writeOutingDraft(draft);
     } catch {
       setLaunchError("Your browser couldn't save this plan. Allow site storage, then try again.");
       return;

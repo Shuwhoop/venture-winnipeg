@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 
 import { cookies } from "next/headers";
 import { supabaseServerFetch } from "./fetch";
+import { ventureAuthCookieOptions } from "./cookie-options";
 
 export async function getSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -25,6 +26,7 @@ export async function getSupabaseServerClient() {
     global: {
       fetch: supabaseServerFetch,
     },
+    cookieOptions: ventureAuthCookieOptions,
     cookies: {
       getAll() {
         return cookieStore.getAll();

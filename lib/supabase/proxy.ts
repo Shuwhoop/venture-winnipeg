@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { supabaseServerFetch } from "./fetch";
+import { ventureAuthCookieOptions } from "./cookie-options";
 
 const PUBLIC_ADMIN_PATHS = new Set([
   "/admin/login",
@@ -60,6 +61,7 @@ export async function updateSupabaseSession(request: NextRequest) {
     global: {
       fetch: supabaseServerFetch,
     },
+    cookieOptions: ventureAuthCookieOptions,
     cookies: {
       getAll() {
         return request.cookies.getAll();

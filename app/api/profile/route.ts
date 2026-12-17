@@ -20,6 +20,7 @@ import {
   rateLimitHeaders
 } from "@/lib/server-rate-limit";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
+import { readProtectedJson } from "@/lib/api/production-protection";
 
 export const runtime = "nodejs";
 
@@ -178,16 +179,21 @@ export async function PATCH(request: Request) {
     );
   }
 
-  let body: ProfilePatchBody;
+  const bodyResult = await readProtectedJson(request, {
+    maxBodyBytes: 32_000,
+    invalidJsonMessage: "The profile update could not be read.",
+    readErrorMessage: "The profile update could not be read."
+  });
 
-  try {
-    body = await request.json() as ProfilePatchBody;
-  } catch {
-    return NextResponse.json(
-      { error: "The profile update could not be read." },
-      { status: 400 }
-    );
+  if (!bodyResult.ok) {
+    return bodyResult.response;
   }
+
+  const body = (
+    bodyResult.value && typeof bodyResult.value === "object"
+      ? bodyResult.value
+      : {}
+  ) as ProfilePatchBody;
 
   try {
     const {
@@ -310,7 +316,7 @@ export async function PATCH(request: Request) {
               (
                 body.profile as Record<string, unknown>
               ).displayName
-            ).trim() || "Guest"
+            ).trim().replace(/\s+/g, " ").slice(0, 60) || "Guest"
           : identityResult.data?.display_name || "Guest";
 
       updates.push(

@@ -35,12 +35,12 @@ import {
 import {
   draftForSavedPlan,
   GENERATED_OUTING_KEY,
-  OUTING_DRAFT_KEY,
   parseOutingDraft,
   withoutStartPoint,
   type OutingDraft,
   type StopKind
 } from "@/lib/outings/outing-draft";
+import { readOutingDraftJson, writeOutingDraft } from "@/lib/outings/draft-storage";
 
 import {
   FEATURED_OUTING_PLAN_KEY
@@ -364,9 +364,7 @@ export default function OutingResultsPage() {
   const generateOuting =
     useCallback(async () => {
       const storedDraft =
-        window.localStorage.getItem(
-          OUTING_DRAFT_KEY
-        );
+        readOutingDraftJson();
 
       if (!storedDraft) {
         setStatus("missing");
@@ -416,9 +414,8 @@ export default function OutingResultsPage() {
         personalizedDraft
       );
 
-      window.localStorage.setItem(
-        OUTING_DRAFT_KEY,
-        JSON.stringify(personalizedDraft)
+      writeOutingDraft(
+        personalizedDraft
       );
 
       setStatus("loading");
@@ -652,9 +649,8 @@ export default function OutingResultsPage() {
         };
 
         if (!savedOutingIdRef.current) {
-          window.localStorage.setItem(
-            OUTING_DRAFT_KEY,
-            JSON.stringify(nextDraft)
+          writeOutingDraft(
+            nextDraft
           );
         }
 
@@ -2103,9 +2099,8 @@ export default function OutingResultsPage() {
   function handleFreshVersion() {
     // A fresh version of a saved outing is a new plan built from its answers.
     if (savedOutingIdRef.current && draft) {
-      window.localStorage.setItem(
-        OUTING_DRAFT_KEY,
-        JSON.stringify(draft)
+      writeOutingDraft(
+        draft
       );
       savedOutingIdRef.current = null;
       setViewingSaved(false);
@@ -2125,9 +2120,7 @@ export default function OutingResultsPage() {
         await shareOuting(plan, {
           storedDraft: draft
             ? JSON.stringify(draft)
-            : window.localStorage.getItem(
-                OUTING_DRAFT_KEY
-              ),
+            : readOutingDraftJson(),
           parseDraft: parseOutingDraft,
           shareText: buildShareText(plan),
           fetchShareLink: (input, init) =>

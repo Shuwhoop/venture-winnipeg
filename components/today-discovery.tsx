@@ -32,7 +32,7 @@ import {
   getTodayInputValue,
   getWinnipegNowMinutes
 } from "@/app/build-outing/builder-model";
-import { OUTING_DRAFT_KEY } from "@/lib/outings/outing-draft";
+import { writeOutingDraft } from "@/lib/outings/draft-storage";
 import {
   buildReadyPlanDraft,
   formatPlanClock,
@@ -834,7 +834,7 @@ export function TodayDiscovery({
     });
 
     try {
-      window.localStorage.setItem(OUTING_DRAFT_KEY, JSON.stringify(draft));
+      writeOutingDraft(draft);
     } catch {
       setPlanError("Your browser couldn't save this plan. Allow site storage, then try again.");
       return;
