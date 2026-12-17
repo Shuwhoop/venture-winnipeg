@@ -2,6 +2,12 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-17 — Prince ran the user-field limits migration
+
+- `20261217120000_cap_user_written_fields.sql` applied on production.
+  Verified read-only in the SQL editor: all 8 limits present, sign-up name
+  trimming in place, no existing rows over any limit.
+
 ## 2026-12-17 — Dead-code cleanup (pre-beta)
 
 Found with knip + reference scans; `npm run check` passed after each batch.
