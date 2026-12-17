@@ -9,7 +9,7 @@ import type {
   Listing
 } from "@/lib/types";
 
-export const VISIT_HISTORY_STORAGE_KEY =
+const VISIT_HISTORY_STORAGE_KEY =
   "venture:visit-history:v1";
 
 export const VISIT_HISTORY_EVENT =
@@ -352,7 +352,7 @@ export function addVisits(
   return records;
 }
 
-export function removeVisit(
+function removeVisit(
   visitId: string
 ) {
   const current = getVisitHistory();

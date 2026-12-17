@@ -60,25 +60,3 @@ export type BetaPrimitive =
   | number
   | boolean
   | null;
-
-export type BetaEventPayload = {
-  sessionId: string;
-  visitorId?: string | null;
-  eventName: BetaEventName;
-  pagePath: string;
-  clientCreatedAt?: string;
-  eventVersion?: number;
-  properties?: Record<string, BetaPrimitive>;
-  website?: string;
-};
-
-export type BetaFeedbackPayload = {
-  sessionId: string;
-  pagePath: string;
-  category: BetaFeedbackCategory;
-  rating: number | null;
-  message: string;
-  contactEmail: string | null;
-  permissionToContact: boolean;
-  website?: string;
-};

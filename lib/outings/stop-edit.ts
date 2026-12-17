@@ -31,7 +31,7 @@ export type StopEditRequest = {
   previewOnly: boolean;
 };
 
-export function isStringArray(
+function isStringArray(
   value: unknown
 ): value is string[] {
   return (

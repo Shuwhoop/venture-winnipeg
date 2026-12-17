@@ -242,7 +242,7 @@ const NEIGHBOURHOOD_ALIASES:
     ]
   };
 
-export function normalizeNeighbourhood(
+function normalizeNeighbourhood(
   value: string
 ): string {
   return value
@@ -253,7 +253,7 @@ export function normalizeNeighbourhood(
     .trim();
 }
 
-export function findWinnipegNeighbourhood(
+function findWinnipegNeighbourhood(
   value: string
 ): string | null {
   const normalized =

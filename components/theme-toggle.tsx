@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export const THEME_STORAGE_KEY = "venture-theme";
+const THEME_STORAGE_KEY = "venture-theme";
 
 type Theme = "light" | "dark";
 

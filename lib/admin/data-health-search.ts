@@ -5,7 +5,7 @@
 // Problems that make a live listing wrong or unusable for the public.
 // Everything else (verification, price, stale checks, neighbourhood) is a
 // smaller fix that can wait.
-export const SERIOUS_ISSUE_CODES: ReadonlySet<string> = new Set([
+const SERIOUS_ISSUE_CODES: ReadonlySet<string> = new Set([
   "closed-place",
   "past-event",
   "expired-event",

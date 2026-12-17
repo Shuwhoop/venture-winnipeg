@@ -3,7 +3,7 @@
 // Type-only imports so tests can load this file directly with Node.
 import type { Listing } from "./types";
 
-export const WINNIPEG_TIME_ZONE = "America/Winnipeg";
+const WINNIPEG_TIME_ZONE = "America/Winnipeg";
 const WINNIPEG_OFFSET = "-05:00";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // An event with no end time stays "on" for this long after it starts.
@@ -27,7 +27,7 @@ export function winnipegDayKey(ms: number) {
   }).format(ms);
 }
 
-export function dayStartMs(key: string) {
+function dayStartMs(key: string) {
   return Date.parse(`${key}T00:00:00${WINNIPEG_OFFSET}`);
 }
 

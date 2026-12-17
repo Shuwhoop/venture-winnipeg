@@ -66,7 +66,7 @@ function findByName(
 }
 
 
-export async function getNewsletterResourceState():
+async function getNewsletterResourceState():
   Promise<NewsletterResourceState> {
   if (!process.env.RESEND_API_KEY) {
     return {

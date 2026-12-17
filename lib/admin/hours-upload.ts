@@ -22,8 +22,8 @@ export type HoursPlan = {
 };
 
 // Under the 1 MB server action limit.
-export const MAX_SHEET_BYTES = 900_000;
-export const MAX_SHEET_ROWS = 2000;
+const MAX_SHEET_BYTES = 900_000;
+const MAX_SHEET_ROWS = 2000;
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
