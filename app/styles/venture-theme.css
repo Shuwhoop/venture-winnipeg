@@ -293,8 +293,7 @@ h4,
 }
 
 .page-heading > span,
-.section-heading span,
-.venture-wizard-heading > span {
+.section-heading span {
   color:
     var(--venture-red);
   font-size: 0.61rem;
@@ -576,63 +575,12 @@ h4,
 
 /* Results, timelines and saved outings */
 
-.outing-stop-card,
 .outing-state-card,
 .outing-loading-card {
   border-color:
     var(--venture-line-dark);
   background:
     var(--v-surface);
-}
-
-.outing-stop-topline > span {
-  color:
-    var(--venture-red);
-}
-
-.outing-stop-card {
-  border-width: 2px;
-  box-shadow:
-    var(--venture-card-shadow);
-}
-
-.outing-stop-order {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-yellow);
-  color:
-    var(--venture-ink);
-}
-
-.outing-stop-topline small {
-  background:
-    var(--venture-yellow-soft);
-  color:
-    var(--venture-ink);
-}
-
-.outing-stop-link {
-  color:
-    var(--venture-red);
-}
-
-.outing-stop-details span {
-  border:
-    1px solid
-    var(--venture-line);
-  background:
-    var(--venture-cream);
-}
-
-.outing-stop-replace-button {
-  border:
-    2px solid
-    var(--venture-line-dark);
-  background: var(--v-surface);
-  color:
-    var(--venture-ink);
 }
 
 /* Profile and forms */
@@ -721,54 +669,6 @@ h4,
     var(--venture-line);
   border-top-color:
     var(--venture-red);
-}
-
-/* Outing wizard integration */
-
-.venture-wizard-heading h1 {
-  color:
-    var(--venture-ink);
-  font-family:
-    var(--venture-display-font);
-  font-weight: 950;
-  line-height: 1;
-  text-wrap: balance;
-}
-
-.venture-wizard-progress-track {
-  background:
-    var(--v-surface-2);
-}
-
-.venture-wizard-progress-track span {
-  background:
-    linear-gradient(
-      90deg,
-      var(--venture-yellow),
-      var(--venture-gold),
-      var(--venture-red)
-    );
-}
-
-.venture-wizard-next {
-  border:
-    3px solid
-    var(--venture-ink);
-  background:
-    var(--venture-red);
-  color: var(--v-on-primary);
-  box-shadow:
-    4px 4px 0
-    var(--v-sticker);
-}
-
-.venture-wizard-back {
-  border:
-    2px solid
-    var(--venture-line-dark);
-  background: var(--v-surface);
-  color:
-    var(--venture-ink);
 }
 
 /* Navigation */
@@ -958,122 +858,6 @@ h4,
 
 /* Animated Venture night story */
 
-.venture-night-animation {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-
-  border:
-    3px solid
-    var(--venture-ink);
-
-  border-radius: 21px;
-
-  background:
-    linear-gradient(
-      145deg,
-      var(--v-surface),
-      var(--venture-yellow-soft)
-    );
-
-  color:
-    var(--venture-ink);
-
-  box-shadow:
-    6px 7px 0
-    rgba(36, 31, 32, 0.15);
-}
-
-.venture-night-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding:
-    13px 15px 10px;
-}
-
-.venture-night-topline span {
-  color:
-    var(--venture-red);
-
-  font-size: 0.56rem;
-  font-weight: 950;
-  letter-spacing: 0.11em;
-}
-
-.venture-night-topline strong {
-  color:
-    var(--venture-ink);
-
-  font-size: 0.68rem;
-  text-align: right;
-}
-
-.venture-night-stage {
-  position: relative;
-  height: 220px;
-  overflow: hidden;
-}
-
-.venture-night-scene {
-  position: absolute;
-  inset: 0;
-
-  opacity: 0;
-  transform:
-    translateX(18px)
-    scale(0.98);
-
-  animation:
-    venture-night-scene-cycle
-    12s infinite;
-}
-
-.venture-night-scene svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.venture-football-scene {
-  animation-delay: 0s;
-}
-
-.venture-date-scene {
-  animation-delay: 4s;
-}
-
-.venture-bowling-scene {
-  animation-delay: 8s;
-}
-
-@keyframes venture-night-scene-cycle {
-  0% {
-    opacity: 0;
-    transform:
-      translateX(18px)
-      scale(0.98);
-  }
-
-  5%,
-  28% {
-    opacity: 1;
-    transform:
-      translateX(0)
-      scale(1);
-  }
-
-  33%,
-  100% {
-    opacity: 0;
-    transform:
-      translateX(-18px)
-      scale(0.98);
-  }
-}
-
 .football {
   transform-origin: center;
   animation:
@@ -1103,116 +887,6 @@ h4,
     transform:
       translateY(-8px)
       rotate(8deg);
-  }
-}
-
-@keyframes venture-person-bob {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes cheer-arm-wave {
-  50% {
-    transform: rotate(-12deg);
-  }
-}
-
-@keyframes cheer-arm-wave-two {
-  50% {
-    transform: rotate(12deg);
-  }
-}
-
-@keyframes football-confetti-float {
-  50% {
-    transform:
-      translateY(6px)
-      rotate(4deg);
-  }
-}
-
-@keyframes nervous-drops {
-  50% {
-    opacity: 0.25;
-    transform: translateY(5px);
-  }
-}
-
-@keyframes date-heart-float {
-  50% {
-    transform:
-      translateY(-7px)
-      scale(1.05);
-  }
-}
-
-@keyframes bowling-pins-wobble {
-  50% {
-    transform:
-      rotate(2deg)
-      translateX(2px);
-  }
-}
-
-@keyframes bowling-ball-roll {
-  50% {
-    transform:
-      translateY(-44px)
-      rotate(180deg);
-  }
-}
-
-@keyframes bowling-stars-pulse {
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-.venture-night-dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-
-  padding:
-    8px 0 12px;
-}
-
-.venture-night-dots span {
-  width: 7px;
-  height: 7px;
-
-  border-radius: 999px;
-
-  background:
-    var(--venture-line-dark);
-
-  animation:
-    venture-dot-cycle
-    12s infinite;
-}
-
-.venture-night-dots span:nth-child(2) {
-  animation-delay: 4s;
-}
-
-.venture-night-dots span:nth-child(3) {
-  animation-delay: 8s;
-}
-
-@keyframes venture-dot-cycle {
-  0%,
-  32% {
-    width: 24px;
-    background:
-      var(--venture-red);
-  }
-
-  33%,
-  100% {
-    width: 7px;
-    background:
-      var(--venture-line-dark);
   }
 }
 
@@ -1283,97 +957,6 @@ h4,
     var(--venture-red);
 
   color: var(--v-on-primary);
-}
-
-/* Give horizontally scrolling cards room for their borders */
-
-@media (max-width: 390px) {
-  .venture-night-stage {
-    height: 205px;
-  }
-
-  .venture-night-topline {
-    padding:
-      11px 12px 8px;
-  }
-
-  .venture-night-topline strong {
-    font-size: 0.61rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .venture-night-scene:first-child {
-    opacity: 1;
-    transform: none;
-  }
-
-  .venture-night-scene:not(:first-child) {
-    display: none;
-  }
-
-  .venture-night-animation * {
-    animation: none !important;
-  }
-}
-
-/* Simplified homepage search */
-
-.venture-simple-search {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
-  width: 100%;
-  min-height: 52px;
-  margin-top: 18px;
-  padding: 0 16px;
-
-  border:
-    2px solid
-    var(--venture-line-dark);
-
-  border-radius: 17px;
-
-  background: var(--v-surface);
-
-  color:
-    var(--venture-ink);
-
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-
-  box-shadow: none;
-}
-
-.venture-simple-search svg {
-  width: 21px;
-  height: 21px;
-  flex-shrink: 0;
-
-  fill: none;
-
-  stroke:
-    var(--venture-ink);
-
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-.venture-simple-search span {
-  overflow: hidden;
-
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.venture-simple-search:hover {
-  border-color:
-    var(--venture-red);
-
-  background:
-    var(--venture-cream);
 }
 
 /* VENTURE ACCESSIBILITY + ANALYTICS V1.0 START */
