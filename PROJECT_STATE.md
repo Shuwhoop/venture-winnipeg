@@ -2,6 +2,14 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-17 — Admin login error reads "Invalid credentials"
+
+- Wrong email or wrong password both show exactly "Invalid credentials".
+- Verified before the migration: admin comes only from VENTURE_ADMIN_EMAILS
+  (signed token email, never user_metadata); no role/is_admin column;
+  avatars limited to the user's own folder; both views security_invoker and
+  server-only. Prince to confirm "Secure email change" is on in Supabase.
+
 ## 2026-12-17 — Pre-beta security audit (privacy, accounts, data)
 
 Checked: location, ownership/RLS, secrets, XSS/links, rate limits, headers.
