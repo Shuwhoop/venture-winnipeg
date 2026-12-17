@@ -2,6 +2,25 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-17 — Dead-code cleanup (pre-beta)
+
+Found with knip + reference scans; `npm run check` passed after each batch.
+- Files: none removed. Only unused file is `components/claim-listing-form.tsx`
+  (kept on purpose). Earlier cleanups already took the rest.
+- Dependencies: none unused (8 runtime, 6 dev; no icon libraries).
+  `scripts/theme-tokenize-css.mjs` uses `postcss` via Next.js (not listed).
+- Code: deleted `getLocalAccountSyncState`, 2 beta payload types, 4 leftover
+  imported-inventory types, unused builder-model type re-exports. Dropped
+  `export` from 39 values only used inside their own file. Types that shape
+  exported functions stay exported.
+- CSS (~1,550 lines): 112 selectors in globals.css/venture-theme.css and 46
+  `:global` selectors in results-refresh.module.css for classes no element
+  gets (old wizard, night-scene art, v3 stop cards, simple search); 50 unused
+  @keyframes. `maplibregl-*` kept (added by MapLibre). Checked: none of the
+  removed names appear anywhere in the built JS/HTML/CSS.
+- Logs/comments: no stray console.log/debug in app code (one dev-only
+  console.info kept on purpose); no commented-out code found.
+
 ## 2026-12-17 — Admin login error reads "Invalid credentials"
 
 - Wrong email or wrong password both show exactly "Invalid credentials".
