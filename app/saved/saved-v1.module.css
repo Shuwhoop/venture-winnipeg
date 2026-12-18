@@ -609,3 +609,163 @@
   height: 104px;
   min-height: 0;
 }
+
+/* ---------- Want to go / Been (Dec 2026) ---------- */
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--saved-ink) 8%, var(--v-surface));
+}
+
+.segment button {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--saved-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 750;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.segment button span {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--saved-ink) 10%, transparent);
+  font-size: 0.74rem;
+}
+
+.segment .segmentActive {
+  background: var(--v-surface);
+  color: var(--saved-ink);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--saved-ink) 16%, transparent);
+}
+
+.tabsThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.filteredEmpty a {
+  margin-top: 4px;
+  padding: 9px 13px;
+  border: 2px solid var(--saved-ink);
+  border-radius: 11px;
+  background: var(--saved-yellow);
+  color: var(--saved-ink);
+  font-size: 0.7rem;
+  font-weight: 950;
+  text-decoration: none;
+}
+
+.beenList {
+  display: grid;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  background: var(--v-surface);
+  overflow: hidden;
+}
+
+.beenRow + .beenRow {
+  border-top: 1px solid var(--v-line);
+}
+
+.beenLink {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  color: var(--saved-ink);
+  text-decoration: none;
+}
+
+.beenPhoto {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--v-accent-soft);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.beenPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.beenText {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+
+.beenText strong {
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+
+.beenText small {
+  color: var(--saved-muted);
+  font-size: 0.8rem;
+}
+
+.reactionPill {
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--saved-ink) 8%, transparent);
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.reactionLoved {
+  background: color-mix(in srgb, var(--saved-red) 16%, transparent);
+  color: var(--saved-red);
+}
+
+.quickReact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 14px 12px 78px;
+}
+
+.quickReact button {
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-base);
+  color: var(--saved-ink);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@container (max-width: 360px) {
+  .quickReact {
+    padding-left: 14px;
+  }
+}

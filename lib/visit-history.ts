@@ -400,6 +400,43 @@ export function removeLatestVisitForListing(
   return latest;
 }
 
+/* Saves "Loved it / It was fine / Not for me" on the newest visit
+   to this place or event. Returns false when it has no visit. */
+export function setLatestVisitReaction(
+  listingKey: string,
+  reaction: {
+    personalRating: number | null;
+    wouldReturn: boolean | null;
+  }
+): boolean {
+  const current = getVisitHistory();
+  const latest = current.find(
+    (visit) => visit.listingKey === listingKey
+  );
+
+  if (!latest) {
+    return false;
+  }
+
+  const updatedAt = new Date().toISOString();
+
+  writeVisitHistory(
+    current.map((visit) =>
+      visit.visitId === latest.visitId
+        ? {
+            ...visit,
+            personalRating:
+              reaction.personalRating,
+            wouldReturn: reaction.wouldReturn,
+            updatedAt
+          }
+        : visit
+    )
+  );
+
+  return true;
+}
+
 export function isListingVisited(
   listing: Pick<
     Listing,

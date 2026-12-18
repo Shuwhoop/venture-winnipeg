@@ -46,7 +46,48 @@ import type {
   Listing
 } from "@/lib/types";
 
+import {
+  beenEntries,
+  filterBeenEntries,
+  reactionLabel,
+  VISIT_REACTIONS,
+  type BeenEntry,
+  type BeenFilter,
+  type VisitReaction
+} from "@/lib/been-list";
+
+import {
+  visitedLabel
+} from "@/lib/profile-summary";
+
+import {
+  getVisitHistory,
+  setLatestVisitReaction,
+  VISIT_HISTORY_EVENT
+} from "@/lib/visit-history";
+
 import styles from "./saved-v1.module.css";
+
+type SavedTab = "want" | "been";
+
+const beenFilterOptions: Array<{
+  value: BeenFilter;
+  label: string;
+}> = [
+  { value: "all", label: "All" },
+  { value: "loved", label: "Loved it" },
+  { value: "unrated", label: "Not rated" }
+];
+
+function beenMatchesSearch(
+  entry: BeenEntry,
+  query: string
+) {
+  return listingMatchesSearch(
+    entry.latest.listingSnapshot,
+    query
+  );
+}
 
 type SavedView =
   | "all"
@@ -327,6 +368,21 @@ export default function SavedPage() {
     useState("");
   const [undoItem, setUndoItem] =
     useState<UndoItem | null>(null);
+  // The first render is the loading screen, so reading the URL here
+  // cannot cause a hydration mismatch.
+  const [tab, setTab] =
+    useState<SavedTab>(() =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(
+        window.location.search
+      ).get("tab") === "been"
+        ? "been"
+        : "want"
+    );
+  const [been, setBeen] =
+    useState<BeenEntry[]>([]);
+  const [beenFilter, setBeenFilter] =
+    useState<BeenFilter>("all");
 
   const undoTimer = useRef<number | null>(null);
 
@@ -336,6 +392,7 @@ export default function SavedPage() {
         await loadSavedListings()
       );
       setOutings(getSavedOutings());
+      setBeen(beenEntries(getVisitHistory()));
       setReady(true);
     },
     []
@@ -358,6 +415,10 @@ export default function SavedPage() {
     refresh();
 
     window.addEventListener("storage", refresh);
+    window.addEventListener(
+      VISIT_HISTORY_EVENT,
+      refresh
+    );
     window.addEventListener("focus", refresh);
     window.addEventListener(
       SAVED_LISTINGS_EVENT,
@@ -387,6 +448,10 @@ export default function SavedPage() {
       );
       window.removeEventListener(
         SAVED_OUTINGS_EVENT,
+        refresh
+      );
+      window.removeEventListener(
+        VISIT_HISTORY_EVENT,
         refresh
       );
       document.removeEventListener(
@@ -472,6 +537,54 @@ export default function SavedPage() {
       }),
     [outings, query, view]
   );
+
+  const filteredBeen = useMemo(
+    () =>
+      filterBeenEntries(been, beenFilter).filter(
+        (entry) => beenMatchesSearch(entry, query)
+      ),
+    [been, beenFilter, query]
+  );
+
+  function handleReact(
+    entry: BeenEntry,
+    reaction: VisitReaction
+  ) {
+    const option = VISIT_REACTIONS.find(
+      (item) => item.value === reaction
+    );
+
+    if (!option) {
+      return;
+    }
+
+    setLatestVisitReaction(
+      entry.latest.listingKey,
+      {
+        personalRating: option.rating,
+        wouldReturn: option.wouldReturn
+      }
+    );
+  }
+
+  function selectTab(nextTab: SavedTab) {
+    setTab(nextTab);
+    setSearch("");
+
+    const url = new URL(window.location.href);
+
+    if (nextTab === "been") {
+      url.searchParams.set("tab", "been");
+    } else {
+      url.searchParams.delete("tab");
+    }
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url
+    );
+  }
 
   function showUndo(item: UndoItem) {
     if (undoTimer.current) {
@@ -589,7 +702,8 @@ export default function SavedPage() {
 
   const isEmpty =
     listings.length === 0 &&
-    outings.length === 0;
+    outings.length === 0 &&
+    been.length === 0;
 
   if (isEmpty) {
     return (
@@ -607,20 +721,71 @@ export default function SavedPage() {
   // (Prince prefers the full layout even with only a few saves).
   const showControls = counts.total > 0;
 
+  const summary =
+    tab === "been"
+      ? `${been.length} ${been.length === 1 ? "place" : "places"} you've been`
+      : [
+          counts.outings > 0 ? `${counts.outings} ${counts.outings === 1 ? "outing" : "outings"}` : "",
+          counts.places > 0 ? `${counts.places} ${counts.places === 1 ? "place" : "places"}` : "",
+          counts.events > 0 ? `${counts.events} ${counts.events === 1 ? "event" : "events"}` : ""
+        ].filter(Boolean).join(" · ") || "Nothing saved yet";
+
   return (
     <main className={styles.page}>
 <header className={styles.header}>
         <span className={styles.eyebrow}>YOUR SAVES</span>
         <h1>Saved</h1>
-        <p>
-          {[
-            counts.outings > 0 ? `${counts.outings} ${counts.outings === 1 ? "outing" : "outings"}` : "",
-            counts.places > 0 ? `${counts.places} ${counts.places === 1 ? "place" : "places"}` : "",
-            counts.events > 0 ? `${counts.events} ${counts.events === 1 ? "event" : "events"}` : ""
-          ].filter(Boolean).join(" · ")}
-        </p>
+        <p>{summary}</p>
       </header>
 
+      <div
+        className={styles.segment}
+        role="tablist"
+        aria-label="Saved lists"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "want"}
+          className={tab === "want" ? styles.segmentActive : ""}
+          onClick={() => selectTab("want")}
+        >
+          Want to go
+          <span>{counts.total}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "been"}
+          className={tab === "been" ? styles.segmentActive : ""}
+          onClick={() => selectTab("been")}
+        >
+          Been
+          <span>{been.length}</span>
+        </button>
+      </div>
+
+      {tab === "been" ? (
+        <BeenSection
+          entries={filteredBeen}
+          total={been.length}
+          filter={beenFilter}
+          search={search}
+          onFilter={setBeenFilter}
+          onSearch={setSearch}
+          onReact={handleReact}
+        />
+      ) : counts.total === 0 ? (
+        <section className={styles.filteredEmpty}>
+          <HeartIcon />
+          <h2>Nothing on your list</h2>
+          <p>
+            Tap the heart on any place or event you want to try.
+          </p>
+          <Link href="/explore">Explore Winnipeg</Link>
+        </section>
+      ) : (
+      <>
       {showControls ? (
       <section
         className={styles.controls}
@@ -771,6 +936,9 @@ export default function SavedPage() {
         </section>
       )}
 
+      </>
+      )}
+
       {undoItem ? (
         <div
           className={styles.undoToast}
@@ -789,5 +957,161 @@ export default function SavedPage() {
         </div>
       ) : null}
     </main>
+  );
+}
+
+function BeenSection({
+  entries,
+  total,
+  filter,
+  search,
+  onFilter,
+  onSearch,
+  onReact
+}: {
+  entries: BeenEntry[];
+  total: number;
+  filter: BeenFilter;
+  search: string;
+  onFilter: (filter: BeenFilter) => void;
+  onSearch: (value: string) => void;
+  onReact: (entry: BeenEntry, reaction: VisitReaction) => void;
+}) {
+  if (total === 0) {
+    return (
+      <section className={styles.filteredEmpty}>
+        <EmptySearchIcon />
+        <h2>No places yet</h2>
+        <p>
+          Tap &ldquo;Been here?&rdquo; on a place, or finish an outing, to start your list.
+        </p>
+        <Link href="/explore">Explore Winnipeg</Link>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <section
+        className={styles.controls}
+        aria-label="Filter places you've been"
+      >
+        <div className={styles.search}>
+          <SearchIcon />
+          <input
+            type="search"
+            value={search}
+            placeholder="Search places you've been"
+            aria-label="Search places you've been"
+            onChange={(event) => onSearch(event.target.value)}
+          />
+          {search ? (
+            <button
+              className={styles.clearSearch}
+              type="button"
+              aria-label="Clear search"
+              onClick={() => onSearch("")}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+
+        <div className={`${styles.tabs} ${styles.tabsThree}`}>
+          {beenFilterOptions.map((option) => (
+            <button
+              className={`${styles.tab} ${
+                filter === option.value ? styles.tabActive : ""
+              }`}
+              type="button"
+              aria-pressed={filter === option.value}
+              key={option.value}
+              onClick={() => onFilter(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {entries.length > 0 ? (
+        <ul className={styles.beenList}>
+          {entries.map((entry) => {
+            const listing = entry.latest.listingSnapshot;
+            const label = reactionLabel(entry.reaction);
+
+            return (
+              <li key={entry.latest.listingKey} className={styles.beenRow}>
+                <Link
+                  className={styles.beenLink}
+                  href={`/listings/${encodeURIComponent(listing.slug)}`}
+                >
+                  <span className={styles.beenPhoto} aria-hidden="true">
+                    {listing.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={listing.imageUrl} alt="" loading="lazy" />
+                    ) : (
+                      listing.name.charAt(0)
+                    )}
+                  </span>
+                  <span className={styles.beenText}>
+                    <strong>{listing.name}</strong>
+                    <small>
+                      {[
+                        listing.neighbourhood,
+                        visitedLabel(entry.latest.visitedAt),
+                        entry.count > 1 ? `${entry.count} visits` : ""
+                      ].filter(Boolean).join(" · ")}
+                    </small>
+                    {label ? (
+                      <em
+                        className={`${styles.reactionPill} ${
+                          entry.reaction === "loved" ? styles.reactionLoved : ""
+                        }`}
+                      >
+                        {label}
+                      </em>
+                    ) : null}
+                  </span>
+                </Link>
+
+                {!label ? (
+                  <div
+                    className={styles.quickReact}
+                    role="group"
+                    aria-label={`How was ${listing.name}?`}
+                  >
+                    {VISIT_REACTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => onReact(entry, option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <section className={styles.filteredEmpty}>
+          <EmptySearchIcon />
+          <h2>No matches</h2>
+          <p>Try another search or filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              onSearch("");
+              onFilter("all");
+            }}
+          >
+            Show everything
+          </button>
+        </section>
+      )}
+    </>
   );
 }

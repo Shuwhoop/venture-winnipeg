@@ -2,6 +2,39 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-18 — Been / Want to go and badges (Beli-inspired)
+
+Prince's ideas review: kept Been/Want to go (with a reaction) and badges.
+Dropped for now: Winnipeg leaderboard (self-reported visits are easy to
+game, too few beta users) and member search (a public list of where someone
+goes is a safety risk). If they come back later: friends-only via invite,
+opt-in, places only (no dates). **Decision: building an outing stays free
+through the beta** (there was no paywall in the code; premium is undecided).
+
+- Listing page: new "Been here?" card under the action tiles
+  (`components/been-here-button.tsx`). Tap it to log a visit, then pick
+  Loved it / It was fine / Not for me. A saved place moves from Want to go
+  to Been (Undo puts it back). Shows "New badge: …" when one is earned.
+- Reactions reuse the synced `personal_rating` (5/3/1) and `would_return`
+  columns: no migration. Reactions aren't sent to beta analytics because
+  `beta_events.event_name` has a fixed list (would need a migration).
+- Saved: Want to go / Been switch (`/saved?tab=been`). Been lists one row
+  per place, newest first, with visit count and reaction; unrated rows get
+  the three quick buttons; filters All / Loved it / Not rated; search.
+- Profile: Badges section (earned grid + 3 closest with progress bars),
+  "Places been" stat and "See all" link to the Been tab.
+- Badges (`lib/badges.ts`) count distinct places only: First stop, 3/6/12
+  popular areas, "<Area> regular" (3 places in an area, 12 areas), Coffee
+  crawl (5 cafés/bakeries), Night owl (5 bars/breweries), Dressed up
+  (3 fine dining), Out and about (3 activities/attractions), Front row
+  (5 events), Local critic (rate 10). Stored nowhere: worked out from
+  visit history, so they sync with it.
+- Helpers in `lib/been-list.ts`; tests in `tests/been-and-badges.test.mjs` (6).
+- Checks: `npm run check` (7 known warnings, 369/369 tests, build). Browser
+  check of Saved at 390 px with sample visits; reaction tap saves rating 5.
+  Listing card and profile badges not seen in a browser (need the database
+  / sign-in): check on the preview.
+
 ## 2026-12-17 — Prince ran the user-field limits migration
 
 - `20261217120000_cap_user_written_fields.sql` applied on production.

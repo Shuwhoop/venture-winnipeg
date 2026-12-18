@@ -1,0 +1,154 @@
+.placeholder {
+  min-height: 62px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--v-line);
+  border-radius: 18px;
+  padding: 12px;
+  background: var(--v-surface);
+}
+
+.cardDone {
+  border-color: color-mix(in srgb, var(--v-open) 45%, var(--v-line));
+}
+
+.beenButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.beenButton:focus-visible,
+.reaction:focus-visible,
+.undo:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 28%, transparent);
+  outline-offset: 2px;
+}
+
+.check {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1.5px dashed var(--v-line);
+  border-radius: 12px;
+  color: var(--v-muted);
+}
+
+.check svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.beenButton:active .check {
+  transform: scale(0.94);
+}
+
+.checkDone {
+  border: 0;
+  background: var(--v-open);
+  color: #fff;
+}
+
+.copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.copy strong {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.copy small {
+  color: var(--v-muted);
+  font-size: 0.82rem;
+}
+
+.doneTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.undo {
+  flex: none;
+  border: 0;
+  padding: 6px 4px;
+  background: none;
+  color: var(--v-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.reactions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.reaction {
+  min-height: 40px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  padding: 6px 8px;
+  background: var(--v-base);
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.reactionActive {
+  border-color: var(--v-primary);
+  background: var(--v-primary);
+  color: var(--v-on-primary);
+}
+
+.message {
+  margin: 0;
+  color: var(--v-muted);
+  font-size: 0.84rem;
+}
+
+.message a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    transition: none;
+  }
+
+  .beenButton:active .check {
+    transform: none;
+  }
+}

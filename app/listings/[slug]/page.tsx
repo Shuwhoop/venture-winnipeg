@@ -20,6 +20,9 @@ import {
   SaveButton
 } from "@/components/save-button";
 import {
+  BeenHereButton
+} from "@/components/been-here-button";
+import {
   ListingPhotoFrame
 } from "@/components/listing-photo-frame";
 import {
@@ -859,6 +862,8 @@ export default async function ListingPage({
             )
           )}
         </nav>
+
+        <BeenHereButton listing={listingSnapshot} />
 
         <ListingAbout
           className={styles.about}
