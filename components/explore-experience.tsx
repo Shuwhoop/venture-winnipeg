@@ -1594,19 +1594,14 @@ export function ExploreExperience({
 
       {hasMore && loadMoreHref ? (
         <div className={styles.loadMorePanel}>
-          <div>
-            <span>KEEP EXPLORING</span>
-            <strong>More Winnipeg is waiting</strong>
-            <small>
-              Add the next {pageSize} matches without losing your search.
-            </small>
-          </div>
-
           {/* scroll={false}: keep your place; the new matches appear below. */}
           <Link href={loadMoreHref} scroll={false}>
             Show {pageSize} more
-            <b aria-hidden="true">↓</b>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m6 8 4 4 4-4" />
+            </svg>
           </Link>
+          <small>Adds them below without losing your search.</small>
         </div>
       ) : null}
 
