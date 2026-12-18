@@ -137,8 +137,8 @@
   mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
 }
 
-/* Home draws its own, larger glow from the top of the screen. */
-body:has([data-home-ambient]) .top-fade::before {
+/* Home and Saved draw their own, larger glow from the top of the screen. */
+body:has([data-page-ambient]) .top-fade::before {
   display: none;
 }
 
@@ -297,7 +297,7 @@ body:has([data-home-ambient]) .top-fade::before {
 /* ---------- Top wash on every page ----------
    The same warm wash Home uses, drawn on the app column itself so it scrolls
    with the page, spans the full width and fades to clear: no seams. Home
-   draws its own (data-home-ambient). It replaces the header's glow. */
+   draws its own (data-page-ambient). It replaces the header's glow. */
 :root {
   --v-page-wash: rgba(244, 194, 194, 0.28);
 }
@@ -315,7 +315,7 @@ body:has([data-home-ambient]) .top-fade::before {
   background-repeat: no-repeat;
 }
 
-body:has([data-home-ambient]) .app-shell {
+body:has([data-page-ambient]) .app-shell {
   background-image: none;
 }
 

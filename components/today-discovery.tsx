@@ -25,6 +25,7 @@ import {
 } from "@/lib/today-schedule";
 import type { Listing } from "@/lib/types";
 
+import { PageAmbient } from "@/components/page-ambient";
 import styles from "./today-page.module.css";
 
 import { HomeSubmitLast } from "@/components/home-submit-last";
@@ -943,8 +944,7 @@ export function TodayDiscovery({
 
   return (
     <main className={styles.page} data-tone={daypart?.tone}>
-      {/* data-home-ambient lets the shared header glow step aside on Home. */}
-      <div className={styles.ambient} data-home-ambient="" aria-hidden="true" />
+      <PageAmbient />
       <HomeSubmitLast />
       <section className={styles.hero}>
         <div className={styles.topLine}>

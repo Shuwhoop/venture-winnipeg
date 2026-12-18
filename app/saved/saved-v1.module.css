@@ -5,13 +5,17 @@
   --saved-red: var(--v-primary);
   --saved-muted: var(--v-muted);
 
+  /* Glow bleeds over the shell's 16px side padding (components/page-ambient). */
+  --ambient-bleed: -16px;
+
+  position: relative;
+  isolation: isolate;
   container-type: inline-size;
   min-height: calc(100dvh - 142px);
   padding: 18px 16px 118px;
   color: var(--saved-ink);
-  background:
-    radial-gradient(circle at 95% 0%, color-mix(in srgb, var(--v-accent) 22%, transparent), transparent 29%),
-    linear-gradient(180deg, var(--v-base) 0%, var(--v-surface) 38%);
+  /* No fill: the page sits on the app canvas, like Home. */
+  background: transparent;
 }
 
 .page,

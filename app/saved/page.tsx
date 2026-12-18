@@ -72,6 +72,8 @@ import {
   VISIT_HISTORY_EVENT
 } from "@/lib/visit-history";
 
+import { PageAmbient } from "@/components/page-ambient";
+
 import styles from "./saved-v1.module.css";
 
 type SavedTab = "want" | "been";
@@ -693,6 +695,7 @@ export default function SavedPage() {
   if (!ready) {
     return (
       <main className={styles.page}>
+        <PageAmbient />
         <section className={styles.loading}>
           <div className={styles.loadingMark}>
             <HeartIcon />
@@ -738,7 +741,8 @@ export default function SavedPage() {
 
   return (
     <main className={styles.page}>
-<header className={styles.header}>
+      <PageAmbient />
+      <header className={styles.header}>
         <span className={styles.eyebrow}>YOUR SAVES</span>
         <h1>Saved</h1>
         <p>{summary}</p>

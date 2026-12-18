@@ -1,0 +1,18 @@
+/* Starts above the page (under the see-through header, so top: 0 of the
+   screen), spans the full width and fades to clear 340px down. */
+.ambient {
+  --glow: rgba(244, 194, 194, 0.28);
+
+  position: absolute;
+  top: calc(-1 * (140px + env(safe-area-inset-top)));
+  right: var(--ambient-bleed, 0);
+  left: var(--ambient-bleed, 0);
+  z-index: -1;
+  height: calc(340px + 140px + env(safe-area-inset-top));
+  background: linear-gradient(to bottom, var(--glow), transparent 100%);
+  pointer-events: none;
+}
+
+:global(:root[data-theme="dark"]) .ambient {
+  --glow: rgba(180, 50, 80, 0.14);
+}

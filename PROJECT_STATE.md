@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-18 — Saved header: no box, same top glow as Home
+
+- The Saved page had its own gradient fill, which showed as a rectangle
+  inside the shell padding. Removed: the page is now transparent on the
+  app canvas.
+- Home's glow moved into a shared `components/page-ambient.tsx`
+  (full width, starts under the header, fades to clear 340px down; light
+  rgba(244,194,194,.28), dark rgba(180,50,80,.14)). Home and Saved both use
+  it; `--ambient-bleed` lets Saved reach past the 16px side padding.
+- Marker renamed `data-home-ambient` -> `data-page-ambient` (turns off the
+  shell's own wash on those pages so they don't stack).
+- Checks: `npm run check` (7 known warnings, 370/370, build). Browser at
+  390 px, light and dark: glow box identical on both pages (full width,
+  -74 to 406 px), Home unchanged.
+
 ## 2026-12-18 — Better rating on the Been tab
 
 Prince's feedback: three text buttons on every unrated row looked odd.
