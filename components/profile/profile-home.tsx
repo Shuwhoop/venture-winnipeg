@@ -37,6 +37,8 @@ import {
 import { POPULAR_WINNIPEG_NEIGHBOURHOODS } from "@/lib/winnipeg-neighbourhoods";
 
 import { ThemeSwitch } from "@/components/theme-toggle";
+import { LineIcon } from "@/components/line-icon";
+import { computeBadges, nextBadges, type Badge } from "@/lib/badges";
 
 import { SignOutButton } from "./sign-out-button";
 import styles from "./profile-home.module.css";
@@ -124,6 +126,9 @@ export function ProfileHome({
   );
   const upcoming = today ? nextPlan(data.outings, today) : null;
   const recent = recentVisits(data.visits, 10);
+  const badges = computeBadges(data.visits, POPULAR_WINNIPEG_NEIGHBOURHOODS);
+  const earnedBadges = badges.filter((badge) => badge.earned);
+  const upNextBadges = nextBadges(badges, 3);
   const chips = tasteChips(preferences);
   const subtitle = [memberSince(profile.createdAt), profile.homeNeighbourhood || null]
     .filter(Boolean)
@@ -150,10 +155,10 @@ export function ProfileHome({
       </header>
 
       <nav className={styles.stats} aria-label="Your numbers">
-        <div className={styles.stat}>
+        <Link className={styles.stat} href="/saved?tab=been">
           <strong>{beenCount}</strong>
           <span>{beenCount === 1 ? "Place been" : "Places been"}</span>
-        </div>
+        </Link>
         <Link className={styles.stat} href="/saved">
           <strong>{data.savedCount}</strong>
           <span>Saved</span>
@@ -190,7 +195,7 @@ export function ProfileHome({
           </ul>
         ) : (
           <p className={styles.cityHint}>
-            Finish an outing to start filling in your map.
+            Tap &ldquo;Been here?&rdquo; on a place to start filling in your map.
           </p>
         )}
         {progress.nextToTry ? (
@@ -200,6 +205,53 @@ export function ProfileHome({
               {progress.nextToTry}
             </Link>
           </p>
+        ) : null}
+      </section>
+
+      <section className={styles.section} id="badges" aria-labelledby="badges-title">
+        <div className={styles.sectionHead}>
+          <h2 id="badges-title">Badges</h2>
+          <span className={styles.badgeCount}>
+            {earnedBadges.length} of {badges.length}
+          </span>
+        </div>
+        {earnedBadges.length > 0 ? (
+          <ul className={styles.badgeGrid}>
+            {earnedBadges.map((badge) => (
+              <li key={badge.id} title={badge.description}>
+                <BadgeMark badge={badge} />
+                <strong>{badge.title}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.sectionNote}>
+            Earn badges by going to new places and new parts of Winnipeg.
+          </p>
+        )}
+        {upNextBadges.length > 0 ? (
+          <ul className={styles.badgeNext} aria-label="Closest badges">
+            {upNextBadges.map((badge) => (
+              <li key={badge.id}>
+                <BadgeMark badge={badge} />
+                <span>
+                  <strong>{badge.title}</strong>
+                  <small>{badge.description}</small>
+                  <span
+                    className={styles.badgeBar}
+                    role="progressbar"
+                    aria-label={`${badge.title} progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={badge.target}
+                    aria-valuenow={badge.current}
+                  >
+                    <span style={{ width: `${(badge.current / badge.target) * 100}%` }} />
+                  </span>
+                </span>
+                <em>{badge.current}/{badge.target}</em>
+              </li>
+            ))}
+          </ul>
         ) : null}
       </section>
 
@@ -239,7 +291,10 @@ export function ProfileHome({
 
       {recent.length > 0 ? (
         <section className={styles.section} aria-labelledby="been-there">
-          <h2 id="been-there">Places you&apos;ve been</h2>
+          <div className={styles.sectionHead}>
+            <h2 id="been-there">Places you&apos;ve been</h2>
+            <Link href="/saved?tab=been">See all</Link>
+          </div>
           <ul className={styles.visits}>
             {recent.map((visit) => {
               const listing = visit.listingSnapshot;
@@ -311,5 +366,16 @@ export function ProfileHome({
 
       <SignOutButton className={styles.signOut} />
     </div>
+  );
+}
+
+function BadgeMark({ badge }: { badge: Badge }) {
+  return (
+    <span
+      className={`${styles.badgeMark} ${badge.earned ? styles.badgeEarned : ""}`}
+      aria-hidden="true"
+    >
+      <LineIcon name={badge.icon} />
+    </span>
   );
 }

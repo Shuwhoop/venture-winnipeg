@@ -501,3 +501,121 @@ a.stat:hover {
   outline: 3px solid var(--v-primary);
   outline-offset: 2px;
 }
+
+/* ---------- Badges (Dec 2026) ---------- */
+
+.badgeCount {
+  color: var(--v-muted);
+  font-size: 0.86rem;
+}
+
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badgeGrid li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+  text-align: center;
+}
+
+.badgeGrid strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.badgeMark {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1.5px dashed var(--v-line);
+  border-radius: 50%;
+  color: var(--v-muted);
+}
+
+.badgeMark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.badgeEarned {
+  border: 0;
+  background: linear-gradient(145deg, var(--v-primary), var(--v-accent));
+  color: var(--v-on-primary);
+}
+
+.badgeNext {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--v-line);
+  border-radius: 16px;
+  background: var(--v-surface);
+}
+
+.badgeNext li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.badgeNext li + li {
+  border-top: 1px solid var(--v-line);
+}
+
+.badgeNext li > span:not(.badgeMark) {
+  display: grid;
+  gap: 2px;
+}
+
+.badgeNext strong {
+  font-size: 0.92rem;
+}
+
+.badgeNext small {
+  color: var(--v-muted);
+  font-size: 0.8rem;
+}
+
+.badgeNext em {
+  color: var(--v-muted);
+  font-size: 0.82rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.badgeBar {
+  height: 6px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v-ink) 10%, transparent);
+}
+
+.badgeBar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--v-primary);
+}
