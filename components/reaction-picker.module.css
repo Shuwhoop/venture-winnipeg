@@ -1,0 +1,135 @@
+.picker {
+  --loved: var(--v-primary);
+  --fine: var(--v-ink);
+  --skip: var(--v-muted);
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  color: var(--v-muted);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.option:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--v-primary) 28%, transparent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.face {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 1.5px solid var(--v-line);
+  border-radius: 50%;
+  background: var(--v-surface);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.face svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.face .eye {
+  fill: currentColor;
+  stroke: none;
+}
+
+.option:active .face {
+  transform: scale(0.92);
+}
+
+.text {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.loved.active .face {
+  border-color: var(--loved);
+  color: var(--loved);
+}
+
+.fine.active .face {
+  border-color: var(--fine);
+  color: var(--fine);
+}
+
+.skip.active .face {
+  border-color: var(--skip);
+  color: var(--skip);
+}
+
+/* Hover only on real pointers: phones keep :hover after a tap. */
+@media (hover: hover) {
+  .loved:hover .face {
+    border-color: var(--loved);
+    color: var(--loved);
+  }
+
+  .fine:hover .face {
+    border-color: var(--fine);
+    color: var(--fine);
+  }
+
+  .skip:hover .face {
+    border-color: var(--skip);
+    color: var(--skip);
+  }
+}
+
+.active .face {
+  border-width: 2px;
+  background: color-mix(in srgb, currentColor 10%, var(--v-surface));
+}
+
+.loved.active,
+.loved.active .text {
+  color: var(--loved);
+}
+
+.fine.active,
+.fine.active .text {
+  color: var(--fine);
+}
+
+.small .face {
+  width: 44px;
+  height: 44px;
+}
+
+.small .face svg {
+  width: 24px;
+  height: 24px;
+}
+
+.small .text {
+  font-size: 0.76rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transition: none;
+  }
+
+  .option:active .face {
+    transform: none;
+  }
+}

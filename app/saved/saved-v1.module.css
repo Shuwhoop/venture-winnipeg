@@ -684,6 +684,12 @@
   border-top: 1px solid var(--v-line);
 }
 
+.beenRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
 .beenLink {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
@@ -728,44 +734,123 @@
   font-size: 0.8rem;
 }
 
-.reactionPill {
-  margin-top: 4px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--saved-ink) 8%, transparent);
-  font-size: 0.74rem;
-  font-style: normal;
-  font-weight: 700;
-}
 
-.reactionLoved {
-  background: color-mix(in srgb, var(--saved-red) 16%, transparent);
-  color: var(--saved-red);
-}
-
-.quickReact {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 0 14px 12px 78px;
-}
-
-.quickReact button {
-  min-height: 34px;
-  padding: 4px 6px;
+.rateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 14px;
+  padding: 6px 11px;
   border: 1px solid var(--v-line);
   border-radius: 999px;
   background: var(--v-base);
   color: var(--saved-ink);
   font: inherit;
-  font-size: 0.74rem;
-  font-weight: 650;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-@container (max-width: 360px) {
-  .quickReact {
-    padding-left: 14px;
+.rateChip svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.rateChip svg circle:not(:first-child) {
+  fill: currentColor;
+  stroke: none;
+}
+
+.rateEmpty {
+  border-style: dashed;
+  color: var(--saved-muted);
+}
+
+.rate_loved {
+  border-color: color-mix(in srgb, var(--saved-red) 35%, transparent);
+  background: color-mix(in srgb, var(--saved-red) 10%, var(--v-surface));
+  color: var(--saved-red);
+}
+
+.rate_skip {
+  color: var(--saved-muted);
+}
+
+.rateCard {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--v-line);
+  border-radius: 20px;
+  background: var(--v-surface);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--saved-ink) 8%, transparent);
+  animation: rate-in 220ms ease-out;
+}
+
+.rateTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rateTop span {
+  color: var(--saved-red);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rateTop button {
+  border: 0;
+  padding: 4px 2px;
+  background: none;
+  color: var(--saved-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rateWho {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.rateWho > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.rateWho strong {
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+.rateWho small {
+  color: var(--saved-muted);
+  font-size: 0.8rem;
+}
+
+@keyframes rate-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rateCard {
+    animation: none;
   }
 }

@@ -2,6 +2,23 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-18 — Better rating on the Been tab
+
+Prince's feedback: three text buttons on every unrated row looked odd.
+- Been tab now has one "rate your places" card at the top: "How was X?",
+  three face buttons (Loved it / It was fine / Not for me), Skip. Rating or
+  skipping moves to the next unrated place, newest first.
+- Rows show a small chip: the rating (face + label) or a dashed "Rate".
+  Tapping it loads that place into the card to rate or change it.
+- Shared `components/reaction-picker.tsx`; the listing page "Been here"
+  card uses the same faces. Hover colours only on real pointers (phones
+  kept the last tap highlighted). `nextToRate` in `lib/been-list.ts` (+1 test).
+- Still true: ratings only label places and count toward "Local critic".
+  Suggested next: let the outing planner use them (never suggest
+  "Not for me", allow "Loved it" places back in plans).
+- Checks: `npm run check` (7 known warnings, 370/370, build); browser check
+  of the Been tab at 390 px, tap saves rating 5 and moves to the next place.
+
 ## 2026-12-18 — Been / Want to go and badges (Beli-inspired)
 
 Prince's ideas review: kept Been/Want to go (with a reaction) and badges.

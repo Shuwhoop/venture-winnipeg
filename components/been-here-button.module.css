@@ -31,7 +31,6 @@
 }
 
 .beenButton:focus-visible,
-.reaction:focus-visible,
 .undo:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--v-primary) 28%, transparent);
   outline-offset: 2px;
@@ -104,33 +103,6 @@
   cursor: pointer;
 }
 
-.reactions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.reaction {
-  min-height: 40px;
-  border: 1px solid var(--v-line);
-  border-radius: 999px;
-  padding: 6px 8px;
-  background: var(--v-base);
-  color: inherit;
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 140ms ease, border-color 140ms ease;
-}
-
-.reactionActive {
-  border-color: var(--v-primary);
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-}
-
 .message {
   margin: 0;
   color: var(--v-muted);
@@ -144,10 +116,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reaction {
-    transition: none;
-  }
-
   .beenButton:active .check {
     transform: none;
   }
