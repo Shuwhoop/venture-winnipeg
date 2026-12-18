@@ -9,6 +9,10 @@ import {
 } from "react";
 
 import styles from "@/app/explore/explore.module.css";
+import {
+  LineIcon,
+  type LineIconName
+} from "@/components/line-icon";
 
 type RequestType =
   | "restaurant"
@@ -26,32 +30,32 @@ type ExploreMissingListingRequestProps = {
 const requestTypes: {
   value: RequestType;
   label: string;
-  icon: string;
+  icon: LineIconName;
 }[] = [
   {
     value: "restaurant",
     label: "Restaurant or café",
-    icon: "🍽️"
+    icon: "food"
   },
   {
     value: "event",
     label: "Event",
-    icon: "🎟️"
+    icon: "event"
   },
   {
     value: "bar",
     label: "Bar or pub",
-    icon: "🍸"
+    icon: "drinks"
   },
   {
     value: "place",
     label: "Other place",
-    icon: "📍"
+    icon: "pin"
   },
   {
     value: "other",
     label: "Not sure",
-    icon: "✨"
+    icon: "details"
   }
 ];
 
@@ -194,9 +198,7 @@ export function ExploreMissingListingRequest({
               setRequestedType(option.value)
             }
           >
-            <span aria-hidden="true">
-              {option.icon}
-            </span>
+            <LineIcon name={option.icon} />
             <strong>{option.label}</strong>
           </button>
         ))}
@@ -269,7 +271,6 @@ export function ExploreMissingListingRequest({
           query.trim().length < 2
         }
       >
-        <span aria-hidden="true">＋</span>
         {status === "sending"
           ? "Sending request..."
           : `Request ${selectedTypeLabel}`}
@@ -304,14 +305,22 @@ export function ExploreMissingListingRequest({
     return (
       <details className={styles.missingRequestCompact}>
         <summary>
-          <span aria-hidden="true">🔎</span>
+          <span className={styles.missingRequestIcon} aria-hidden="true">
+            <SearchGlyph />
+          </span>
           <span>
             <strong>Still missing something?</strong>
             <small>
               Request a restaurant, event, bar, or place.
             </small>
           </span>
-          <span aria-hidden="true">＋</span>
+          <svg
+            className={styles.missingRequestChevron}
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <path d="m6 8 4 4 4-4" />
+          </svg>
         </summary>
         {form}
       </details>
@@ -321,19 +330,29 @@ export function ExploreMissingListingRequest({
   return (
     <section className={styles.missingRequestCard}>
       <header>
-        <div aria-hidden="true">📮</div>
+        <div className={styles.missingRequestIcon} aria-hidden="true">
+          <SearchGlyph />
+        </div>
         <div>
-          <span>HELP VENTURE GROW</span>
+          <span>Help Venture grow</span>
           <h2>Tell us what is missing</h2>
           <p>
-            Send the restaurant, event, bar, or
-            local place you expected to find. It
-            goes into the admin review queue and
-            can also notify the Venture team by email.
+            Tell us the restaurant, event, bar, or
+            place you expected to find. We check
+            every request before adding it.
           </p>
         </div>
       </header>
       {form}
     </section>
+  );
+}
+
+function SearchGlyph() {
+  return (
+    <svg viewBox="0 0 20 20">
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="m13 13 3.5 3.5" />
+    </svg>
   );
 }

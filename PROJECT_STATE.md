@@ -2,6 +2,20 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-18 — Explore bottom (Show more + "Still missing something?") restyled
+
+- Old look (thick black borders, offset shadows, emoji) replaced with the
+  current theme: soft white card with Home's shadow (dark: faint border),
+  line icons, pill type choices (selected = ink pill), quiet sentence-case
+  labels, cream inputs with a primary focus ring, full-width primary pill
+  submit, chevron that turns when the compact card opens.
+- "KEEP EXPLORING / More Winnipeg is waiting" panel is now one full-width
+  "Show 24 more" pill with a small note under it.
+- Request card copy no longer mentions the admin review queue.
+- Checks: `npm run check` (7 known warnings, 370/370, build). Browser at
+  390 px, light and dark, full request card (empty search). The compact
+  card and Show more need real results, so check them on the preview.
+
 ## 2026-12-18 — Saved header: no box, same top glow as Home
 
 - The Saved page had its own gradient fill, which showed as a rectangle

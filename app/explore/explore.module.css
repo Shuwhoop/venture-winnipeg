@@ -597,44 +597,62 @@
   gap: 14px;
 }
 
+/* "Still missing something?" request (Dec 2026 theme): soft white card,
+   no hard borders or offset shadows, line icons, pill choices. */
 .missingRequestCard,
 .missingRequestCompact {
+  --req-shadow:
+    0 2px 4px rgba(30, 25, 38, 0.02),
+    0 12px 28px rgba(30, 25, 38, 0.06);
+
   width: 100%;
   box-sizing: border-box;
-  border: 2px solid var(--v-ink);
-  border-radius: 22px;
-  background:
-    linear-gradient(180deg, var(--v-base) 0%, var(--v-base) 100%);
-  box-shadow: 5px 5px 0 color-mix(in srgb, var(--v-primary) 20%, transparent);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: var(--v-surface);
+  box-shadow: var(--req-shadow);
   overflow: hidden;
+}
+
+:global(:root[data-theme="dark"]) .missingRequestCard,
+:global(:root[data-theme="dark"]) .missingRequestCompact {
+  --req-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.missingRequestIcon {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--v-accent-soft);
+  color: var(--v-primary);
+}
+
+.missingRequestIcon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .missingRequestCard > header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 13px;
-  padding: 17px;
-  border-bottom: 1.5px solid var(--v-line);
-  background:
-    linear-gradient(135deg, var(--v-accent-soft), var(--v-base));
-}
-
-.missingRequestCard > header > div:first-child {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border: 2px solid var(--v-ink);
-  border-radius: 16px;
-  background: var(--v-accent-soft);
-  font-size: 1.45rem;
+  gap: 12px;
+  padding: 18px 18px 4px;
 }
 
 .missingRequestCard header span {
   color: var(--v-primary);
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.09em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .missingRequestCard header h2,
@@ -643,62 +661,68 @@
 }
 
 .missingRequestCard header h2 {
-  margin-top: 5px;
+  margin-top: 4px;
   color: var(--v-ink);
-  font-size: 1.38rem;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .missingRequestCard header p {
-  margin-top: 8px;
-  color: var(--v-ink-soft);
-  font-size: 0.77rem;
-  line-height: 1.5;
+  margin-top: 6px;
+  color: var(--v-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .missingRequestForm {
   display: grid;
-  gap: 12px;
-  padding: 16px;
+  gap: 14px;
+  padding: 16px 18px 18px;
 }
 
 .missingRequestTypeGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .missingRequestTypeGrid button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 48px;
-  padding: 9px 10px;
-  border: 1.5px solid var(--v-line);
-  border-radius: 14px;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px 8px 11px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
   background: var(--v-surface);
   color: var(--v-ink);
   font: inherit;
-  text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.missingRequestTypeGrid button > span {
-  font-size: 1.16rem;
+.missingRequestTypeGrid button svg {
+  width: 18px;
+  height: 18px;
+  color: var(--v-muted);
 }
 
 .missingRequestTypeGrid button strong {
-  font-size: 0.69rem;
-  line-height: 1.15;
+  font-size: 0.84rem;
+  font-weight: 650;
 }
 
 .missingRequestTypeGrid button.missingRequestTypeActive {
-  border: 2px solid var(--v-ink);
-  background: var(--v-accent-soft);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--v-primary) 17%, transparent);
+  border-color: var(--v-ink);
+  background: var(--v-ink);
+  color: var(--v-on-inverse);
+}
+
+.missingRequestTypeGrid button.missingRequestTypeActive svg {
+  color: inherit;
 }
 
 .missingRequestField {
@@ -707,11 +731,9 @@
 }
 
 .missingRequestField > span {
-  color: var(--v-primary);
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  color: var(--v-ink);
+  font-size: 0.84rem;
+  font-weight: 650;
 }
 
 .missingRequestField input,
@@ -719,21 +741,35 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1.5px solid var(--v-line-strong);
-  border-radius: 13px;
-  background: var(--v-surface);
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  background: var(--v-base);
   color: var(--v-ink);
   font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.missingRequestField input::placeholder,
+.missingRequestField textarea::placeholder {
+  color: var(--v-muted);
+}
+
+.missingRequestField input:focus,
+.missingRequestField textarea:focus {
+  border-color: var(--v-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-primary) 16%, transparent);
 }
 
 .missingRequestField input {
   min-height: 48px;
-  padding: 10px 12px;
+  padding: 10px 14px;
 }
 
 .missingRequestField textarea {
   min-height: 92px;
-  padding: 11px 12px;
+  padding: 12px 14px;
   resize: vertical;
 }
 
@@ -741,50 +777,52 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
   min-height: 50px;
-  border: 2px solid var(--v-ink);
-  border-radius: 14px;
+  border: 0;
+  border-radius: 999px;
   background: var(--v-primary);
   color: var(--v-on-primary);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 900;
-  box-shadow: 3px 3px 0 var(--v-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.missingRequestSubmit:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .missingRequestSubmit:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .missingRequestMessage,
 .missingRequestPrivacy {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   line-height: 1.45;
 }
 
 .missingRequestMessage {
-  padding: 10px 11px;
-  border: 1.5px solid var(--v-open);
+  padding: 10px 12px;
   border-radius: 12px;
-  background: var(--v-surface-2);
+  background: color-mix(in srgb, var(--v-open) 12%, var(--v-surface));
   color: var(--v-ink);
-  font-weight: 800;
+  font-weight: 650;
 }
 
 .missingRequestError {
-  border-color: var(--v-error);
   background: var(--v-error-soft);
   color: var(--v-error);
 }
 
 .missingRequestPrivacy {
   color: var(--v-muted);
+  text-align: center;
 }
 
 .missingRequestHoneypot {
@@ -797,15 +835,14 @@
 
 .missingRequestCompact {
   margin-top: 14px;
-  box-shadow: 4px 4px 0 rgba(36, 31, 32, 0.1);
 }
 
 .missingRequestCompact > summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 13px 14px;
+  gap: 12px;
+  padding: 14px 16px;
   cursor: pointer;
   list-style: none;
 }
@@ -814,44 +851,49 @@
   display: none;
 }
 
-.missingRequestCompact > summary > span:first-child,
-.missingRequestCompact > summary > span:last-child {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--v-ink);
-  border-radius: 11px;
-  background: var(--v-accent);
-}
-
 .missingRequestCompact > summary > span:nth-child(2) {
   display: grid;
   gap: 2px;
 }
 
 .missingRequestCompact summary strong {
-  font-size: 0.84rem;
+  color: var(--v-ink);
+  font-size: 0.98rem;
+  font-weight: 700;
 }
 
 .missingRequestCompact summary small {
   color: var(--v-muted);
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   line-height: 1.35;
 }
 
-.missingRequestCompact[open] > summary {
-  border-bottom: 1.5px solid var(--v-line);
-  background: var(--v-accent-soft);
+.missingRequestChevron {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--v-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms ease;
 }
 
-@media (max-width: 390px) {
-  .missingRequestCard > header {
-    grid-template-columns: 1fr;
-  }
+.missingRequestCompact[open] .missingRequestChevron {
+  transform: rotate(180deg);
+}
 
-  .missingRequestTypeGrid {
-    grid-template-columns: 1fr;
+.missingRequestCompact[open] > summary {
+  border-bottom: 1px solid var(--v-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missingRequestTypeGrid button,
+  .missingRequestField input,
+  .missingRequestField textarea,
+  .missingRequestSubmit,
+  .missingRequestChevron {
+    transition: none;
   }
 }
 
@@ -1385,94 +1427,53 @@
 
 /* VENTURE DATABASE SEARCH + PAGINATION */
 
+/* "Show more": one pill button, like See all on Today (Dec 2026). */
 .loadMorePanel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 2.5px solid var(--v-ink);
-  border-radius: 19px;
-  background: var(--v-accent-soft);
-  box-shadow: 5px 5px 0 var(--v-primary);
-}
-
-.loadMorePanel > div {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.loadMorePanel span {
-  color: var(--v-primary);
-  font-size: 0.54rem;
-  font-weight: 950;
-  letter-spacing: 0.12em;
-}
-
-.loadMorePanel strong {
-  color: var(--v-ink);
-  font-size: 0.88rem;
-  font-weight: 950;
-  line-height: 1.05;
-}
-
-.loadMorePanel small {
-  color: var(--v-ink-soft);
-  font-size: 0.61rem;
-  line-height: 1.35;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 6px;
 }
 
 .loadMorePanel > a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 42px;
-  padding: 8px 10px 8px 12px;
-  border: 2px solid var(--v-ink);
-  border-radius: 12px;
-  background: var(--v-base);
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--v-line);
+  border-radius: 999px;
+  background: var(--v-surface);
   color: var(--v-ink);
-  font-size: 0.67rem;
-  font-weight: 950;
+  font-size: 0.92rem;
+  font-weight: 700;
   text-decoration: none;
-  box-shadow: 3px 3px 0 #0b2b50;
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
+  box-shadow: 0 2px 8px rgba(30, 25, 38, 0.05);
+  transition: transform 140ms ease, background 140ms ease;
 }
 
-.loadMorePanel > a b {
-  display: grid;
-  place-items: center;
-  width: 23px;
-  height: 23px;
-  border-radius: 8px;
-  background: var(--v-primary);
-  color: var(--v-on-primary);
-  font-size: 0.85rem;
+.loadMorePanel > a svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.loadMorePanel > a:hover,
-.loadMorePanel > a:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 3px 5px 0 #0b2b50;
+.loadMorePanel > a:hover {
+  background: var(--v-base);
 }
 
 .loadMorePanel > a:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #0b2b50;
+  transform: scale(0.98);
 }
 
-@media (max-width: 430px) {
-  .loadMorePanel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .loadMorePanel > a {
-    width: 100%;
-  }
+.loadMorePanel small {
+  color: var(--v-muted);
+  font-size: 0.78rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
