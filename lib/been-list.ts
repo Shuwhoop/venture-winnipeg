@@ -72,3 +72,17 @@ export function filterBeenEntries(
   if (filter === "unrated") return entries.filter((entry) => entry.reaction === null);
   return entries;
 }
+
+/** The next unrated place to ask about (newest first), skipping any the
+    person passed on, and how many unrated ones are left including it. */
+export function nextToRate(
+  entries: BeenEntry[],
+  skippedKeys: string[] = []
+): { next: BeenEntry | null; remaining: number } {
+  const skipped = new Set(skippedKeys);
+  const unrated = entries.filter(
+    (entry) => entry.reaction === null && !skipped.has(entry.latest.listingKey)
+  );
+
+  return { next: unrated[0] ?? null, remaining: unrated.length };
+}

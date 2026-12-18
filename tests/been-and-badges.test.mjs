@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   beenEntries,
   filterBeenEntries,
+  nextToRate,
   reactionFromRating,
   reactionLabel
 } from "../lib/been-list.ts";
@@ -109,4 +110,22 @@ test("next badges prefer started ones; newly earned spots the difference", () =>
   assert.deepEqual(newlyEarned(before, after).map((badge) => badge.id), ["first-stop"]);
   assert.equal(nextBadges(after, 1)[0].current > 0, true);
   assert.equal(nextBadges(after).some((badge) => badge.earned), false);
+});
+
+test("next to rate: newest unrated first, skipped ones left out", () => {
+  const entries = beenEntries([
+    visit({ key: "old", at: "2026-10-01T20:00:00Z" }),
+    visit({ key: "rated", at: "2026-12-05T20:00:00Z", rating: 5 }),
+    visit({ key: "new", at: "2026-12-01T20:00:00Z" })
+  ]);
+
+  const first = nextToRate(entries);
+  assert.equal(first.next.latest.listingKey, "new");
+  assert.equal(first.remaining, 2);
+
+  const afterSkip = nextToRate(entries, ["new"]);
+  assert.equal(afterSkip.next.latest.listingKey, "old");
+  assert.equal(afterSkip.remaining, 1);
+
+  assert.deepEqual(nextToRate(entries, ["new", "old"]), { next: null, remaining: 0 });
 });

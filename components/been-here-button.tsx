@@ -13,6 +13,7 @@ import {
   type VisitReaction
 } from "@/lib/been-list";
 import { trackBetaEvent } from "@/lib/beta/client";
+import { ReactionPicker } from "@/components/reaction-picker";
 import {
   isListingSaved,
   removeSavedListing,
@@ -187,21 +188,12 @@ export function BeenHereButton({ listing }: { listing: Listing }) {
         </button>
       </div>
 
-      <div className={styles.reactions} role="group" aria-label="How was it?">
-        {VISIT_REACTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className={`${styles.reaction} ${
-              state.reaction === option.value ? styles.reactionActive : ""
-            }`}
-            aria-pressed={state.reaction === option.value}
-            onClick={() => react(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <ReactionPicker
+        size="small"
+        value={state.reaction}
+        label="How was it?"
+        onPick={react}
+      />
 
       {message ? (
         <p className={styles.message} role="status">

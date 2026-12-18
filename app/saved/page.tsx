@@ -48,6 +48,7 @@ import type {
 
 import {
   beenEntries,
+  nextToRate,
   filterBeenEntries,
   reactionLabel,
   VISIT_REACTIONS,
@@ -59,6 +60,11 @@ import {
 import {
   visitedLabel
 } from "@/lib/profile-summary";
+
+import {
+  ReactionFace,
+  ReactionPicker
+} from "@/components/reaction-picker";
 
 import {
   getVisitHistory,
@@ -768,7 +774,7 @@ export default function SavedPage() {
       {tab === "been" ? (
         <BeenSection
           entries={filteredBeen}
-          total={been.length}
+          all={been}
           filter={beenFilter}
           search={search}
           onFilter={setBeenFilter}
@@ -960,9 +966,78 @@ export default function SavedPage() {
   );
 }
 
+function BeenPhoto({ listing }: { listing: Listing }) {
+  return (
+    <span className={styles.beenPhoto} aria-hidden="true">
+      {listing.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={listing.imageUrl} alt="" loading="lazy" />
+      ) : (
+        listing.name.charAt(0)
+      )}
+    </span>
+  );
+}
+
+/* One place at a time: "How was X?" with three faces. Rating or
+   skipping moves on to the next unrated place. */
+function RateCard({
+  entry,
+  remaining,
+  changing,
+  onReact,
+  onSkip
+}: {
+  entry: BeenEntry;
+  remaining: number;
+  changing: boolean;
+  onReact: (entry: BeenEntry, reaction: VisitReaction) => void;
+  onSkip: () => void;
+}) {
+  const listing = entry.latest.listingSnapshot;
+
+  return (
+    <section
+      className={styles.rateCard}
+      aria-label="Rate a place"
+    >
+      <header className={styles.rateTop}>
+        <span>
+          {changing
+            ? "Change your rating"
+            : remaining === 1
+              ? "1 place to rate"
+              : `${remaining} places to rate`}
+        </span>
+        <button type="button" onClick={onSkip}>
+          {changing ? "Close" : "Skip"}
+        </button>
+      </header>
+
+      <div className={styles.rateWho}>
+        <BeenPhoto listing={listing} />
+        <span>
+          <strong>How was {listing.name}?</strong>
+          <small>
+            {[listing.neighbourhood, visitedLabel(entry.latest.visitedAt)]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        </span>
+      </div>
+
+      <ReactionPicker
+        value={entry.reaction}
+        label={`How was ${listing.name}?`}
+        onPick={(reaction) => onReact(entry, reaction)}
+      />
+    </section>
+  );
+}
+
 function BeenSection({
   entries,
-  total,
+  all,
   filter,
   search,
   onFilter,
@@ -970,14 +1045,18 @@ function BeenSection({
   onReact
 }: {
   entries: BeenEntry[];
-  total: number;
+  all: BeenEntry[];
   filter: BeenFilter;
   search: string;
   onFilter: (filter: BeenFilter) => void;
   onSearch: (value: string) => void;
   onReact: (entry: BeenEntry, reaction: VisitReaction) => void;
 }) {
-  if (total === 0) {
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  if (all.length === 0) {
     return (
       <section className={styles.filteredEmpty}>
         <EmptySearchIcon />
@@ -990,8 +1069,48 @@ function BeenSection({
     );
   }
 
+  const pickedEntry = picked
+    ? all.find((entry) => entry.latest.listingKey === picked) ?? null
+    : null;
+  const queue = nextToRate(all, skipped);
+  const cardEntry = pickedEntry ?? queue.next;
+
+  function openRating(entry: BeenEntry) {
+    setPicked(entry.latest.listingKey);
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function handleCardReact(entry: BeenEntry, reaction: VisitReaction) {
+    onReact(entry, reaction);
+    setPicked(null);
+  }
+
+  function handleCardSkip() {
+    if (pickedEntry) {
+      setPicked(null);
+      return;
+    }
+
+    if (queue.next) {
+      setSkipped((current) => [...current, queue.next!.latest.listingKey]);
+    }
+  }
+
   return (
     <>
+      <div ref={cardRef}>
+        {cardEntry ? (
+          <RateCard
+            key={cardEntry.latest.listingKey}
+            entry={cardEntry}
+            remaining={queue.remaining}
+            changing={Boolean(pickedEntry && pickedEntry.reaction)}
+            onReact={handleCardReact}
+            onSkip={handleCardSkip}
+          />
+        ) : null}
+      </div>
+
       <section
         className={styles.controls}
         aria-label="Filter places you've been"
@@ -1046,14 +1165,7 @@ function BeenSection({
                   className={styles.beenLink}
                   href={`/listings/${encodeURIComponent(listing.slug)}`}
                 >
-                  <span className={styles.beenPhoto} aria-hidden="true">
-                    {listing.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={listing.imageUrl} alt="" loading="lazy" />
-                    ) : (
-                      listing.name.charAt(0)
-                    )}
-                  </span>
+                  <BeenPhoto listing={listing} />
                   <span className={styles.beenText}>
                     <strong>{listing.name}</strong>
                     <small>
@@ -1063,35 +1175,30 @@ function BeenSection({
                         entry.count > 1 ? `${entry.count} visits` : ""
                       ].filter(Boolean).join(" · ")}
                     </small>
-                    {label ? (
-                      <em
-                        className={`${styles.reactionPill} ${
-                          entry.reaction === "loved" ? styles.reactionLoved : ""
-                        }`}
-                      >
-                        {label}
-                      </em>
-                    ) : null}
                   </span>
                 </Link>
 
-                {!label ? (
-                  <div
-                    className={styles.quickReact}
-                    role="group"
-                    aria-label={`How was ${listing.name}?`}
-                  >
-                    {VISIT_REACTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => onReact(entry, option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                <button
+                  type="button"
+                  className={`${styles.rateChip} ${
+                    entry.reaction ? styles[`rate_${entry.reaction}`] : styles.rateEmpty
+                  }`}
+                  aria-label={
+                    label
+                      ? `${label}. Change your rating for ${listing.name}`
+                      : `Rate ${listing.name}`
+                  }
+                  onClick={() => openRating(entry)}
+                >
+                  {entry.reaction ? (
+                    <>
+                      <ReactionFace reaction={entry.reaction} />
+                      <span>{label}</span>
+                    </>
+                  ) : (
+                    <span>Rate</span>
+                  )}
+                </button>
               </li>
             );
           })}
