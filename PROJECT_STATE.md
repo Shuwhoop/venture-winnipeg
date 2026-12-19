@@ -2,6 +2,11 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-19 — Prince validated the user-field limits
+
+- Ran the 8 `validate constraint` lines from the readiness pass on
+  production: no errors, so existing rows are now checked too.
+
 ## 2026-12-19 — Pre-launch readiness pass (security, privacy, legal)
 
 Audit after PR #167. Fixed:
@@ -26,7 +31,7 @@ Checked, no change: cookies Secure (prod) + SameSite=Lax, not HttpOnly
 never in localStorage/account/analytics; map pins only stop click, so drag
 from a pin pans; public listing links filtered by `safeExternalUrl`;
 analytics/error reports swallow failures (ad blockers).
-Open (Prince): run the VALIDATE CONSTRAINT SQL below; check
+Open (Prince): ~~run the VALIDATE CONSTRAINT SQL below~~ (done Dec 19); check
 `NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel; no sign-up
 analytics event yet; no Sentry (own email alerts instead).
 ```sql
