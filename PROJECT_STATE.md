@@ -6,6 +6,10 @@ Short running log so each session can pick up without rereading old conversation
 
 - Ran the 8 `validate constraint` lines from the readiness pass on
   production: no errors, so existing rows are now checked too.
+- Added `NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel
+  (Production only) and redeployed. Live visits on the .vercel.app address
+  were labelled "vercel" before this, so earlier featured-outing and other
+  "production only" counts missed them.
 
 ## 2026-12-19 — Pre-launch readiness pass (security, privacy, legal)
 
@@ -31,8 +35,8 @@ Checked, no change: cookies Secure (prod) + SameSite=Lax, not HttpOnly
 never in localStorage/account/analytics; map pins only stop click, so drag
 from a pin pans; public listing links filtered by `safeExternalUrl`;
 analytics/error reports swallow failures (ad blockers).
-Open (Prince): ~~run the VALIDATE CONSTRAINT SQL below~~ (done Dec 19); check
-`NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel; no sign-up
+Open (Prince): ~~run the VALIDATE CONSTRAINT SQL below~~ (done Dec 19); ~~check
+`NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel~~ (done); no sign-up
 analytics event yet; no Sentry (own email alerts instead).
 ```sql
 alter table public.profiles validate constraint profiles_display_name_length_check;
