@@ -21,7 +21,9 @@ import {
 } from "@/lib/server-rate-limit";
 import { isSameOriginRequest } from "@/lib/api/same-origin";
 import {
+  DELETED_SUBMITTER,
   deleteAccount,
+  exactEmailPattern,
   isDeleteConfirmed,
   type AccountDeletionStore
 } from "@/lib/profile/account-deletion";
@@ -73,6 +75,45 @@ function createDeletionStore(
     async deleteOwnedOutings(userId) {
       const result = await admin.from("outings").delete().eq("owner_id", userId);
       if (result.error) throw result.error;
+    },
+    async scrubSubmittedContactDetails(userId, email) {
+      const nowIso = new Date().toISOString();
+      const anonymousSubmitter = {
+        submitter_name: DELETED_SUBMITTER.name,
+        submitter_email: DELETED_SUBMITTER.email,
+        submitter_phone: null,
+        submitter_notes: null,
+        consent_to_contact: false,
+        updated_at: nowIso
+      };
+
+      const byAccount = await admin
+        .from("listing_submissions")
+        .update(anonymousSubmitter)
+        .eq("submitted_by", userId);
+      if (byAccount.error) throw byAccount.error;
+
+      const pattern = email ? exactEmailPattern(email) : null;
+      if (!email || !pattern) return;
+
+      // citext column: eq already ignores case.
+      const byEmail = await admin
+        .from("listing_submissions")
+        .update(anonymousSubmitter)
+        .eq("submitter_email", email);
+      if (byEmail.error) throw byEmail.error;
+
+      const requests = await admin
+        .from("explore_listing_requests")
+        .update({ contact_email: null, updated_at: nowIso })
+        .ilike("contact_email", pattern);
+      if (requests.error) throw requests.error;
+
+      const feedback = await admin
+        .from("beta_feedback")
+        .update({ contact_email: null, permission_to_contact: false, updated_at: nowIso })
+        .ilike("contact_email", pattern);
+      if (feedback.error) throw feedback.error;
     },
     async markNewsletterUnsubscribed(email, nowIso) {
       const result = await admin

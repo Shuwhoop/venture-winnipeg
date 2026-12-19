@@ -1,5 +1,7 @@
 "use server";
 
+import { getSiteUrl } from "@/lib/seo/site-map";
+
 import {
   requireVentureAdmin
 } from "@/lib/auth/admin";
@@ -1030,7 +1032,7 @@ async function createRestaurantDraftFromSubmission(
   const sourceUrl =
     submission.source_url ||
     (typeof payload.website === "string" ? payload.website : null) ||
-    "https://venture-winnipeg-two.vercel.app/submit";
+    `${getSiteUrl(process.env)}/submit`;
 
   await attachSubmissionSource({
     entityType: "place",
@@ -1230,7 +1232,7 @@ async function createEventDraftFromSubmission(
     submission.source_url ||
     (typeof payload.ticketUrl === "string" ? payload.ticketUrl : null) ||
     (typeof payload.organizerWebsite === "string" ? payload.organizerWebsite : null) ||
-    "https://venture-winnipeg-two.vercel.app/submit";
+    `${getSiteUrl(process.env)}/submit`;
 
   await attachSubmissionSource({
     entityType: "event",

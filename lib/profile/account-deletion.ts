@@ -17,6 +17,11 @@ export type AccountDeletionStore = {
   listSharedGroupOutings(offset: number, limit: number): Promise<SharedGroupOuting[]>;
   updateOutingPlan(outingId: string, plan: Record<string, unknown>): Promise<void>;
   deleteOwnedOutings(userId: string): Promise<void>;
+  // Listing tips, "missing place" requests and feedback keep the place or
+  // message, but lose the person's name, email, phone and notes. Matched by
+  // account and, when known, by the account's email (most forms are used
+  // signed out).
+  scrubSubmittedContactDetails(userId: string, email: string | null): Promise<void>;
   markNewsletterUnsubscribed(email: string, nowIso: string): Promise<void>;
   // Email provider; failures here are ignored (the database is the source of truth).
   unsubscribeEmailContact(email: string): Promise<void>;
@@ -91,6 +96,8 @@ export async function deleteAccount(
   await store.deleteOwnedOutings(user.id);
 
   const email = user.email?.trim().toLowerCase() ?? "";
+  await store.scrubSubmittedContactDetails(user.id, email || null);
+
   if (email) {
     await store.markNewsletterUnsubscribed(email, now.toISOString());
     await store.unsubscribeEmailContact(email);
@@ -98,3 +105,16 @@ export async function deleteAccount(
 
   await store.deleteAuthUser(user.id);
 }
+
+// A case-insensitive exact match for an email in a plain-text column
+// (PostgREST "ilike"). The wildcards % and _ (and the escape \) are escaped;
+// an address with "*" (also a wildcard there) returns null and is skipped.
+export function exactEmailPattern(email: string): string | null {
+  if (!email || email.includes("*")) return null;
+  return email.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
+export const DELETED_SUBMITTER = {
+  name: "Deleted account",
+  email: "deleted-account@venture.invalid"
+};

@@ -197,8 +197,26 @@ function GuestProfile() {
           <span>Help &amp; feedback</span>
           <GuestChevron />
         </Link>
+        <Link href="/privacy">
+          <span>Privacy Policy</span>
+          <GuestChevron />
+        </Link>
+        <Link href="/terms">
+          <span>Terms of Use</span>
+          <GuestChevron />
+        </Link>
       </nav>
     </div>
+  );
+}
+
+// Privacy and terms, reachable from the profile (app stores ask for this).
+function LegalLinks() {
+  return (
+    <nav className={styles.legalLinks} aria-label="Legal">
+      <Link href="/privacy">Privacy Policy</Link>
+      <Link href="/terms">Terms of Use</Link>
+    </nav>
   );
 }
 
@@ -922,7 +940,8 @@ export function ProfileSettings() {
               <strong>This cannot be undone.</strong>
               <p>
                 Venture will remove your profile, preferences, synced saves, visit history, avatar,
-                and shared group itineraries you host. Newsletter delivery is stopped. Your Google account itself is untouched.
+                and shared group itineraries you host. Places you suggested stay listed, but your name,
+                email and phone are removed from them. Newsletter delivery is stopped. Your Google account itself is untouched.
               </p>
             </div>
             <label>
@@ -937,6 +956,8 @@ export function ProfileSettings() {
       </section>
 
       <SignOutButton className={`${styles.secondaryButton} ${styles.signOutButton}`} />
+
+      <LegalLinks />
 
       {message ? <p className={styles.globalMessage} role="status">{message}</p> : null}
     </>

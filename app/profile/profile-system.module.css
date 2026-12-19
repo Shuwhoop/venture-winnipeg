@@ -957,6 +957,24 @@
   color: var(--v-error);
 }
 
+.legalLinks {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 18px;
+  font-size: 0.875rem;
+}
+
+.legalLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--v-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ------------------------------------------------------------------------
    Signed-out profile (Dec 2026): a centred welcome with one clear
    "Sign in" button, then iOS-style list rows, then preferences.

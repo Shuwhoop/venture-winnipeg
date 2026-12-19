@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetStoredLocation } from "@/lib/location-privacy";
 import {
   useCallback,
   useEffect,
@@ -428,6 +429,7 @@ export function CityMap({
             error.code ===
             error.PERMISSION_DENIED
           ) {
+            forgetStoredLocation();
             setLocationMessage(
               "Location permission was not granted."
             );
