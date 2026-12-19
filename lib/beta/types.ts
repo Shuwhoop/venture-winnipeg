@@ -32,6 +32,7 @@ export const BETA_EVENT_NAMES = [
   "visit_logged",
   "visit_removed",
   "shared_outing_viewed",
+  "account_created",
   "newsletter_signup",
   "report_submitted",
   "listing_claim_requested",

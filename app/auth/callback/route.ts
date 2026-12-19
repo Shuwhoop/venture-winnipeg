@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { isNewAccountSignIn } from "@/lib/auth/new-account";
 import { isSafeLocalPath } from "@/lib/return-path";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -131,6 +132,7 @@ export async function GET(request: NextRequest) {
   let resolvedNextPath = nextPath;
   const userResult = await supabase.auth.getUser();
   const user = userResult.data.user;
+  const newAccount = Boolean(user && isNewAccountSignIn(user, new Date()));
 
   if (user) {
     const profileResult = await supabase
@@ -172,7 +174,8 @@ export async function GET(request: NextRequest) {
     destination = new URL("/profile", appOrigin);
   }
 
-  destination.searchParams.set("account", "connected");
+  // "created" lets the browser send one account_created analytics event.
+  destination.searchParams.set("account", newAccount ? "created" : "connected");
 
   if (provider === "google") {
     destination.searchParams.set("provider", "google");

@@ -51,6 +51,7 @@ export const ANALYTICS_EVENT_TAXONOMY = [
   {
     group: "Conversion and voice",
     events: [
+      ["account_created", "A new Venture account finished its first sign-in (Google or email link)."],
       ["newsletter_signup", "Newsletter signup completed or was already active."],
       ["report_submitted", "A listing correction report was submitted."],
       ["feedback_opened", "The beta feedback form was opened."],
