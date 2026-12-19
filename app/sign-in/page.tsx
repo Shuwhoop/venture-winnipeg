@@ -289,6 +289,12 @@ export default function SignInPage() {
               </button>
             </form>
 
+            <p className={styles.legalNote}>
+              By continuing you agree to Venture&apos;s{" "}
+              <Link href="/terms">Terms of Use</Link> and{" "}
+              <Link href="/privacy">Privacy Policy</Link>.
+            </p>
+
             {status === "error" || googleStatus === "error" || callbackError ? (
               <p className={styles.error} role="alert">
                 {visibleError}

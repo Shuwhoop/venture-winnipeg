@@ -211,6 +211,19 @@
   opacity: 0.6;
 }
 
+.legalNote {
+  margin: 0;
+  color: var(--v-ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.legalNote a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .error {
   margin: -6px 0 0;
   color: var(--v-error);

@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetStoredLocation } from "@/lib/location-privacy";
 import Link from "next/link";
 import {
   Fragment,
@@ -901,6 +902,10 @@ export function TodayDiscovery({
         setLocationState("error");
 
         const denied = error.code === error.PERMISSION_DENIED;
+
+        if (denied) {
+          forgetStoredLocation();
+        }
 
         setLocationMessage(
           denied

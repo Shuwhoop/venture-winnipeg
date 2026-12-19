@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sanitizeWeeklyHours } from "@/lib/admin/weekly-hours";
+import { safeExternalUrl } from "@/lib/safe-url";
 
 import {
   getSupabaseAdminClient
@@ -82,6 +83,27 @@ function nullableText(
   );
 
   return cleaned || null;
+}
+
+// A link saved on a listing: empty, or a plain http(s) web address.
+// Anything else (javascript:, data:, a typo without https://) is refused.
+function webAddress(
+  value: unknown,
+  label: string
+): string | null {
+  const cleaned = nullableText(value, 2000);
+
+  if (!cleaned) {
+    return null;
+  }
+
+  if (!safeExternalUrl(cleaned)) {
+    throw new Error(
+      `${label} must be a full web address starting with https:// or http://.`
+    );
+  }
+
+  return cleaned;
 }
 
 function requiredText(
@@ -899,10 +921,10 @@ export async function updateAdminListing({
     );
   }
 
-  const sourceUrl = nullableText(
-    submitted.sourceUrl,
-    2000
-  ) ?? "";
+  const sourceUrl = webAddress(
+      submitted.sourceUrl,
+      "Source link"
+    ) ?? "";
   const sourceCheckedAt = isoOrNull(
     submitted.sourceCheckedAt,
     "Source checked time"
@@ -1035,10 +1057,10 @@ export async function updateAdminListing({
         submitted.officialEmail,
         254
       ),
-      official_website: nullableText(
-        submitted.officialWebsite,
-        2000
-      ),
+      official_website: webAddress(
+      submitted.officialWebsite,
+      "Website"
+    ),
       price_level: priceLevel,
       cuisine_primary: nullableText(
         submitted.cuisinePrimary,
@@ -1052,14 +1074,14 @@ export async function updateAdminListing({
         "Open status",
         60
       ),
-      menu_url: nullableText(
-        submitted.menuUrl,
-        2000
-      ),
-      reservation_url: nullableText(
-        submitted.reservationUrl,
-        2000
-      ),
+      menu_url: webAddress(
+      submitted.menuUrl,
+      "Menu link"
+    ),
+      reservation_url: webAddress(
+      submitted.reservationUrl,
+      "Reservation link"
+    ),
       accessibility_notes: nullableText(
         submitted.accessibilityNotes,
         4000
@@ -1278,9 +1300,9 @@ export async function updateAdminListing({
       "Organizer name",
       220
     ),
-    organizer_website: nullableText(
+    organizer_website: webAddress(
       submitted.organizerWebsite,
-      2000
+      "Organizer website"
     ),
     start_at: startAt,
     end_at: endAt,
@@ -1303,9 +1325,9 @@ export async function updateAdminListing({
       typeof submitted.feesIncluded === "boolean"
         ? submitted.feesIncluded
         : null,
-    ticket_url: nullableText(
+    ticket_url: webAddress(
       submitted.ticketUrl,
-      2000
+      "Ticket link"
     ),
     ticket_status: requiredText(
       submitted.ticketStatus,

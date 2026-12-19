@@ -2,6 +2,47 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-19 — Pre-launch readiness pass (security, privacy, legal)
+
+Audit after PR #167. Fixed:
+- Account deletion now also removes the person's name, email, phone and
+  notes from their "Tip us off" submissions (by account and by email; the
+  tip itself stays), and their email from "Still missing something?"
+  requests and beta feedback. Settings delete text says so.
+  (`lib/profile/account-deletion.ts`, `app/api/profile/delete/route.ts`.)
+- Location: when the browser says location is off, the saved Near me point
+  and outing start point (sessionStorage) are forgotten (Explore, Today,
+  map, builder; builder falls back to Anywhere). `lib/location-privacy.ts`.
+- Admin listing editor refuses links that aren't http(s) (website, menu,
+  reservation, organizer, ticket, source). Old listings with a bad link
+  must be fixed before they save again.
+- Privacy Policy / Terms of Use links: Profile settings (signed in),
+  signed-out profile menu, and a note under the sign-in form.
+- Old `venture-winnipeg-two.vercel.app/submit` fallback now uses the site URL.
+- `.env.example`: `NEXT_PUBLIC_ANALYTICS_ENVIRONMENT` documented.
+Checked, no change: cookies Secure (prod) + SameSite=Lax, not HttpOnly
+(browser Supabase client needs it); admin login limit 10/IP + 20/email per
+15 min, shared in the database; no keys or console.log in code; location
+never in localStorage/account/analytics; map pins only stop click, so drag
+from a pin pans; public listing links filtered by `safeExternalUrl`;
+analytics/error reports swallow failures (ad blockers).
+Open (Prince): run the VALIDATE CONSTRAINT SQL below; check
+`NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel; no sign-up
+analytics event yet; no Sentry (own email alerts instead).
+```sql
+alter table public.profiles validate constraint profiles_display_name_length_check;
+alter table public.profiles validate constraint profiles_home_neighbourhood_length_check;
+alter table public.profiles validate constraint profiles_preferences_size_check;
+alter table public.profiles validate constraint profiles_lists_size_check;
+alter table public.user_preferences validate constraint user_preferences_lists_size_check;
+alter table public.user_saved_listings validate constraint user_saved_listings_snapshot_size_check;
+alter table public.user_visits validate constraint user_visits_snapshot_size_check;
+alter table public.user_saved_outings validate constraint user_saved_outings_snapshot_size_check;
+```
+- Checks: `npm run check` (7 known warnings, 374/374, build). Browser at
+  390 px: legal links on signed-out profile and sign-in. Signed-in settings
+  and a real deletion need the preview.
+
 ## 2026-12-18 — Explore bottom (Show more + "Still missing something?") restyled
 
 - Old look (thick black borders, offset shadows, emoji) replaced with the

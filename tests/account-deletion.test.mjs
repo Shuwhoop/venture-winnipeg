@@ -28,6 +28,7 @@ function fakeStore({ avatars = [], outings = [], failOn = null } = {}) {
       },
       updateOutingPlan: (id, plan) => record("updateOutingPlan", id, plan),
       deleteOwnedOutings: (userId) => record("deleteOwnedOutings", userId),
+      scrubSubmittedContactDetails: (userId, email) => record("scrubSubmittedContactDetails", userId, email),
       markNewsletterUnsubscribed: (email, nowIso) => record("markNewsletterUnsubscribed", email, nowIso),
       unsubscribeEmailContact: (email) => record("unsubscribeEmailContact", email),
       deleteAuthUser: (userId) => record("deleteAuthUser", userId)
@@ -67,23 +68,26 @@ test("full deletion runs every step, sign-in account last", async () => {
     "removeAvatarPaths",
     "listSharedGroupOutings",
     "deleteOwnedOutings",
+    "scrubSubmittedContactDetails",
     "markNewsletterUnsubscribed",
     "unsubscribeEmailContact",
     "deleteAuthUser"
   ]);
   assert.deepEqual(fake.calls[1], ["removeAvatarPaths", [`${ME}/a.png`]]);
-  assert.deepEqual(fake.calls[4], ["markNewsletterUnsubscribed", "me@example.com", NOW.toISOString()]);
+  assert.deepEqual(fake.calls[4], ["scrubSubmittedContactDetails", ME, "me@example.com"]);
+  assert.deepEqual(fake.calls[5], ["markNewsletterUnsubscribed", "me@example.com", NOW.toISOString()]);
   assert.deepEqual(fake.calls.at(-1), ["deleteAuthUser", ME]);
 });
 
 test("no avatar and no email: those steps are skipped", async () => {
   const fake = fakeStore();
   await deleteAccount(fake.store, { id: ME, email: null }, NOW);
-  assert.deepEqual(fake.names(), ["listAvatarPaths", "listSharedGroupOutings", "deleteOwnedOutings", "deleteAuthUser"]);
+  assert.deepEqual(fake.calls[3], ["scrubSubmittedContactDetails", ME, null]);
+  assert.deepEqual(fake.names(), ["listAvatarPaths", "listSharedGroupOutings", "deleteOwnedOutings", "scrubSubmittedContactDetails", "deleteAuthUser"]);
 });
 
 test("a failed step stops before the sign-in account is deleted", async () => {
-  for (const failOn of ["listAvatarPaths", "removeAvatarPaths", "listSharedGroupOutings", "updateOutingPlan", "deleteOwnedOutings", "markNewsletterUnsubscribed"]) {
+  for (const failOn of ["listAvatarPaths", "removeAvatarPaths", "listSharedGroupOutings", "updateOutingPlan", "deleteOwnedOutings", "scrubSubmittedContactDetails", "markNewsletterUnsubscribed"]) {
     const fake = fakeStore({ avatars: ["x"], outings: [groupOuting("o1", "friend", [ME])], failOn });
     await assert.rejects(deleteAccount(fake.store, { id: ME, email: "me@example.com" }, NOW), new RegExp(failOn));
     assert.ok(!fake.names().includes("deleteAuthUser"), failOn);
@@ -132,4 +136,12 @@ test("odd plan shapes are left alone", () => {
   assert.equal(removeUserFromCollaboration({ collaboration: { members: [null, 5, { userId: "x" }] } }, ME), null);
   const plan = removeUserFromCollaboration({ collaboration: { members: [null, { userId: ME }] } }, ME);
   assert.deepEqual(plan.collaboration, { members: [null], votes: [], vibes: [] });
+});
+
+test("email match pattern escapes wildcards and skips '*'", async () => {
+  const { exactEmailPattern } = await import(new URL("../lib/profile/account-deletion.ts", import.meta.url).href);
+  assert.equal(exactEmailPattern("me@example.com"), "me@example.com");
+  assert.equal(exactEmailPattern("first_last%1@example.com"), "first\\_last\\%1@example.com");
+  assert.equal(exactEmailPattern("a*b@example.com"), null);
+  assert.equal(exactEmailPattern(""), null);
 });

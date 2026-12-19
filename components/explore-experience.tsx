@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetStoredLocation, isLocationDenied } from "@/lib/location-privacy";
 import Link from "next/link";
 
 import {
@@ -988,6 +989,11 @@ export function ExploreExperience({
       },
       (error) => {
         setNearbyLocationStatus("error");
+
+        if (isLocationDenied(error)) {
+          forgetStoredLocation();
+          setUserLocation(null);
+        }
 
         trackBetaEvent({
           eventName: "discovery_filter_selected",

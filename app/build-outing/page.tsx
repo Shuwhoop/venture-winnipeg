@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetStoredLocation, isLocationDenied } from "@/lib/location-privacy";
 import { fetchWithTimeout } from "@/lib/request-timeout";
 
 import {
@@ -485,6 +486,13 @@ export default function BuildOutingPage() {
       },
       (error) => {
         setLocating(false);
+
+        if (isLocationDenied(error)) {
+          forgetStoredLocation();
+          setStartPoint(null);
+          setAreaMode((current) => (current === "near-me" ? "anywhere" : current));
+        }
+
         setLocationNote(
           error.code === error.PERMISSION_DENIED
             ? "Location is off for Venture. Allow it in your browser settings, or pick areas instead."
