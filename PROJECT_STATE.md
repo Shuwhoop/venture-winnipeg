@@ -2,6 +2,21 @@
 
 Short running log so each session can pick up without rereading old conversations. Deeper detail lives in the handoff package (`Venture_Claude_Handoff.md`, `Venture_Coding_Reference.md`, `Verification_Report.md`).
 
+## 2026-12-19 — Sign-ups in beta analytics
+
+- New event `account_created` (property `method`: google / email). The
+  sign-in callback marks a brand-new account's first sign-in with
+  `?account=created` (else `connected`); `components/analytics/venture-analytics.tsx`
+  sends the event once and removes the marker so a reload doesn't count.
+- "New" = account created in the last 10 min (Google) or email confirmed
+  in the last 2 min (first email-link click). `lib/auth/new-account.ts`,
+  5 tests. A second sign-in within minutes of signing up can count twice.
+- No user id in the event; no migration (names are checked in code).
+  Listed in admin analytics under "Conversion and voice".
+- Checks: `npm run check` (7 known warnings, 379/379, build). Browser:
+  `/profile?account=created&provider=google` sends one account_created,
+  reload sends none. A real sign-up needs the live site.
+
 ## 2026-12-19 — Prince validated the user-field limits
 
 - Ran the 8 `validate constraint` lines from the readiness pass on
@@ -36,8 +51,8 @@ never in localStorage/account/analytics; map pins only stop click, so drag
 from a pin pans; public listing links filtered by `safeExternalUrl`;
 analytics/error reports swallow failures (ad blockers).
 Open (Prince): ~~run the VALIDATE CONSTRAINT SQL below~~ (done Dec 19); ~~check
-`NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel~~ (done); no sign-up
-analytics event yet; no Sentry (own email alerts instead).
+`NEXT_PUBLIC_ANALYTICS_ENVIRONMENT=production` in Vercel~~ (done); ~~no sign-up
+analytics event yet~~ (added); no Sentry (own email alerts instead).
 ```sql
 alter table public.profiles validate constraint profiles_display_name_length_check;
 alter table public.profiles validate constraint profiles_home_neighbourhood_length_check;

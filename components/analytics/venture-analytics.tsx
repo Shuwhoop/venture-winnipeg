@@ -73,6 +73,31 @@ export function VentureAnalytics() {
     searchParams.get("near") === "me";
   const isAdmin =
     pathname.startsWith("/admin");
+  const accountCreated =
+    searchParams.get("account") === "created";
+  const signUpMethod =
+    searchParams.get("provider") === "google"
+      ? "google"
+      : "email";
+
+  // The sign-in callback adds ?account=created after a brand-new account's
+  // first sign-in. Send one event, then drop the marker so a reload or a
+  // shared link doesn't count again.
+  useEffect(() => {
+    if (!accountCreated) {
+      return;
+    }
+
+    trackBetaEvent({
+      eventName: "account_created",
+      pagePath: pathname,
+      properties: { method: signUpMethod }
+    });
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("account");
+    window.history.replaceState(window.history.state, "", url);
+  }, [accountCreated, pathname, signUpMethod]);
 
   useEffect(() => {
     if (isAdmin) {
